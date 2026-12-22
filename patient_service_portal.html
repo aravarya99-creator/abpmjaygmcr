@@ -1504,6 +1504,91 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
 @media (max-width: 680px) {
   .v2-sup-grid, .v2-date-cycle-row { grid-template-columns: 1fr; }
 }
+/* V3 3-COLUMN WORKFLOW LAYOUT (1: Inputs | 2: Patient Info | 3: Live Supply Detail) */
+.dia-3col-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 0.96fr 0.92fr;
+  gap: 14px;
+  align-items: stretch;
+}
+.v3-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  margin-top: auto;
+}
+.v3-actions-sub {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.v3-live-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v3-live-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #166534;
+}
+.v3-live-item.warn-pick {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+.v3-live-item.extra-it {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #3730a3;
+}
+.v3-live-qty {
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.08);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.v3-live-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #5b21b6;
+  margin-top: auto;
+}
+.v3-footer-note {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 1200px) {
+  .dia-3col-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 780px) {
+  .dia-3col-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -1588,7 +1673,7 @@ document.addEventListener('DOMContentLoaded', function() {
       </div>
     </div>
 
-    <!-- ISSUE ORDER VIEW (2-COLUMN SPLIT LAYOUT) -->
+    <!-- ISSUE ORDER VIEW (3-COLUMN WORKFLOW: INPUTS | PATIENT INFO | LIVE SUPPLY DETAIL) -->
     <div id="dia-view-issue">
       <!-- Hidden synced fields for full compatibility with Save / Print / Edit -->
       <input type="hidden" id="dia-ono" name="dia-ono">
@@ -1602,11 +1687,11 @@ document.addEventListener('DOMContentLoaded', function() {
       <input type="radio" name="dia-bag-type" id="dia-chk-fresenius" style="display:none;">
       <select id="dia-tms" name="dia-tms" onchange="diaTMS()" style="display:none;"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
 
-      <div class="dia-split-grid">
-        <!-- LEFT CARD: PATIENT SELECTION, ORDER DATE, CYCLE, DETAILS & TMS -->
+      <div class="dia-3col-grid">
+        <!-- COLUMN 1: ALL INPUTS + ACTION BUTTONS -->
         <div class="v2-card">
           <div class="v2-card-h">
-            <span class="v2-card-h-left"><i class="fas fa-user"></i> Patient Details</span>
+            <span class="v2-card-h-left"><i class="fas fa-edit"></i> Order Entry</span>
           </div>
           <div class="v2-card-b">
             <div class="fg">
@@ -1634,140 +1719,152 @@ document.addEventListener('DOMContentLoaded', function() {
               </div>
             </div>
 
-            <!-- DYNAMIC PATIENT DETAILS + DIALYSIS INFO -->
-            <div id="dia-pat-summary">
-              <div class="v2-pat-banner empty">
-                <i class="fas fa-user-circle" style="font-size:1.3rem;color:#94a3b8;"></i>
-                <span>Pick a patient above to auto-load PMJAY ID, Admission Date, Age/Sex, and Cycle status.</span>
+            <!-- TMS CHECK-IN (controlled by Settings -> Dialysis toggle) -->
+            <div id="dia-tms-section" class="v2-tms-box" style="padding:8px 10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <span style="font-size:0.72rem;font-weight:800;color:#475569;text-transform:uppercase;display:inline-flex;align-items:center;gap:5px;">
+                  <i class="fas fa-id-badge" style="color:#7f47b6;"></i> TMS Check-In <span style="color:#dc2626;">*</span>
+                </span>
+                <div class="seg-toggle" style="min-width:130px;height:32px;">
+                  <button type="button" id="tms-yes-btn" class="seg-btn active-yes" style="font-size:0.74rem;" onclick="diaSetTMS('yes')"><i class="fas fa-check"></i> Yes</button>
+                  <button type="button" id="tms-no-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetTMS('no')">No</button>
+                </div>
               </div>
+              <div id="dia-tms-warn" class="warn hidden" style="margin:6px 0 0; background:#fff7ed; border-color:#fed7aa; color:#c2410c; padding:5px 8px; font-size:0.7rem;"><i class="fas fa-exclamation-triangle"></i> Kindly "CHECK IN" on TMS Portal.</div>
             </div>
 
-            <div id="dia-cycle-info" class="warn hidden" style="margin:0; background:#fef2f2; border-color:#fecaca; color:#b91c1c; padding:7px 10px; font-size:0.75rem;"></div>
+            <!-- SELECTABLE SUPPLIES (1. AV Fistula, 2. Bi-Bag, 3. Inj Heparin) -->
+            <div class="v2-sup-col" style="padding:10px;">
+              <div class="v2-adj-hdr" style="margin-top:0;">
+                <span class="v2-adj-hdr-left"><i class="fas fa-sliders-h" style="color:#7f47b6;margin-right:4px;"></i>Selectable Items</span>
+                <div class="v2-adj-hdr-right">
+                  <button type="button" class="v2-mini-btn" id="btn-adj-unlock" onclick="diaToggleAdjQtyLock()"><i class="fas fa-lock"></i> Unlock Qty</button>
+                  <button type="button" class="v2-mini-btn" style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;" onclick="diaAddRow()"><i class="fas fa-plus"></i> Add Item</button>
+                </div>
+              </div>
 
-            <!-- TMS CHECK-IN (controlled by Settings -> Dialysis toggle) -->
-            <div id="dia-tms-section" class="v2-tms-box">
-              <div style="font-size:0.72rem;font-weight:800;color:#475569;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
-                <i class="fas fa-id-badge" style="color:#7f47b6;"></i> TMS Check-In <span style="color:#dc2626;">*</span>
+              <div class="v2-sel-list">
+                <!-- 1. AV FISTULA NEEDLE -->
+                <div class="adj-card" id="adj-card-av" style="padding:8px 10px;">
+                  <div class="adj-card-top">
+                    <label for="dia-chk-av"><input type="checkbox" id="dia-chk-av" name="dia-chk-av" checked class="chk-c" onchange="diaToggleAdj('av')"> AV Fistula Needle</label>
+                    <span id="dia-av-note" style="font-size:0.7rem;color:#16a34a;font-weight:700;"><i class="fas fa-check"></i> Included</span>
+                  </div>
+                  <div class="adj-qty-wrap" id="adj-qty-wrap-av">
+                    <div class="stepper" id="dia-av-stepper">
+                      <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-av',-1)">&minus;</button>
+                      <input type="number" class="dia-item-qty" id="dia-qty-av" name="dia-qty" value="1" min="0" oninput="diaUpdateLiveSupplyPreview()">
+                      <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-av',1)">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. BI-BAG POWDER -->
+                <div class="adj-card" id="adj-card-bag" style="padding:8px 10px;">
+                  <div class="adj-card-top">
+                    <span><i class="fas fa-prescription-bottle" style="color:#7f47b6;margin-right:5px;"></i>Bi-Bag Powder</span>
+                    <span class="adj-req">Pick Type</span>
+                  </div>
+                  <div class="seg-toggle" style="width:100%; height:32px;">
+                    <button type="button" id="bag-nepro-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('nepro')">Nepro</button>
+                    <button type="button" id="bag-fres-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('fres')">Fresenius</button>
+                  </div>
+                  <div class="adj-qty-wrap" id="adj-qty-wrap-bag">
+                    <div class="stepper">
+                      <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-bag',-1)">&minus;</button>
+                      <input type="number" class="dia-item-qty" id="dia-qty-bag" name="dia-qty" value="1" min="0" oninput="diaUpdateLiveSupplyPreview()">
+                      <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-bag',1)">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. INJ HEPARIN -->
+                <div class="adj-card" id="adj-card-hep" style="padding:8px 10px;">
+                  <div class="adj-card-top">
+                    <span><i class="fas fa-syringe" style="color:#7f47b6;margin-right:5px;"></i>Inj Heparin</span>
+                    <span style="font-size:0.64rem;font-weight:700;color:#64748b;background:#f1f5f9;padding:2px 6px;border-radius:999px;">Eligible?</span>
+                  </div>
+                  <input type="checkbox" id="dia-chk-hep" name="dia-chk-hep" checked style="display:none;">
+                  <div class="seg-toggle" style="width:100%; height:32px;">
+                    <button type="button" id="hep-yes-btn" class="seg-btn active-yes" style="font-size:0.74rem;" onclick="diaSetHepEligible(true)">Yes</button>
+                    <button type="button" id="hep-no-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetHepEligible(false)">No</button>
+                  </div>
+                  <span id="dia-hep-off-note" class="hidden" style="font-size:0.7rem;color:#991b1b;font-weight:700;">Not included in order</span>
+                  <div class="adj-qty-wrap" id="adj-qty-wrap-hep">
+                    <div class="stepper" id="dia-hep-stepper">
+                      <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-hep',-1)">&minus;</button>
+                      <input type="number" class="dia-item-qty" id="dia-qty-hep" name="dia-qty" value="1" min="0" oninput="diaUpdateLiveSupplyPreview()">
+                      <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-hep',1)">+</button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="seg-toggle" style="height:36px;">
-                <button type="button" id="tms-yes-btn" class="seg-btn active-yes" onclick="diaSetTMS('yes')"><i class="fas fa-check"></i> Yes</button>
-                <button type="button" id="tms-no-btn" class="seg-btn" onclick="diaSetTMS('no')">No</button>
+
+              <table id="dia-supply" style="margin:4px 0 0; font-size:0.76rem; display:none;" oninput="diaUpdateLiveSupplyPreview()"><tbody></tbody></table>
+            </div>
+
+            <!-- ACTION BUTTONS RIGHT BELOW INPUTS -->
+            <div class="v3-actions">
+              <button type="button" id="btn-dia-save-print" class="btn-bold btn-save-print" style="width:100%; justify-content:center; min-height:46px; font-size:0.95rem;" onclick="diaSaveAndPrint()"><i class="fas fa-print"></i> Save &amp; Print</button>
+              <div class="v3-actions-sub">
+                <button type="button" id="btn-dia-save" class="btn br" style="min-height:36px; border-radius:9px; font-weight:700; font-size:0.78rem;" onclick="diaSubmit()" title="Save without printing"><i class="fas fa-save"></i> Save Only</button>
+                <button type="button" class="btn br" style="min-height:36px; border-radius:9px; color:#dc2626; border-color:#fecaca; font-size:0.78rem;" onclick="diaReset()"><i class="fas fa-trash-alt"></i> Clear</button>
               </div>
-              <div id="dia-tms-warn" class="warn hidden" style="margin:8px 0 0; background:#fff7ed; border-color:#fed7aa; color:#c2410c; padding:6px 9px; font-size:0.72rem;"><i class="fas fa-exclamation-triangle"></i> Kindly "CHECK IN" on TMS Portal before issuing supplies.</div>
+              <div id="dia-err" class="err" style="text-align:left; margin-top:2px;"></div>
             </div>
           </div>
         </div>
 
-        <!-- RIGHT CARD: SUPPLY ITEMS -->
+        <!-- COLUMN 2: PATIENT DETAIL & DIALYSIS INFORMATION -->
         <div class="v2-card">
           <div class="v2-card-h">
-            <span class="v2-card-h-left"><i class="fas fa-box-open"></i> Supply Items</span>
+            <span class="v2-card-h-left"><i class="fas fa-user"></i> Patient Detail</span>
             <span class="v2-card-h-right">
-              <span id="dia-sup-cycle-pill" class="v2-hdr-pill">0 / 6 USED</span>
               <button type="button" id="dia-sup-hist-btn" class="v2-hdr-btn hidden" onclick="diaOpenActivePatHistory()"><i class="fas fa-history"></i> History</button>
             </span>
           </div>
           <div class="v2-card-b">
-            <div class="v2-sup-split">
-              <!-- LEFT: STANDARD KIT -->
-              <div class="v2-sup-col">
-                <div class="v2-adj-hdr" style="margin-top:0;">
-                  <span class="v2-adj-hdr-left"><i class="fas fa-layer-group" style="color:#5b21b6;margin-right:4px;"></i>Standard Kit <span style="font-weight:600;color:#94a3b8;text-transform:none;">(qty 1)</span></span>
-                  <button type="button" class="v2-mini-btn" id="btn-kit-unlock" onclick="diaToggleKitLock()"><i class="fas fa-lock"></i> Edit Kit</button>
-                </div>
-                <div class="v2-kit-list">
-                  <div class="kit-chip"><span class="v2-kit-item-l"><i class="fas fa-check-circle"></i> Dialyzer FX8</span><span>&times; <input type="number" class="dia-item-qty kit-qty" id="dia-qty-fx8" name="dia-qty" value="1" min="0" readonly></span></div>
-                  <div class="kit-chip"><span class="v2-kit-item-l"><i class="fas fa-check-circle"></i> Tubing Set</span><span>&times; <input type="number" class="dia-item-qty kit-qty" id="dia-qty-tubing" name="dia-qty" value="1" min="0" readonly></span></div>
-                  <div class="kit-chip"><span class="v2-kit-item-l"><i class="fas fa-check-circle"></i> Bi-Carb HD Soln</span><span>&times; <input type="number" class="dia-item-qty kit-qty" id="dia-qty-bicarb" name="dia-qty" value="1" min="0" readonly></span></div>
-                </div>
+            <div id="dia-pat-summary">
+              <div class="v2-pat-banner empty">
+                <i class="fas fa-user-circle" style="font-size:1.3rem;color:#94a3b8;"></i>
+                <span>Pick a patient in Order Entry to view PMJAY ID, Admission Date, Age/Sex, and Dialysis cycle info.</span>
               </div>
+            </div>
+            <div id="dia-cycle-info" class="warn hidden" style="margin:0; background:#fef2f2; border-color:#fecaca; color:#b91c1c; padding:8px 10px; font-size:0.76rem;"></div>
+          </div>
+        </div>
 
-              <!-- RIGHT: SELECTABLE ITEMS (1. AV Fistula, 2. Bi-Bag, 3. Inj Heparin) -->
-              <div class="v2-sup-col">
-                <div class="v2-adj-hdr" style="margin-top:0;">
-                  <span class="v2-adj-hdr-left"><i class="fas fa-sliders-h" style="color:#7f47b6;margin-right:4px;"></i>Selectable Items <span style="font-weight:600;color:#94a3b8;text-transform:none;">(qty 1)</span></span>
-                  <div class="v2-adj-hdr-right">
-                    <button type="button" class="v2-mini-btn" id="btn-adj-unlock" onclick="diaToggleAdjQtyLock()"><i class="fas fa-lock"></i> Unlock Qty</button>
-                    <button type="button" class="v2-mini-btn" style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;" onclick="diaAddRow()"><i class="fas fa-plus"></i> Add Item</button>
-                  </div>
-                </div>
-
-                <div class="v2-sel-list">
-                  <!-- 1. AV FISTULA NEEDLE -->
-                  <div class="adj-card" id="adj-card-av">
-                    <div class="adj-card-top">
-                      <label for="dia-chk-av"><input type="checkbox" id="dia-chk-av" name="dia-chk-av" checked class="chk-c" onchange="diaToggleAdj('av')"> AV Fistula Needle</label>
-                      <span id="dia-av-note" style="font-size:0.7rem;color:#16a34a;font-weight:700;"><i class="fas fa-check"></i> Included</span>
-                    </div>
-                    <div class="adj-qty-wrap" id="adj-qty-wrap-av">
-                      <div class="stepper" id="dia-av-stepper">
-                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-av',-1)">&minus;</button>
-                        <input type="number" class="dia-item-qty" id="dia-qty-av" name="dia-qty" value="1" min="0">
-                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-av',1)">+</button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 2. BI-BAG POWDER -->
-                  <div class="adj-card" id="adj-card-bag">
-                    <div class="adj-card-top">
-                      <span><i class="fas fa-prescription-bottle" style="color:#7f47b6;margin-right:5px;"></i>Bi-Bag Powder</span>
-                      <span class="adj-req">Pick Type</span>
-                    </div>
-                    <div class="seg-toggle" style="width:100%; height:34px;">
-                      <button type="button" id="bag-nepro-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('nepro')">Nepro</button>
-                      <button type="button" id="bag-fres-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('fres')">Fresenius</button>
-                    </div>
-                    <div class="adj-qty-wrap" id="adj-qty-wrap-bag">
-                      <div class="stepper">
-                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-bag',-1)">&minus;</button>
-                        <input type="number" class="dia-item-qty" id="dia-qty-bag" name="dia-qty" value="1" min="0">
-                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-bag',1)">+</button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 3. INJ HEPARIN -->
-                  <div class="adj-card" id="adj-card-hep">
-                    <div class="adj-card-top">
-                      <span><i class="fas fa-syringe" style="color:#7f47b6;margin-right:5px;"></i>Inj Heparin</span>
-                      <span style="font-size:0.64rem;font-weight:700;color:#64748b;background:#f1f5f9;padding:2px 6px;border-radius:999px;">Eligible?</span>
-                    </div>
-                    <input type="checkbox" id="dia-chk-hep" name="dia-chk-hep" checked style="display:none;">
-                    <div class="seg-toggle" style="width:100%; height:34px;">
-                      <button type="button" id="hep-yes-btn" class="seg-btn active-yes" style="font-size:0.74rem;" onclick="diaSetHepEligible(true)">Yes</button>
-                      <button type="button" id="hep-no-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetHepEligible(false)">No</button>
-                    </div>
-                    <span id="dia-hep-off-note" class="hidden" style="font-size:0.7rem;color:#991b1b;font-weight:700;">Not included in order</span>
-                    <div class="adj-qty-wrap" id="adj-qty-wrap-hep">
-                      <div class="stepper" id="dia-hep-stepper">
-                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-hep',-1)">&minus;</button>
-                        <input type="number" class="dia-item-qty" id="dia-qty-hep" name="dia-qty" value="1" min="0">
-                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-hep',1)">+</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+        <!-- COLUMN 3: SUPPLY DETAIL (STANDARD KIT + LIVE ORDER PREVIEW) -->
+        <div class="v2-card">
+          <div class="v2-card-h">
+            <span class="v2-card-h-left"><i class="fas fa-box-open"></i> Supply Detail</span>
+            <span class="v2-card-h-right">
+              <span id="dia-sup-cycle-pill" class="v2-hdr-pill">0 / 6 USED</span>
+            </span>
+          </div>
+          <div class="v2-card-b">
+            <div class="v2-sup-col" style="padding:10px;">
+              <div class="v2-adj-hdr" style="margin-top:0;">
+                <span class="v2-adj-hdr-left"><i class="fas fa-layer-group" style="color:#5b21b6;margin-right:4px;"></i>Standard Kit <span style="font-weight:600;color:#94a3b8;text-transform:none;">(qty 1)</span></span>
+                <button type="button" class="v2-mini-btn" id="btn-kit-unlock" onclick="diaToggleKitLock()"><i class="fas fa-lock"></i> Edit Kit</button>
+              </div>
+              <div class="v2-kit-list">
+                <div class="kit-chip" style="padding:7px 10px;"><span class="v2-kit-item-l"><i class="fas fa-check-circle"></i> Dialyzer FX8</span><span>&times; <input type="number" class="dia-item-qty kit-qty" id="dia-qty-fx8" name="dia-qty" value="1" min="0" readonly oninput="diaUpdateLiveSupplyPreview()"></span></div>
+                <div class="kit-chip" style="padding:7px 10px;"><span class="v2-kit-item-l"><i class="fas fa-check-circle"></i> Tubing Set</span><span>&times; <input type="number" class="dia-item-qty kit-qty" id="dia-qty-tubing" name="dia-qty" value="1" min="0" readonly oninput="diaUpdateLiveSupplyPreview()"></span></div>
+                <div class="kit-chip" style="padding:7px 10px;"><span class="v2-kit-item-l"><i class="fas fa-check-circle"></i> Bi-Carb HD Soln</span><span>&times; <input type="number" class="dia-item-qty kit-qty" id="dia-qty-bicarb" name="dia-qty" value="1" min="0" readonly oninput="diaUpdateLiveSupplyPreview()"></span></div>
               </div>
             </div>
 
-            <table id="dia-supply" style="margin:6px 0 0; font-size:0.78rem; display:none;"><tbody></tbody></table>
+            <div style="font-size:0.72rem;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.4px;margin-top:2px;">
+              <i class="fas fa-receipt" style="color:#7f47b6;margin-right:4px;"></i> Selected Order Preview
+            </div>
+            <div id="dia-live-supply-preview" class="v3-live-list"></div>
+            <div id="dia-live-supply-total" class="v3-live-total"><span>Total Items</span><span>5</span></div>
           </div>
         </div>
       </div>
 
-      <!-- BOTTOM ACTION BAR -->
-      <div class="dia-action-bar">
-        <div class="dia-act-left">
-          <button type="button" class="btn br" style="min-height:38px; padding:0 14px; border-radius:9px; color:#dc2626; border-color:#fecaca;" onclick="diaReset()"><i class="fas fa-trash-alt"></i> Clear</button>
-          <span class="dia-act-note"><i class="fas fa-info-circle" style="color:#4f46e5;margin-right:5px;"></i>Cashless service &bull; No payment collected from patient.</span>
-        </div>
-        <div class="dia-act-right">
-          <button type="button" id="btn-dia-save" class="btn br" style="min-height:42px; padding:0 16px; border-radius:10px; font-weight:700;" onclick="diaSubmit()" title="Save without printing"><i class="fas fa-save"></i> Save Only</button>
-          <button type="button" id="btn-dia-save-print" class="btn-bold btn-save-print" style="min-height:46px; padding:0 28px; font-size:0.95rem;" onclick="diaSaveAndPrint()"><i class="fas fa-print"></i> Save &amp; Print</button>
-        </div>
-      </div>
-      <div id="dia-err" class="err" style="margin-top:8px;"></div>
+      <div class="v3-footer-note"><i class="fas fa-info-circle" style="color:#4f46e5;"></i>Cashless service authorized by GMC &amp; AH Rajouri &bull; No payment should be collected from the patient.</div>
     </div>
 
     <div id="dia-view-add-pat" class="hidden">
@@ -2650,6 +2747,40 @@ function diaSetTMS(val){
   diaTMS();
 }
 
+function diaUpdateLiveSupplyPreview(){
+  var listEl = document.getElementById("dia-live-supply-preview");
+  var totEl = document.getElementById("dia-live-supply-total");
+  if(!listEl) return;
+  function gq(id){ var el=document.getElementById(id); var v=el?parseInt(el.value,10):1; return isNaN(v)?1:Math.max(0,v); }
+  var av = !!(document.getElementById("dia-chk-av")||{}).checked;
+  var nep = !!(document.getElementById("dia-chk-nepro")||{}).checked;
+  var fre = !!(document.getElementById("dia-chk-fresenius")||{}).checked;
+  var hep = !!(document.getElementById("dia-chk-hep")||{}).checked;
+  var items = [];
+  var count = 0;
+  var fx8q = gq("dia-qty-fx8"), tubq = gq("dia-qty-tubing"), bicq = gq("dia-qty-bicarb");
+  items.push({ cls: "", icon: "fa-check-circle", name: "Dialyzer FX8", qty: fx8q }); count++;
+  items.push({ cls: "", icon: "fa-check-circle", name: "Tubing Set", qty: tubq }); count++;
+  items.push({ cls: "", icon: "fa-check-circle", name: "Bi-Carb HD Soln", qty: bicq }); count++;
+  if(av) { items.push({ cls: "", icon: "fa-check-circle", name: "AV Fistula Needle", qty: gq("dia-qty-av") }); count++; }
+  if(nep) { items.push({ cls: "", icon: "fa-check-circle", name: "Bi-Bag (Nepro)", qty: gq("dia-qty-bag") }); count++; }
+  else if(fre) { items.push({ cls: "", icon: "fa-check-circle", name: "Bi-Bag (Fresenius)", qty: gq("dia-qty-bag") }); count++; }
+  else { items.push({ cls: "warn-pick", icon: "fa-exclamation-circle", name: "Bi-Bag Powder (select type)", qty: "?" }); }
+  if(hep) { items.push({ cls: "", icon: "fa-check-circle", name: "Inj Heparin", qty: gq("dia-qty-hep") }); count++; }
+  var supTbl = document.getElementById("dia-supply");
+  if(supTbl && supTbl.querySelector("tbody")) {
+    Array.from(supTbl.querySelector("tbody").rows).forEach(function(row){
+      var nm = (row.cells[1] && row.cells[1].querySelector("input")) ? row.cells[1].querySelector("input").value.trim() : "";
+      var qt = (row.cells[2] && row.cells[2].querySelector("input")) ? row.cells[2].querySelector("input").value.trim() : "1";
+      if(nm) { items.push({ cls: "extra-it", icon: "fa-plus-circle", name: nm, qty: qt || "1" }); count++; }
+    });
+  }
+  listEl.innerHTML = items.map(function(it){
+    return "<div class=\"v3-live-item "+it.cls+"\"><span><i class=\"fas "+it.icon+"\" style=\"margin-right:6px;\"></i>"+escHtml(it.name)+"</span><span class=\"v3-live-qty\">&times; "+escHtml(it.qty)+"</span></div>";
+  }).join("");
+  if(totEl) totEl.innerHTML = "<span>Total Items on Slip</span><span>"+count+"</span>";
+}
+
 function diaSetBag(type){
   var nep = document.getElementById("dia-chk-nepro");
   var fre = document.getElementById("dia-chk-fresenius");
@@ -2659,6 +2790,7 @@ function diaSetBag(type){
   if(fre) fre.checked = (type === "fres");
   if(nb) nb.className = "seg-btn" + (type === "nepro" ? " active-bag" : "");
   if(fb) fb.className = "seg-btn" + (type === "fres" ? " active-bag" : "");
+  diaUpdateLiveSupplyPreview();
 }
 
 function diaSetHepEligible(yes){
@@ -2683,6 +2815,7 @@ function diaSetHepEligible(yes){
     if(offNote) offNote.classList.remove("hidden");
     if(card) card.classList.add("unchecked");
   }
+  diaUpdateLiveSupplyPreview();
 }
 
 function diaStepQty(idOrIdx, delta){
@@ -2706,6 +2839,7 @@ function diaStepQty(idOrIdx, delta){
   if(el.id === "dia-qty-hep") {
     diaSetHepEligible(v > 0);
   }
+  diaUpdateLiveSupplyPreview();
 }
 
 function diaToggleAdj(which){
@@ -2724,6 +2858,7 @@ function diaToggleAdj(which){
     if(card) card.classList.add("unchecked");
     if(avNote) { avNote.textContent = "Not included"; avNote.style.color = "#991b1b"; }
   }
+  diaUpdateLiveSupplyPreview();
 }
 
 var _kitUnlocked = false;
@@ -2839,6 +2974,7 @@ function diaInit(){
   diaApplyTMSSetting();
   var tmsVal = (document.getElementById("dia-tms")||{}).value || "yes";
   diaSetTMS(tmsVal);
+  diaUpdateLiveSupplyPreview();
   patRenderTable();
 }
 
@@ -3602,6 +3738,7 @@ function diaReset(){
   var btnSavePrint = document.getElementById("btn-dia-save-print");
   if(btnSave){btnSave.disabled=false; btnSave.style.opacity="1";}
   if(btnSavePrint){btnSavePrint.disabled=false; btnSavePrint.style.opacity="1";}
+  diaUpdateLiveSupplyPreview();
 }
 
 function diaRenderTable(filter){
