@@ -4105,7 +4105,7 @@ window.addEventListener('load',()=>{
   var isIc = u.email === ADMIN_EMAIL || uRoles.some(function(r){
     var s = String(r).toLowerCase().trim();
     var norm = s.replace(/[^a-z0-9]/g, '');
-    return s === 'admin' || s === 'administrator' || s.indexOf('ic') !== -1 || s.indexOf('i/c') !== -1 || s.indexOf('incharge') !== -1 || s.indexOf('icnarge') !== -1 || s.indexOf('incherage') !== -1 || s.indexOf('inchrage') !== -1 || norm.indexOf('ic') !== -1 || norm.indexOf('inc') !== -1;
+    return s === 'admin' || s === 'administrator' || /(^|[^a-z0-9])(i\s*\/?\s*c|in\s*-?\s*charge|icnarge|incherage|inchrage)([^a-z0-9]|$)/.test(s) || norm === 'ic' || norm.indexOf('incharge') !== -1 || norm.indexOf('icnarge') !== -1 || norm.indexOf('incherage') !== -1 || norm.indexOf('inchrage') !== -1 || norm.indexOf('icabpmjay') !== -1;
   });
 
   if (!isIc) {

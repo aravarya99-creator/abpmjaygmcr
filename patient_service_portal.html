@@ -6,7 +6,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script src="js/config/firebase.config.js"></script>
 <script src="js/services/auth.service.js"></script>
-<script src="js/services/ward.service.js"></script>
 <script>
   var db = window.db || (window.GMCFirebase ? window.GMCFirebase.db : null);
   var auth = window.auth || (window.GMCFirebase ? window.GMCFirebase.auth : null);
@@ -46,7 +45,7 @@ header { background: linear-gradient(90deg, #f1797b 0%, #d56489 35%, #ba618d 55%
 
 /* MARQUEE REMOVED */
 
-.sidebar { width: 85px; background: #fff; height: calc(100vh - 80px); position: fixed; top: 80px; left: 0; overflow-y: auto; padding: 15px 0; z-index: 997; box-shadow: 2px 0 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sidebar { width: 85px; background: #fff; height: calc(100vh - 94px); position: fixed; top: 94px; left: 0; overflow-y: auto; padding: 15px 0; z-index: 997; box-shadow: 2px 0 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .sidebar button { width: 70px; height: 70px; background: transparent; border: none; border-radius: 12px; color: #64748b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: all 0.2s; padding: 5px; }
 .sidebar button i { font-size: 1.2rem; }
 .sidebar button span { font-size: 0.65rem; font-weight: 700; text-align: center; line-height: 1.1; }
@@ -54,7 +53,7 @@ header { background: linear-gradient(90deg, #f1797b 0%, #d56489 35%, #ba618d 55%
 .sidebar button.active { background: #7f47b6; color: #fff; box-shadow: 0 4px 12px rgba(127,71,182,0.25); }
 
 /* MAIN */
-.main { margin-left: 85px; margin-top: 80px; padding: 15px; min-height: calc(100vh - 80px); background: #f3f7fa; position: relative; z-index: 5; }
+.main { margin-left: 85px; margin-top: 0; padding: 15px; min-height: calc(100vh - 94px); background: #f3f7fa; position: relative; z-index: 5; }
 
 .f-btn { width: 60px; padding: 8px 4px; border-radius: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; cursor: pointer; font-size: 0.7rem; transition: all 0.2s; }
 .f-btn i { font-size: 1.1rem; }
@@ -718,6 +717,7 @@ table tr {
 }
 </style>
 </head>
+<body>
 <div id="portal-header-mount" data-title="PATIENT SERVICES PORTAL"></div>
 
 <script>
@@ -1253,9 +1253,9 @@ function today(){return new Date().toISOString().split("T")[0];}
 
 function ts(){return new Date().toISOString();}
 
-function getLS(k){return JSON.parse(localStorage.getItem(k)||"[]");}
+function getLS(k){try{var v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[];}catch(e){console.warn("getLS failed for "+k,e);return[];}}
 
-function setLS(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function setLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){console.warn("setLS failed for "+k,e);alert("[Warning] Browser storage is full or unavailable. Please clear old records or free space.");}}
 
 // show() defined in bottom script block with null-safety checks
 
@@ -1592,13 +1592,14 @@ function diaPrint(){
   }
 
   var w = window.open("","_blank");
+  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write(`<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <title>Dialysis Supply Order</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">\x3C/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer>\x3C/script>
 
 <style>
 @page { size: A5; margin: 0; }
@@ -1863,10 +1864,16 @@ COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
 </div>
 
 <script>
-new QRCode(document.getElementById("qrcode"), {
-    text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
-    width: 60,
-    height: 60
+document.addEventListener("DOMContentLoaded", function(){
+  try{
+    if(typeof QRCode!=="undefined"){
+      new QRCode(document.getElementById("qrcode"), {
+          text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
+          width: 60,
+          height: 60
+      });
+    }
+  }catch(e){}
 });
 (function(){
   var closed = false;
@@ -1986,6 +1993,7 @@ function diaPrintRecords() {
   }).join("");
   
   var w = window.open("","_blank");
+  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write("<html><head><title>Dialysis Supply Report</title><style>"
     +"body{font-family:'Inter',Arial,sans-serif;padding:20px;color:#000;}"
     +"h3{margin:0;font-size:1.1rem;font-weight:700;}"
@@ -2012,10 +2020,9 @@ function diaPrintRecords() {
     +"</div>"
     +"<hr style=\"border:none;border-top:1px solid #ccc;margin:40px 0 10px;\">"
     +"<div style=\"text-align:center;font-size:0.75rem;color:#666;\">This is a computer-generated report<br><b>Patient Services Portal MIS - ABPMJAY GMC Rajouri</b></div>"
-    +"<script>(function(){var closed=false;var printCalled=false;function returnAndClose(){if(closed)return;closed=true;if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}}setTimeout(function(){try{window.close();}catch(e){}},150);}window.addEventListener('afterprint',returnAndClose);window.addEventListener('focus',function(){if(!printCalled)return;setTimeout(returnAndClose,300);});function doPrint(){if(printCalled)return;printCalled=true;try{window.print();}catch(e){}}function whenImagesReady(){var imgs=document.images;var pending=0;function done(){pending--;if(pending<=0){doPrint();}}for(var i=0;i<imgs.length;i++){var img=imgs[i];if(img.complete&&img.naturalWidth>0){continue;}pending++;img.addEventListener('load',done);img.addEventListener('error',done);}if(pending===0){doPrint();}}if(document.readyState==='complete'){whenImagesReady();}else{document.addEventListener('DOMContentLoaded',whenImagesReady);window.addEventListener('load',whenImagesReady);}setTimeout(doPrint,800);})();\x3C/script>
-
-
-</body></html>");
+    +"<script>(function(){var closed=false;var printCalled=false;function returnAndClose(){if(closed)return;closed=true;if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}}setTimeout(function(){try{window.close();}catch(e){}},150);}window.addEventListener('afterprint',returnAndClose);window.addEventListener('focus',function(){if(!printCalled)return;setTimeout(returnAndClose,300);});function doPrint(){if(printCalled)return;printCalled=true;try{window.print();}catch(e){}}function whenImagesReady(){var imgs=document.images;var pending=0;function done(){pending--;if(pending<=0){doPrint();}}for(var i=0;i<imgs.length;i++){var img=imgs[i];if(img.complete&&img.naturalWidth>0){continue;}pending++;img.addEventListener('load',done);img.addEventListener('error',done);}if(pending===0){doPrint();}}if(document.readyState==='complete'){whenImagesReady();}else{document.addEventListener('DOMContentLoaded',whenImagesReady);window.addEventListener('load',whenImagesReady);}setTimeout(doPrint,800);})();\x3C/script>"
+    +"</body></html>");
+  w.document.close();
 }
 
 // ===== CT SCAN =====
@@ -2295,13 +2302,14 @@ function ctPrint(){
   if(other && other.trim()!=="") tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Other / Specify</td><td style='padding:5px 8px'>"+other+"</td></tr>";
 
   var w = window.open("","_blank");
+  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write(`<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <title>CT Scan Order</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">\x3C/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer>\x3C/script>
 
 <style>
 @page { size: A5; margin: 0; }
@@ -2566,10 +2574,16 @@ COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
 </div>
 
 <script>
-new QRCode(document.getElementById("qrcode"), {
-    text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
-    width: 60,
-    height: 60
+document.addEventListener("DOMContentLoaded", function(){
+  try{
+    if(typeof QRCode!=="undefined"){
+      new QRCode(document.getElementById("qrcode"), {
+          text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
+          width: 60,
+          height: 60
+      });
+    }
+  }catch(e){}
 });
 (function(){
   var closed = false;
@@ -2642,6 +2656,7 @@ function ctPrintRecords(){
   }).join("");
   
   var w = window.open("","_blank");
+  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write("<html><head><title>CT Scan Records</title><style>"
     +"@page { size: A5 landscape; margin: 10mm; }"
     +"body{font-family:'Inter',Arial,sans-serif;padding:20px;color:#000;}"
@@ -2669,10 +2684,9 @@ function ctPrintRecords(){
     +"</div>"
     +"<hr style=\"border:none;border-top:1px solid #ccc;margin:40px 0 10px;\">"
     +"<div style=\"text-align:center;font-size:0.75rem;color:#666;\">This is a computer-generated report<br><b>Patient Services Portal MIS - ABPMJAY GMC Rajouri</b></div>"
-    +"<script>(function(){var closed=false;var printCalled=false;function returnAndClose(){if(closed)return;closed=true;if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}}setTimeout(function(){try{window.close();}catch(e){}},150);}window.addEventListener('afterprint',returnAndClose);window.addEventListener('focus',function(){if(!printCalled)return;setTimeout(returnAndClose,300);});function doPrint(){if(printCalled)return;printCalled=true;try{window.print();}catch(e){}}function whenImagesReady(){var imgs=document.images;var pending=0;function done(){pending--;if(pending<=0){doPrint();}}for(var i=0;i<imgs.length;i++){var img=imgs[i];if(img.complete&&img.naturalWidth>0){continue;}pending++;img.addEventListener('load',done);img.addEventListener('error',done);}if(pending===0){doPrint();}}if(document.readyState==='complete'){whenImagesReady();}else{document.addEventListener('DOMContentLoaded',whenImagesReady);window.addEventListener('load',whenImagesReady);}setTimeout(doPrint,800);})();\x3C/script>
-
-
-</body></html>");
+    +"<script>(function(){var closed=false;var printCalled=false;function returnAndClose(){if(closed)return;closed=true;if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}}setTimeout(function(){try{window.close();}catch(e){}},150);}window.addEventListener('afterprint',returnAndClose);window.addEventListener('focus',function(){if(!printCalled)return;setTimeout(returnAndClose,300);});function doPrint(){if(printCalled)return;printCalled=true;try{window.print();}catch(e){}}function whenImagesReady(){var imgs=document.images;var pending=0;function done(){pending--;if(pending<=0){doPrint();}}for(var i=0;i<imgs.length;i++){var img=imgs[i];if(img.complete&&img.naturalWidth>0){continue;}pending++;img.addEventListener('load',done);img.addEventListener('error',done);}if(pending===0){doPrint();}}if(document.readyState==='complete'){whenImagesReady();}else{document.addEventListener('DOMContentLoaded',whenImagesReady);window.addEventListener('load',whenImagesReady);}setTimeout(doPrint,800);})();\x3C/script>"
+    +"</body></html>");
+  w.document.close();
 }
 
 // ===== OUTSOURCE =====
@@ -2796,13 +2810,14 @@ function outPrint(){
   var tbody = "<tr><td style='padding:5px 8px'>1</td><td style='padding:5px 8px'>"+test+"</td><td style='padding:5px 8px'>01</td></tr>";
 
   var w = window.open("","_blank");
+  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write(`<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <title>Outsource Order</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">\x3C/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer>\x3C/script>
 
 <style>
 @page { size: A5; margin: 0; }
@@ -3067,10 +3082,16 @@ COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
 </div>
 
 <script>
-new QRCode(document.getElementById("qrcode"), {
-    text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
-    width: 60,
-    height: 60
+document.addEventListener("DOMContentLoaded", function(){
+  try{
+    if(typeof QRCode!=="undefined"){
+      new QRCode(document.getElementById("qrcode"), {
+          text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
+          width: 60,
+          height: 60
+      });
+    }
+  }catch(e){}
 });
 (function(){
   var closed = false;
@@ -3138,6 +3159,7 @@ function outPrintRecords(){
   }).join("");
   
   var w = window.open("","_blank");
+  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write("<html><head><title>Outsource Records</title><style>"
     +"@page { size: A5 landscape; margin: 10mm; }"
     +"body{font-family:'Inter',Arial,sans-serif;padding:20px;color:#000;}"
@@ -3165,10 +3187,9 @@ function outPrintRecords(){
     +"</div>"
     +"<hr style=\"border:none;border-top:1px solid #ccc;margin:40px 0 10px;\">"
     +"<div style=\"text-align:center;font-size:0.75rem;color:#666;\">This is a computer-generated report<br><b>Patient Services Portal MIS - ABPMJAY GMC Rajouri</b></div>"
-    +"<script>(function(){var closed=false;var printCalled=false;function returnAndClose(){if(closed)return;closed=true;if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}}setTimeout(function(){try{window.close();}catch(e){}},150);}window.addEventListener('afterprint',returnAndClose);window.addEventListener('focus',function(){if(!printCalled)return;setTimeout(returnAndClose,300);});function doPrint(){if(printCalled)return;printCalled=true;try{window.print();}catch(e){}}function whenImagesReady(){var imgs=document.images;var pending=0;function done(){pending--;if(pending<=0){doPrint();}}for(var i=0;i<imgs.length;i++){var img=imgs[i];if(img.complete&&img.naturalWidth>0){continue;}pending++;img.addEventListener('load',done);img.addEventListener('error',done);}if(pending===0){doPrint();}}if(document.readyState==='complete'){whenImagesReady();}else{document.addEventListener('DOMContentLoaded',whenImagesReady);window.addEventListener('load',whenImagesReady);}setTimeout(doPrint,800);})();\x3C/script>
-
-
-</body></html>");
+    +"<script>(function(){var closed=false;var printCalled=false;function returnAndClose(){if(closed)return;closed=true;if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}}setTimeout(function(){try{window.close();}catch(e){}},150);}window.addEventListener('afterprint',returnAndClose);window.addEventListener('focus',function(){if(!printCalled)return;setTimeout(returnAndClose,300);});function doPrint(){if(printCalled)return;printCalled=true;try{window.print();}catch(e){}}function whenImagesReady(){var imgs=document.images;var pending=0;function done(){pending--;if(pending<=0){doPrint();}}for(var i=0;i<imgs.length;i++){var img=imgs[i];if(img.complete&&img.naturalWidth>0){continue;}pending++;img.addEventListener('load',done);img.addEventListener('error',done);}if(pending===0){doPrint();}}if(document.readyState==='complete'){whenImagesReady();}else{document.addEventListener('DOMContentLoaded',whenImagesReady);window.addEventListener('load',whenImagesReady);}setTimeout(doPrint,800);})();\x3C/script>"
+    +"</body></html>");
+  w.document.close();
 }
 
 // ===== IN-HOUSE =====
@@ -3292,13 +3313,14 @@ function inPrint(){
   var tbody = "<tr><td style='padding:5px 8px'>1</td><td style='padding:5px 8px'>"+test+"</td><td style='padding:5px 8px'>01</td></tr>";
 
   var w = window.open("","_blank");
+  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write(`<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <title>In-House Order</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">\x3C/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer>\x3C/script>
 
 <style>
 @page { size: A5; margin: 0; }
@@ -3563,10 +3585,16 @@ COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
 </div>
 
 <script>
-new QRCode(document.getElementById("qrcode"), {
-    text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
-    width: 60,
-    height: 60
+document.addEventListener("DOMContentLoaded", function(){
+  try{
+    if(typeof QRCode!=="undefined"){
+      new QRCode(document.getElementById("qrcode"), {
+          text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
+          width: 60,
+          height: 60
+      });
+    }
+  }catch(e){}
 });
 (function(){
   var closed = false;
@@ -3634,6 +3662,7 @@ function inPrintRecords(){
   }).join("");
   
   var w = window.open("","_blank");
+  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write("<html><head><title>In-House Records</title><style>"
     +"@page { size: A5 landscape; margin: 10mm; }"
     +"body{font-family:'Inter',Arial,sans-serif;padding:20px;color:#000;}"
@@ -3661,10 +3690,9 @@ function inPrintRecords(){
     +"</div>"
     +"<hr style=\"border:none;border-top:1px solid #ccc;margin:40px 0 10px;\">"
     +"<div style=\"text-align:center;font-size:0.75rem;color:#666;\">This is a computer-generated report<br><b>Patient Services Portal MIS - ABPMJAY GMC Rajouri</b></div>"
-    +"<script>(function(){var closed=false;var printCalled=false;function returnAndClose(){if(closed)return;closed=true;if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}}setTimeout(function(){try{window.close();}catch(e){}},150);}window.addEventListener('afterprint',returnAndClose);window.addEventListener('focus',function(){if(!printCalled)return;setTimeout(returnAndClose,300);});function doPrint(){if(printCalled)return;printCalled=true;try{window.print();}catch(e){}}function whenImagesReady(){var imgs=document.images;var pending=0;function done(){pending--;if(pending<=0){doPrint();}}for(var i=0;i<imgs.length;i++){var img=imgs[i];if(img.complete&&img.naturalWidth>0){continue;}pending++;img.addEventListener('load',done);img.addEventListener('error',done);}if(pending===0){doPrint();}}if(document.readyState==='complete'){whenImagesReady();}else{document.addEventListener('DOMContentLoaded',whenImagesReady);window.addEventListener('load',whenImagesReady);}setTimeout(doPrint,800);})();\x3C/script>
-
-
-</body></html>");
+    +"<script>(function(){var closed=false;var printCalled=false;function returnAndClose(){if(closed)return;closed=true;if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(e){}}setTimeout(function(){try{window.close();}catch(e){}},150);}window.addEventListener('afterprint',returnAndClose);window.addEventListener('focus',function(){if(!printCalled)return;setTimeout(returnAndClose,300);});function doPrint(){if(printCalled)return;printCalled=true;try{window.print();}catch(e){}}function whenImagesReady(){var imgs=document.images;var pending=0;function done(){pending--;if(pending<=0){doPrint();}}for(var i=0;i<imgs.length;i++){var img=imgs[i];if(img.complete&&img.naturalWidth>0){continue;}pending++;img.addEventListener('load',done);img.addEventListener('error',done);}if(pending===0){doPrint();}}if(document.readyState==='complete'){whenImagesReady();}else{document.addEventListener('DOMContentLoaded',whenImagesReady);window.addEventListener('load',whenImagesReady);}setTimeout(doPrint,800);})();\x3C/script>"
+    +"</body></html>");
+  w.document.close();
 }
 </script>
 
@@ -3810,8 +3838,8 @@ window.addEventListener('DOMContentLoaded', function() {
 </script>
 
 
-<script src="shared/logos.js"></script>
-<script src="shared/portal_header.js?v=20260725_16"></script>
+<script src="shared/logos.js" defer></script>
+<script src="shared/portal_header.js?v=20260725_16" defer></script>
 </body></html>
 
 
