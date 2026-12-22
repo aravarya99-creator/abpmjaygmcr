@@ -715,6 +715,146 @@ table tr {
   background: #fee2e2;
   border-color: #fca5a5;
 }
+/* SETTINGS & DIALYSIS MODALS */
+.psp-modal-ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100005;
+  padding: 16px;
+}
+.psp-modal-card {
+  background: #fff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  border: 1px solid #e2e8f0;
+}
+.psp-modal-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: #a04373;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  border-radius: 14px 14px 0 0;
+}
+.psp-modal-h.warn-h { background: #dc2626; }
+.psp-modal-close {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  min-height: unset;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.psp-modal-b { padding: 18px; }
+.psp-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.psp-info-grid div span { display: block; font-size: 0.68rem; color: #64748b; text-transform: uppercase; font-weight: 700; }
+.psp-info-grid div strong { font-size: 0.85rem; color: #1e293b; word-break: break-all; }
+.bulk-sample {
+  background: #f8fafc;
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: Consolas, monospace;
+  font-size: 0.78rem;
+  color: #334155;
+  overflow-x: auto;
+  white-space: pre;
+  margin-bottom: 12px;
+}
+.table-scroll { width: 100%; overflow-x: auto; }
+.badge-info { background: #dbeafe; color: #1e40af; }
+.badge-warn { background: #fef3c7; color: #92400e; }
+.hist-reg-block { border: 1.5px solid #e2e8f0; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.hist-reg-hdr {
+  background: #f1f5f9;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+.pat-add-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1.8fr 0.6fr 0.8fr 1.6fr 1.1fr;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 15px;
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+@media (max-width: 1100px) {
+  .pat-add-grid { grid-template-columns: repeat(2, 1fr); }
+  .psp-info-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .pat-add-grid, .psp-info-grid { grid-template-columns: 1fr; }
+}
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  white-space: nowrap;
+}
+.sync-pill.live { background: #dcfce7; border-color: #86efac; color: #166534; }
+.sync-pill.warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+.sum-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sum-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #7f47b6;
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: center;
+}
+.sum-box strong { display: block; font-size: 1.2rem; color: #7f47b6; font-weight: 800; line-height: 1.1; }
+.sum-box span { font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase; }
+tr.row-cancelled td { background: #fef2f2 !important; color: #991b1b; }
+tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decoration: line-through; }
 </style>
 </head>
 <body>
@@ -758,12 +898,16 @@ document.addEventListener('DOMContentLoaded', function() {
   <button onclick="show('ct')" id="sb-ct"><i class="fas fa-x-ray"></i><span>CT Scan</span></button>
   <button onclick="show('out')" id="sb-out"><i class="fas fa-file-export"></i><span>Outsource</span></button>
   <button onclick="show('in')" id="sb-in"><i class="fas fa-hospital"></i><span>In-House</span></button>
+  <button onclick="show('settings')" id="sb-settings" style="margin-top:auto;"><i class="fas fa-cog"></i><span>Settings</span></button>
 </div>
 <div class="main">
 
   <!-- DASHBOARD -->
   <div id="dashboard" class="card">
-    <h2><i class="fas fa-th-large"></i> My Dashboard</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
+      <h2 style="margin-bottom:0;"><i class="fas fa-th-large"></i> My Dashboard</h2>
+      <span id="cloud-sync-pill" class="sync-pill"><i class="fas fa-cloud"></i> Cloud: Connecting...</span>
+    </div>
     <!-- Notice Removed -->
     <div class="dg">
       <div class="dc"><h3 id="d-dia">0</h3><p>Dialysis Orders</p></div>
@@ -806,10 +950,13 @@ document.addEventListener('DOMContentLoaded', function() {
               <label for="dia-reg" class="req" style="color:#16a34a; font-weight:700;">Search Reg ID</label>
               <div style="position:relative;">
                 <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:0.8rem;"></i>
-                <input type="number" id="dia-reg" name="dia-reg" placeholder="Enter Reg ID" style="padding-left:35px; border:2px solid #16a34a; background-color:#F0FDF4; color:#166534; font-weight:bold; height:38px;" oninput="diaAutoFill()">
+                <input type="text" inputmode="numeric" id="dia-reg" name="dia-reg" placeholder="Enter Reg ID" style="padding-left:35px; border:2px solid #16a34a; background-color:#F0FDF4; color:#166534; font-weight:bold; height:38px;" oninput="diaAutoFill()">
               </div>
             </div>
-            <div class="fg" style="margin-bottom:10px"><label for="dia-pmjay">PMJAY ID</label><input id="dia-pmjay" name="dia-pmjay" readonly placeholder="Auto-fetched" style="height:36px;"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px;">
+              <div class="fg" style="min-width:0;"><label for="dia-pmjay">PMJAY ID</label><input id="dia-pmjay" name="dia-pmjay" readonly placeholder="Auto-fetched" style="height:36px;"></div>
+              <div class="fg" style="min-width:0;"><label for="dia-adm-date">Date of Admission</label><input id="dia-adm-date" name="dia-adm-date" readonly placeholder="Auto-fetched" style="height:36px;"></div>
+            </div>
             <div class="fg" style="margin-bottom:10px"><label for="dia-name">Patient Name</label><input id="dia-name" name="dia-name" readonly placeholder="Auto-fetched" style="height:36px;"></div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
               <div class="fg"><label for="dia-age">Age</label><input type="number" id="dia-age" name="dia-age" readonly placeholder="Auto-fetched" style="height:36px;"></div>
@@ -908,27 +1055,33 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 
     <div id="dia-view-add-pat" class="hidden">
-      <div class="st" style="color:#a04373">Add New Patient</div>
-      <div style="display:grid; grid-template-columns: 1.5fr 2fr 0.6fr 0.8fr 1.5fr; gap:15px; align-items:end; margin-bottom:20px; background:white; padding:20px; border-radius:12px; border:1px solid #e2e8f0;">
-        <div class="fg"><label for="pat-pmjay" class="req">PMJAY ID</label><input id="pat-pmjay" name="pat-pmjay" placeholder="Enter PMJAY ID" oninput="patAutoFill()"></div>
-        <div class="fg"><label for="pat-name" class="req">Patient Name</label><input id="pat-name" name="pat-name" placeholder="Patient Name"></div>
-        <div class="fg"><label for="pat-age" class="req">Age</label><input type="number" id="pat-age" name="pat-age" placeholder="Age" min="1"></div>
-        <div class="fg"><label for="pat-sex" class="req">Sex</label><select id="pat-sex" name="pat-sex"><option value="">-- Select --</option><option>Male</option><option>Female</option></select></div>
-        <div class="fg"><label for="pat-reg" class="req" style="color:#16a34a; font-weight:700;">TMS Reg ID</label><input type="number" id="pat-reg" name="pat-reg" placeholder="New Registration ID" style="border:2px solid #16a34a; background-color:#F0FDF4; color:#166534; font-weight:bold;"></div>
+      <div class="st" style="color:#a04373">Add / Update Patient Registration (Primary Key: PMJAY ID)</div>
+      <div class="pat-add-grid">
+        <div class="fg" style="min-width:0;"><label for="pat-pmjay" class="req">PMJAY ID</label><input id="pat-pmjay" name="pat-pmjay" placeholder="Enter PMJAY / Program ID" oninput="patAutoFill()"></div>
+        <div class="fg" style="min-width:0;"><label for="pat-name" class="req">Patient Name</label><input id="pat-name" name="pat-name" placeholder="Patient Name"></div>
+        <div class="fg" style="min-width:0;"><label for="pat-age">Age</label><input type="number" id="pat-age" name="pat-age" placeholder="Age" min="1"></div>
+        <div class="fg" style="min-width:0;"><label for="pat-sex">Sex</label><select id="pat-sex" name="pat-sex"><option value="">-- Select --</option><option>Male</option><option>Female</option></select></div>
+        <div class="fg" style="min-width:0;"><label for="pat-reg" class="req" style="color:#16a34a; font-weight:700;">TMS Reg ID</label><input type="text" inputmode="numeric" id="pat-reg" name="pat-reg" placeholder="New Registration ID" style="border:2px solid #16a34a; background-color:#F0FDF4; color:#166534; font-weight:bold;"></div>
+        <div class="fg" style="min-width:0;"><label for="pat-adm-date">Date of Admission</label><input type="date" id="pat-adm-date" name="pat-adm-date"></div>
       </div>
-      <div class="brow no-print" style="margin-bottom:15px;"><button class="btn br" onclick="patReset()"><i class="fas fa-undo"></i> Clear</button><button class="btn bg" onclick="patSubmit()"><i class="fas fa-save"></i> Save / Update Registration</button></div>
+      <div id="pat-prev-history" class="hidden" style="margin-bottom:15px;"></div>
+      <div class="brow no-print" style="margin-bottom:15px;"><button class="btn br" onclick="patReset()"><i class="fas fa-undo"></i> Clear</button><button class="btn bg" onclick="patSubmit()"><i class="fas fa-save"></i> Save / Update Reg ID</button></div>
       <div id="pat-err" class="err"></div>
       
-      <div class="st no-print" style="margin-top:35px; color:#a04373">Dialysis Patient List</div>
+      <div class="st no-print" style="margin-top:35px; color:#a04373">Dialysis Patient List (Grouped by PMJAY ID)</div>
       <div class="sr no-print"><input id="pat-search" name="pat-search" placeholder="Search Reg ID / PMJAY ID / Name" oninput="patRenderTable()"></div>
-      <table class="no-print"><thead><tr><th>PMJAY ID</th><th>Patient Name</th><th>Age/Sex</th><th>Reg ID</th><th>Cycles Used</th></tr></thead><tbody id="pat-tbody"><tr><td colspan="5" style="text-align:center;color:#aaa">No records yet</td></tr></tbody></table>
+      <div class="table-scroll">
+        <table class="no-print"><thead><tr><th>PMJAY ID</th><th>Patient Name</th><th>Age/Sex</th><th>Current Reg ID</th><th>Admission Date</th><th>Cycles Used</th><th>History / Action</th></tr></thead><tbody id="pat-tbody"><tr><td colspan="7" style="text-align:center;color:#aaa">No records yet</td></tr></tbody></table>
+      </div>
     </div>
 
     <!-- HISTORY VIEW -->
     <div id="dia-view-history" class="hidden">
       <div class="st no-print" style="color:#a04373">Dialysis History</div>
-      <div class="sr no-print"><input id="dia-search" name="dia-search" placeholder="Search Reg ID / PMJAY / Name" oninput="diaFilter()"><select id="dia-filt" name="dia-filt" onchange="diaFilter()"><option value="">All Records</option><option value="pending">Cycle &lt; 6</option><option value="complete">Cycle = 6</option></select></div>
-      <table class="no-print"><thead><tr><th>Order No</th><th>Date</th><th>Patient Name</th><th>PMJAY ID</th><th>Reg ID</th><th>Cycle No</th><th>TMS</th><th>Action</th></tr></thead><tbody id="dia-tbody"><tr><td colspan="8" style="text-align:center;color:#aaa">No records yet</td></tr></tbody></table>
+      <div class="sr no-print"><input id="dia-search" name="dia-search" placeholder="Search Reg ID / PMJAY / Name" oninput="diaFilter()"><select id="dia-filt" name="dia-filt" onchange="diaFilter()"><option value="">All Records</option><option value="active">Active Only</option><option value="pending">Cycle &lt; 6</option><option value="complete">Cycle = 6</option><option value="cancelled">Cancelled</option></select></div>
+      <div class="table-scroll">
+        <table class="no-print"><thead><tr><th>Order No</th><th>Date</th><th>Patient Name</th><th>PMJAY ID</th><th>Reg ID</th><th>Cycle No</th><th>TMS</th><th>Status / Action</th></tr></thead><tbody id="dia-tbody"><tr><td colspan="8" style="text-align:center;color:#aaa">No records yet</td></tr></tbody></table>
+      </div>
     </div>
 
     <!-- RECORDS VIEW -->
@@ -939,12 +1092,16 @@ document.addEventListener('DOMContentLoaded', function() {
           <label for="dia-rec-date" style="font-weight:600; font-size:0.85rem;">Date:</label><input type="date" id="dia-rec-date" name="dia-rec-date" onchange="diaFilterRecords()">
           <label for="dia-rec-month" style="font-weight:600; font-size:0.85rem; margin-left:10px;">Month:</label><input type="month" id="dia-rec-month" name="dia-rec-month" onchange="diaFilterRecords()">
         </div>
-        <div style="display:flex; gap:10px; flex:1;">
+        <div style="display:flex; gap:10px; flex:1; flex-wrap:wrap;">
           <input type="text" id="dia-rec-search" name="dia-rec-search" placeholder="PMJAY ID / Reg ID / Patient Name" oninput="diaFilterRecords()">
+          <button class="btn" style="background-color:#15803d; color:white; flex-shrink:0;" onclick="diaExportRecordsCSV()"><i class="fas fa-file-excel"></i> Export CSV</button>
           <button class="btn" style="background-color:#a04373; color:white; flex-shrink:0;" onclick="diaPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
         </div>
       </div>
-      <table class="no-print"><thead><tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient Name</th><th>PMJAY ID</th><th>Reg ID</th><th>Cycle No</th><th>Supplies</th></tr></thead><tbody id="dia-rec-tbody"><tr><td colspan="8" style="text-align:center;color:#aaa">Select a date, month, or search to view records</td></tr></tbody></table>
+      <div id="dia-rec-summary" class="sum-grid hidden"></div>
+      <div class="table-scroll">
+        <table class="no-print"><thead><tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient Name</th><th>PMJAY ID</th><th>Reg ID</th><th>Cycle No</th><th>Supplies (Exact Qty)</th></tr></thead><tbody id="dia-rec-tbody"><tr><td colspan="8" style="text-align:center;color:#aaa">Select a date, month, or search to view records</td></tr></tbody></table>
+      </div>
     </div>
   </div>
 
@@ -1242,6 +1399,156 @@ document.addEventListener('DOMContentLoaded', function() {
       </table>
     </div>
   </div>
+
+  <!-- SETTINGS -->
+  <div id="settings" class="card hidden" style="border:none; box-shadow:none; background:transparent; padding:0;">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
+      <button class="btn bb" style="height:36px; padding:0 15px; border-radius:10px; background:#7f47b6; display:flex; align-items:center; gap:10px; color:#fff; border:none; box-shadow:0 4px 10px rgba(127,71,182,0.25);">
+        <i class="fas fa-cog" style="font-size:1rem;"></i> <span style="font-weight:700; letter-spacing:0.5px; font-size:0.8rem;">PORTAL SETTINGS</span>
+      </button>
+      <div style="display:flex; gap:10px;">
+        <button id="btn-set-dialysis" class="btn bg" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showSettingsView('dialysis')"><i class="fas fa-procedures"></i> Dialysis</button>
+      </div>
+    </div>
+
+    <div id="set-view-dialysis" class="card">
+      <div class="st" style="color:#a04373; margin-top:0;">Dialysis &mdash; Add Bulk Patient Details</div>
+      <div class="warn" style="margin-bottom:12px;">
+        <i class="fas fa-info-circle"></i>
+        <span>Primary key is <b>Program ID / PMJAY ID</b>. Adding a new Registration ID for an existing PMJAY ID keeps all previous Registration IDs and medicine history intact.</span>
+      </div>
+      <div style="font-size:0.78rem; font-weight:700; color:#475569; margin-bottom:6px;">Required format (copy directly from Excel / TMS or upload CSV/TSV):</div>
+      <div class="bulk-sample">S. No.	Registration ID	Program ID	Beneficiary Name	Admission date
+1	2026120710003297	MEHYBIEYW	JAN BEGUM	07-12-2026</div>
+
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+        <label for="bulk-dia-file" style="font-size:0.8rem; font-weight:700; color:#7f47b6;">Upload CSV / TSV File:</label>
+        <input type="file" id="bulk-dia-file" accept=".csv,.tsv,.txt" style="max-width:340px; padding:6px;" onchange="bulkDiaLoadFile(this)">
+      </div>
+
+      <div class="fg" style="margin-bottom:12px;">
+        <label for="bulk-dia-text">Paste Rows Here (Tab / Comma separated)</label>
+        <textarea id="bulk-dia-text" rows="8" placeholder="Paste rows from Excel, Google Sheets, or TMS here...&#10;1&#9;2026120710003297&#9;MEHYBIEYW&#9;JAN BEGUM&#9;07-12-2026" style="font-family:Consolas, monospace; font-size:0.82rem; line-height:1.5; resize:vertical;"></textarea>
+      </div>
+
+      <div class="brow no-print" style="margin-top:10px; padding-top:12px;">
+        <button class="btn bp" type="button" onclick="pspPushLocalToCloud()"><i class="fas fa-cloud-upload-alt"></i> Sync Local Data &rarr; Cloud</button>
+        <button class="btn br" onclick="bulkDiaClear()"><i class="fas fa-undo"></i> Clear</button>
+        <button class="btn bb" onclick="bulkDiaPreview()"><i class="fas fa-eye"></i> Preview Data</button>
+        <button class="btn bg" onclick="bulkDiaImport()"><i class="fas fa-file-import"></i> Import Patients</button>
+      </div>
+      <div id="bulk-dia-msg" style="margin-top:12px; font-size:0.85rem; font-weight:600;"></div>
+
+      <div id="bulk-dia-preview-wrap" class="hidden" style="margin-top:16px;">
+        <div class="st" style="color:#a04373;">Import Preview</div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>S. No.</th><th>Registration ID</th><th>Program ID (PMJAY)</th><th>Beneficiary Name</th><th>Admission Date</th><th>Status</th></tr></thead>
+            <tbody id="bulk-dia-preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6-CYCLE COMPLETED MODAL -->
+<div id="cycle-limit-modal" class="psp-modal-ov hidden" onclick="if(event.target===this)closeCycleLimitModal()">
+  <div class="psp-modal-card">
+    <div class="psp-modal-h warn-h">
+      <span><i class="fas fa-exclamation-triangle" style="margin-right:8px;"></i>6 Cycles Completed &mdash; Update Registration ID</span>
+      <button class="psp-modal-close" type="button" onclick="closeCycleLimitModal()">&times;</button>
+    </div>
+    <div class="psp-modal-b">
+      <div class="warn" style="background:#fef2f2; border-color:#fecaca; color:#b91c1c; margin-top:0;">
+        <i class="fas fa-exclamation-circle"></i>
+        <span><b>Kindly proceed with new Reg ID.</b> All 6 cycles for Registration ID <b id="clm-old-reg"></b> are completed. Previous ID and all medicines issued will remain saved in history under PMJAY ID.</span>
+      </div>
+      <div class="psp-info-grid">
+        <div><span>PMJAY ID (Primary Key)</span><strong id="clm-pmjay">-</strong></div>
+        <div><span>Patient Name</span><strong id="clm-name">-</strong></div>
+        <div><span>Age / Sex</span><strong id="clm-agesex">-</strong></div>
+        <div><span>Previous Reg ID</span><strong id="clm-prev-reg">-</strong></div>
+        <div><span>Admission Date</span><strong id="clm-old-adm">-</strong></div>
+        <div><span>Cycles Used</span><strong style="color:#dc2626;">6 / 6 (Completed)</strong></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:12px; margin-bottom:10px;">
+        <div class="fg" style="min-width:0;">
+          <label for="clm-new-reg" class="req" style="color:#16a34a;">New Registration ID</label>
+          <input type="text" inputmode="numeric" id="clm-new-reg" placeholder="Enter New Reg ID" style="border:2px solid #16a34a; background:#f0fdf4; color:#166534; font-weight:700;">
+        </div>
+        <div class="fg" style="min-width:0;">
+          <label for="clm-new-adm">New Admission Date</label>
+          <input type="date" id="clm-new-adm">
+        </div>
+      </div>
+      <div id="clm-err" class="err" style="text-align:left; margin-top:4px;"></div>
+      <div class="brow" style="margin-top:16px; padding-top:14px; justify-content:space-between;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn bp" type="button" onclick="clmViewHistory()"><i class="fas fa-history"></i> View History</button>
+          <button class="btn br" type="button" onclick="clmOpenPatientForm()"><i class="fas fa-user-edit"></i> Open Patient Data</button>
+        </div>
+        <button class="btn bg" type="button" onclick="clmSaveNewReg()"><i class="fas fa-save"></i> Update Reg ID</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PMJAY PATIENT FULL HISTORY MODAL -->
+<div id="pmjay-history-modal" class="psp-modal-ov hidden" onclick="if(event.target===this)closePmjayHistoryModal()">
+  <div class="psp-modal-card" style="max-width:860px;">
+    <div class="psp-modal-h">
+      <span><i class="fas fa-history" style="margin-right:8px;"></i>Patient Dialysis History (Primary Key: PMJAY ID)</span>
+      <button class="psp-modal-close" type="button" onclick="closePmjayHistoryModal()">&times;</button>
+    </div>
+    <div class="psp-modal-b">
+      <div id="phm-summary"></div>
+      <div id="phm-body"></div>
+      <div class="brow" style="margin-top:14px; padding-top:12px;">
+        <button class="btn br" type="button" onclick="closePmjayHistoryModal()">Close</button>
+        <button class="btn bg" type="button" id="phm-update-btn"><i class="fas fa-user-edit"></i> Update Reg ID</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PATIENT DETAILS MODAL (no new Reg ID needed) -->
+<div id="edit-pat-modal" class="psp-modal-ov hidden" onclick="if(event.target===this)closeEditPatModal()">
+  <div class="psp-modal-card" style="max-width:520px;">
+    <div class="psp-modal-h">
+      <span><i class="fas fa-user-edit" style="margin-right:8px;"></i>Edit Patient Details</span>
+      <button class="psp-modal-close" type="button" onclick="closeEditPatModal()">&times;</button>
+    </div>
+    <div class="psp-modal-b">
+      <div class="psp-info-grid" style="grid-template-columns:1fr 1fr;">
+        <div><span>PMJAY ID</span><strong id="epm-pmjay">-</strong></div>
+        <div><span>Current Reg ID</span><strong id="epm-reg">-</strong></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="fg" style="grid-column:1 / -1; min-width:0;">
+          <label for="epm-name" class="req">Patient Name</label>
+          <input id="epm-name" placeholder="Patient Name">
+        </div>
+        <div class="fg" style="min-width:0;">
+          <label for="epm-age">Age</label>
+          <input type="number" id="epm-age" min="1" placeholder="Age">
+        </div>
+        <div class="fg" style="min-width:0;">
+          <label for="epm-sex">Sex</label>
+          <select id="epm-sex"><option value="">-- Select --</option><option>Male</option><option>Female</option></select>
+        </div>
+        <div class="fg" style="grid-column:1 / -1; min-width:0;">
+          <label for="epm-adm">Date of Admission</label>
+          <input type="date" id="epm-adm">
+        </div>
+      </div>
+      <div id="epm-err" class="err" style="text-align:left;"></div>
+      <div class="brow" style="margin-top:14px; padding-top:12px;">
+        <button class="btn br" type="button" onclick="closeEditPatModal()">Cancel</button>
+        <button class="btn bg" type="button" onclick="saveEditPatModal()"><i class="fas fa-save"></i> Save Changes</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1259,14 +1566,199 @@ function setLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){cons
 
 // show() defined in bottom script block with null-safety checks
 
+// Non-incrementing order number generator (commits counter only on Save!)
+function _getOrderSeqBase(prefix, y, mo) {
+  var lsKeyMap = { DIA: "dia_data", CT: "ct_data", OUT: "out_data", IN: "in_data" };
+  var data = getLS(lsKeyMap[prefix] || "");
+  var tag = prefix + "/" + y + "/" + mo + "/";
+  var maxN = 0;
+  data.forEach(function(r){
+    var ono = String((r && r.ono) || "");
+    if(ono.indexOf(tag) === 0) {
+      var num = parseInt(ono.slice(tag.length), 10);
+      if(!isNaN(num) && num > maxN) maxN = num;
+    }
+  });
+  var stored = parseInt(localStorage.getItem(prefix+"_ctr_"+y+"_"+mo)||"0", 10) || 0;
+  return Math.max(maxN, stored);
+}
+
 function genOrderNo(prefix){
   var d=new Date();
   var y=d.getFullYear();
   var mo=String(d.getMonth()+1).padStart(2,"0");
-  var key=prefix+"_ctr_"+y+"_"+mo;
-  var n=(parseInt(localStorage.getItem(key)||"0")+1);
-  localStorage.setItem(key,n);
+  var n=_getOrderSeqBase(prefix, y, mo)+1;
   return prefix+"/"+y+"/"+mo+"/"+String(n).padStart(3,"0");
+}
+
+function commitOrderNo(prefix, ono){
+  var parts = String(ono||"").split("/");
+  if(parts.length === 4) {
+    var key = prefix+"_ctr_"+parts[1]+"_"+parts[2];
+    var num = parseInt(parts[3], 10) || 0;
+    var cur = parseInt(localStorage.getItem(key)||"0", 10) || 0;
+    if(num > cur) {
+      try{ localStorage.setItem(key, String(num)); }catch(e){}
+    }
+  }
+}
+
+function getCurrentUserLabel(){
+  try{
+    var u = JSON.parse(sessionStorage.getItem("pmjay_user") || localStorage.getItem("pmjay_user") || "{}");
+    return u.email || u.name || "user";
+  }catch(e){ return "user"; }
+}
+
+function isDiaActive(o){
+  return o && o.status !== "cancelled";
+}
+
+function getDiaQtys(o){
+  var q = (o && o.qtys && typeof o.qtys === "object") ? o.qtys : {};
+  function num(val, fallback){
+    var n = parseInt(val, 10);
+    return isNaN(n) ? fallback : Math.max(0, n);
+  }
+  return {
+    fx8: num(q.fx8, 1),
+    tubing: num(q.tubing, 1),
+    bicarb: num(q.bicarb, 1),
+    bag: num(q.bag, (o && (o.nepro || o.fres)) ? 1 : 0),
+    av: num(q.av, (o && o.av) ? 1 : 0),
+    hep: num(q.hep, (o && o.hep) ? 1 : 0)
+  };
+}
+
+// ===== FIRESTORE CLOUD SYNC (with localStorage fallback) =====
+var PSP_SYNC_MAP = [
+  { ls: "patients_data", col: "psp_patients", idField: "reg" },
+  { ls: "dia_data",      col: "psp_dialysis_orders", idField: "ono" },
+  { ls: "ct_data",       col: "psp_ct_orders", idField: "ono" },
+  { ls: "out_data",      col: "psp_out_orders", idField: "ono" },
+  { ls: "in_data",       col: "psp_in_orders", idField: "ono" }
+];
+var _pspCloudOk = false;
+
+function pspDocId(val){
+  return String(val||"").trim().replace(/[\/\\#?\[\]]/g, "_");
+}
+
+function pspSetSyncBadge(state, text){
+  var el = document.getElementById("cloud-sync-pill");
+  if(!el) return;
+  el.className = "sync-pill" + (state==="live" ? " live" : state==="warn" ? " warn" : "");
+  var icon = state==="live" ? "fa-cloud-check" : (state==="warn" ? "fa-exclamation-triangle" : "fa-cloud");
+  if(state==="live") icon = "fa-check-circle";
+  el.innerHTML = "<i class=\"fas "+icon+"\"></i> " + escHtml(text);
+}
+
+function pspGetDB(){
+  return (window.db && typeof window.db.collection === "function")
+    ? window.db
+    : ((window.GMCFirebase && window.GMCFirebase.db) ? window.GMCFirebase.db : null);
+}
+
+function pspSaveCloud(col, idVal, record){
+  var fdb = pspGetDB();
+  var docId = pspDocId(idVal);
+  if(!fdb || !docId) return;
+  try{
+    fdb.collection(col).doc(docId).set(record, { merge: true }).catch(function(err){
+      console.warn("[PSP Sync] Write failed:", col, docId, err && err.message);
+    });
+  }catch(e){}
+}
+
+function pspBatchSaveCloud(col, idField, records){
+  var fdb = pspGetDB();
+  if(!fdb || !records || !records.length) return Promise.resolve();
+  var chunks = [];
+  for(var i=0; i<records.length; i+=350) chunks.push(records.slice(i, i+350));
+  return chunks.reduce(function(p, chunk){
+    return p.then(function(){
+      var batch = fdb.batch();
+      chunk.forEach(function(rec){
+        var docId = pspDocId(rec[idField]);
+        if(docId) batch.set(fdb.collection(col).doc(docId), rec, { merge: true });
+      });
+      return batch.commit();
+    });
+  }, Promise.resolve()).catch(function(err){
+    console.warn("[PSP Sync] Batch write failed:", col, err && err.message);
+  });
+}
+
+function pspRefreshAllViews(){
+  try{ dashLoad(); }catch(e){}
+  try{ patRenderTable(); }catch(e){}
+  try{ diaRenderTable(); }catch(e){}
+  try{ diaFilterRecords(); }catch(e){}
+  try{ if(typeof ctFilterTracking === "function") ctFilterTracking(); }catch(e){}
+  try{ if(typeof outFilterTracking === "function") outFilterTracking(); }catch(e){}
+  try{ if(typeof inFilterTracking === "function") inFilterTracking(); }catch(e){}
+}
+
+function pspInitCloudSync(){
+  var fdb = pspGetDB();
+  if(!fdb){
+    pspSetSyncBadge("warn", "Local Mode (No Cloud DB)");
+    return;
+  }
+  var connectedCount = 0;
+  var failedCount = 0;
+  PSP_SYNC_MAP.forEach(function(cfg){
+    try{
+      fdb.collection(cfg.col).onSnapshot(function(snap){
+        _pspCloudOk = true;
+        connectedCount++;
+        var localArr = getLS(cfg.ls);
+        var byId = {};
+        localArr.forEach(function(it){
+          var k = pspDocId(it[cfg.idField]);
+          if(k) byId[k] = it;
+        });
+        snap.docs.forEach(function(doc){
+          var d = doc.data();
+          if(!d) return;
+          var k = pspDocId(d[cfg.idField] || doc.id);
+          if(k) byId[k] = d;
+        });
+        var merged = Object.keys(byId).map(function(k){ return byId[k]; });
+        merged.sort(function(a,b){ return String(a.ts||"").localeCompare(String(b.ts||"")); });
+        setLS(cfg.ls, merged);
+        pspSetSyncBadge("live", "Cloud Sync: Live");
+        pspRefreshAllViews();
+      }, function(err){
+        failedCount++;
+        console.warn("[PSP Sync] Listener failed for "+cfg.col+":", err && err.message);
+        if(connectedCount === 0){
+          pspSetSyncBadge("warn", "Local Mode (Sync Blocked)");
+        }
+      });
+    }catch(e){
+      failedCount++;
+      if(connectedCount === 0) pspSetSyncBadge("warn", "Local Mode (Offline)");
+    }
+  });
+}
+
+function pspPushLocalToCloud(){
+  var fdb = pspGetDB();
+  if(!fdb){ alert("[Warning] Cloud database is not connected right now."); return; }
+  var msgEl = document.getElementById("bulk-dia-msg");
+  if(msgEl) msgEl.innerHTML = "<span style=\"color:#1e40af;\"><i class=\"fas fa-spinner fa-spin\"></i> Syncing local records to cloud...</span>";
+  var promises = PSP_SYNC_MAP.map(function(cfg){
+    var arr = getLS(cfg.ls);
+    return pspBatchSaveCloud(cfg.col, cfg.idField, arr);
+  });
+  Promise.all(promises).then(function(){
+    if(msgEl) msgEl.innerHTML = "<span style=\"color:#15803d;\"><i class=\"fas fa-check-circle\"></i> Local data synced to Cloud (Firestore) successfully!</span>";
+    pspSetSyncBadge("live", "Cloud Sync: Live");
+    alert("[Synced] All local patients and orders have been uploaded to Firestore.");
+  }).catch(function(err){
+    if(msgEl) msgEl.innerHTML = "<span style=\"color:#dc2626;\">[Warning] Cloud sync failed: "+escHtml(err && err.message ? err.message : err)+"</span>";
+  });
 }
 
 function fmtBadge(v,yes,no){
@@ -1274,10 +1766,35 @@ function fmtBadge(v,yes,no){
   return"<span class=\"badge br2\">"+no+"</span>";
 }
 
+function escHtml(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function normPmjay(v){
+  return String(v||"").trim().toUpperCase();
+}
+
+function normDateISO(v){
+  var s = String(v||"").trim();
+  if(!s) return "";
+  var m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+  if(m) return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");
+  m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+  if(m) return m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0");
+  return "";
+}
+
+function fmtDateDMY(v){
+  var iso = normDateISO(v);
+  if(!iso) return v ? String(v) : "";
+  var p = iso.split("-");
+  return p[2]+"-"+p[1]+"-"+p[0];
+}
+
 // ===== DASHBOARD =====
 
 function dashLoad(){
-  var dia=getLS("dia_data");
+  var dia=getLS("dia_data").filter(isDiaActive);
   var ct=getLS("ct_data");
   var out=getLS("out_data");
   var inp=getLS("in_data");
@@ -1287,14 +1804,14 @@ function dashLoad(){
   document.getElementById("d-in").textContent=inp.length;
   var pen=out.filter(x=>x.rep==="no").length+inp.filter(x=>x.rep==="no").length+ct.filter(x=>x.disp==="no").length;
   document.getElementById("d-pen").textContent=pen;
-  var all=[...dia.map(x=>({no:x.ono,mod:"Dialysis",pat:x.name,date:x.date,st:"Cycle "+x.cycle})),
-           ...ct.map(x=>({no:x.ono,mod:"CT Scan",pat:x.name,date:x.date,st:x.disp==="delivered"?"Dispatched":x.disp==="received"?"Received":"Pending"})),
-           ...out.map(x=>({no:x.ono,mod:"Outsource",pat:x.name,date:x.date,st:x.rep==="yes"?"Received":"Pending"})),
-           ...inp.map(x=>({no:x.ono,mod:"In-House",pat:x.name,date:x.date,st:x.rep==="yes"?"Received":"Pending"}))];
-  all.sort((a,b)=>b.date.localeCompare(a.date));
+  var all=[...dia.map(x=>({no:x.ono,mod:"Dialysis",pat:x.name,date:x.date||"",st:"Cycle "+x.cycle})),
+           ...ct.map(x=>({no:x.ono,mod:"CT Scan",pat:x.name,date:x.date||"",st:x.disp==="delivered"?"Dispatched":x.disp==="received"?"Received":"Pending"})),
+           ...out.map(x=>({no:x.ono,mod:"Outsource",pat:x.name,date:x.date||"",st:x.rep==="yes"?"Received":"Pending"})),
+           ...inp.map(x=>({no:x.ono,mod:"In-House",pat:x.name,date:x.date||"",st:x.rep==="yes"?"Received":"Pending"}))];
+  all.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   var tb=document.getElementById("dash-tbody");
   if(!all.length){tb.innerHTML="<tr><td colspan=\"5\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No entries yet</td></tr>";return;}
-  tb.innerHTML=all.slice(0,20).map(r=>"<tr><td>"+r.no+"</td><td>"+r.mod+"</td><td>"+r.pat+"</td><td>"+r.date+"</td><td><span class=\"badge "+(r.st.includes("Pending")?"br2":"bg2")+"\">"+r.st+"</span></td></tr>").join("");
+  tb.innerHTML=all.slice(0,20).map(r=>"<tr><td>"+escHtml(r.no)+"</td><td>"+escHtml(r.mod)+"</td><td>"+escHtml(r.pat)+"</td><td>"+escHtml(fmtDateDMY(r.date))+"</td><td><span class=\"badge "+(r.st.includes("Pending")?"br2":"bg2")+"\">"+escHtml(r.st)+"</span></td></tr>").join("");
 }
 
 </script>
@@ -1326,119 +1843,421 @@ function showDiaView(v) {
 
 function patSubmit() {
   var err = document.getElementById("pat-err");
-  var pmjay = document.getElementById("pat-pmjay").value.trim();
+  var pmjay = normPmjay(document.getElementById("pat-pmjay").value);
   var reg = document.getElementById("pat-reg").value.trim();
   var name = document.getElementById("pat-name").value.trim();
   var age = document.getElementById("pat-age").value.trim();
   var sex = document.getElementById("pat-sex").value;
-  if(!pmjay || !reg || !name || !age || !sex) { err.textContent = "[Warning] Please fill all required fields."; return; }
-  
+  var admDate = normDateISO((document.getElementById("pat-adm-date")||{}).value || "");
+  if(!pmjay || !reg || !name) { err.textContent = "[Warning] Please fill PMJAY ID, Patient Name, and TMS Reg ID."; return; }
+
   var pats = getLS("patients_data");
-  if(pats.find(x => x.reg === reg)) { err.textContent = "[Warning] This Reg ID is already registered. Use a different Reg ID to start a new cycle."; return; }
-  // Allow re-registration of same PMJAY ID with a new Reg ID (new cycle history)
-  
-  pats.push({reg, pmjay, name, age, sex, ts: ts()});
+  if(pats.find(x => String(x.reg) === String(reg))) {
+    err.textContent = "[Warning] This Reg ID is already registered. Kindly enter a new Reg ID to start a new cycle.";
+    return;
+  }
+
+  // Primary key is PMJAY ID: keep all previous Reg IDs & orders in history
+  var existingSamePmjay = pats.filter(x => normPmjay(x.pmjay) === pmjay);
+  var prevReg = existingSamePmjay.length ? existingSamePmjay[existingSamePmjay.length - 1].reg : "";
+  var newRec = {reg: reg, pmjay: pmjay, name: name, age: age, sex: sex, admDate: admDate, prevReg: prevReg, ts: ts()};
+  pats.push(newRec);
   setLS("patients_data", pats);
-  err.textContent = ""; patReset(); patRenderTable();
-  alert("[Saved] Patient Registration saved!");
+  pspSaveCloud("psp_patients", reg, newRec);
+  err.textContent = "";
+  patReset();
+  patRenderTable();
+  alert(prevReg
+    ? "[Updated] New Reg ID "+reg+" linked to PMJAY ID "+pmjay+". Previous Reg ID ("+prevReg+") and its medicines remain in history."
+    : "[Saved] Patient Registration saved!");
 }
 
 function patReset() {
-  ["pat-pmjay", "pat-reg", "pat-name", "pat-age"].forEach(x => {var e=document.getElementById(x);if(e)e.value="";});
+  ["pat-pmjay", "pat-reg", "pat-name", "pat-age", "pat-adm-date"].forEach(x => {var e=document.getElementById(x);if(e)e.value="";});
   document.getElementById("pat-sex").value = "";
   document.getElementById("pat-err").textContent = "";
   var info = document.getElementById("pat-info");
   if(info) info.classList.add("hidden");
+  var histBox = document.getElementById("pat-prev-history");
+  if(histBox) { histBox.innerHTML = ""; histBox.classList.add("hidden"); }
+}
+
+function diaGetRegsByPmjay(pmjay) {
+  var key = normPmjay(pmjay);
+  return getLS("patients_data").filter(x => normPmjay(x.pmjay) === key);
+}
+
+function diaGetOrdersByPmjay(pmjay) {
+  var key = normPmjay(pmjay);
+  return getLS("dia_data").filter(x => normPmjay(x.pmjay) === key);
+}
+
+function diaFormatSupplies(r) {
+  var q = getDiaQtys(r);
+  var supplies = ["FX8 ×"+q.fx8, "Tubing ×"+q.tubing, "Bi Carb ×"+q.bicarb];
+  if(r.nepro) supplies.push("Nepro ×"+q.bag);
+  if(r.fres) supplies.push("Fresenius ×"+q.bag);
+  if(r.av) supplies.push("AV Needle ×"+q.av);
+  if(r.hep) supplies.push("Heparin ×"+q.hep);
+  if(Array.isArray(r.extraItems)) {
+    r.extraItems.forEach(function(it){
+      if(it && it.name) supplies.push(it.name + (it.qty ? " ×"+it.qty : ""));
+    });
+  }
+  return supplies.join(", ");
+}
+
+function diaBuildPmjayHistoryHTML(pmjay) {
+  var key = normPmjay(pmjay);
+  var regs = diaGetRegsByPmjay(key);
+  var allOrders = diaGetOrdersByPmjay(key);
+  if(!regs.length && !allOrders.length) {
+    return "<div class=\"warn\"><i class=\"fas fa-info-circle\"></i> No previous history found for PMJAY ID "+escHtml(key)+".</div>";
+  }
+
+  // Group orders by Reg ID (include any orphan reg IDs present in orders)
+  var seenRegs = {};
+  var orderedRegs = [];
+  regs.slice().reverse().forEach(function(r){
+    var rk = String(r.reg);
+    if(!seenRegs[rk]) { seenRegs[rk] = true; orderedRegs.push(r); }
+  });
+  allOrders.forEach(function(o){
+    var rk = String(o.reg);
+    if(!seenRegs[rk]) {
+      seenRegs[rk] = true;
+      orderedRegs.push({reg: o.reg, pmjay: o.pmjay, name: o.name, admDate: o.admDate || "", orphan: true});
+    }
+  });
+
+  var latestReg = regs.length ? String(regs[regs.length - 1].reg) : "";
+  var html = "";
+  orderedRegs.forEach(function(rg){
+    var rk = String(rg.reg);
+    var orders = allOrders.filter(o => String(o.reg) === rk).slice().sort((a,b)=>(a.cycle||0)-(b.cycle||0));
+    var used = orders.filter(isDiaActive).length;
+    var isCurrent = (rk === latestReg);
+    var statusBadge = used >= 6
+      ? "<span class=\"badge br2\">Completed (6/6)</span>"
+      : (isCurrent ? "<span class=\"badge bg2\">Current ("+used+"/6)</span>" : "<span class=\"badge badge-warn\">Previous ("+used+"/6)</span>");
+    var admTxt = rg.admDate ? fmtDateDMY(rg.admDate) : "—";
+    html += "<div class=\"hist-reg-block\">"
+      + "<div class=\"hist-reg-hdr\">"
+      + "<span><i class=\"fas fa-id-card\" style=\"color:#7f47b6;margin-right:6px;\"></i>Reg ID: <b>"+escHtml(rk)+"</b> &nbsp;|&nbsp; Admission: <b>"+escHtml(admTxt)+"</b></span>"
+      + statusBadge
+      + "</div>";
+    if(!orders.length) {
+      html += "<div style=\"padding:10px 12px;font-size:0.78rem;color:#64748b;\">No dialysis orders issued under this Reg ID yet.</div>";
+    } else {
+      html += "<div class=\"table-scroll\"><table style=\"margin-top:0;border:none;border-radius:0;\">"
+        + "<thead><tr><th>Cycle</th><th>Order No</th><th>Date</th><th>TMS / Status</th><th>Medicines / Supplies Issued</th></tr></thead><tbody>"
+        + orders.map(function(o){
+            var stTxt = isDiaActive(o)
+              ? (o.tms==="yes"?"<span class=\"badge bg2\">Yes</span>":"<span class=\"badge br2\">No</span>")
+              : "<span class=\"badge br2\">Cancelled</span>"+(o.cancelReason?"<br><small>"+escHtml(o.cancelReason)+"</small>":"");
+            return "<tr"+(isDiaActive(o)?"":" class=\"row-cancelled\"")+"><td>"+escHtml(o.cycle)+"</td><td>"+escHtml(o.ono)+"</td><td>"+escHtml(fmtDateDMY(o.date))+"</td>"
+              + "<td>"+stTxt+"</td>"
+              + "<td style=\"white-space:normal;min-width:180px;font-size:0.76rem;\">"+escHtml(diaFormatSupplies(o))+"</td></tr>";
+          }).join("")
+        + "</tbody></table></div>";
+    }
+    html += "</div>";
+  });
+  return html;
 }
 
 function patRenderTable() {
   var pats = getLS("patients_data");
   var orders = getLS("dia_data");
-  var s = (document.getElementById("pat-search")||{}).value||"";
-  var rows = pats.filter(x => !s || x.pmjay.toLowerCase().includes(s.toLowerCase()) || x.name.toLowerCase().includes(s.toLowerCase()) || x.reg.includes(s));
+  var s = ((document.getElementById("pat-search")||{}).value||"").toLowerCase().trim();
+
+  // Group registrations by primary key: PMJAY ID
+  var groups = {};
+  var groupOrder = [];
+  pats.forEach(function(p){
+    var key = normPmjay(p.pmjay) || ("__REG_"+String(p.reg));
+    if(!groups[key]) {
+      groups[key] = {pmjay: p.pmjay || "", regs: [], latest: p};
+      groupOrder.push(key);
+    }
+    groups[key].regs.push(p);
+    groups[key].latest = p;
+  });
+
+  var rows = groupOrder.map(k => groups[k]).filter(function(g){
+    if(!s) return true;
+    var nameMatch = String(g.latest.name||"").toLowerCase().includes(s);
+    var pmjayMatch = String(g.pmjay||"").toLowerCase().includes(s);
+    var anyRegMatch = g.regs.some(r => String(r.reg||"").toLowerCase().includes(s));
+    return nameMatch || pmjayMatch || anyRegMatch;
+  });
+
   var tb = document.getElementById("pat-tbody");
-  if(!rows.length) { tb.innerHTML="<tr><td colspan=\"5\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>"; return; }
-  tb.innerHTML = rows.slice().reverse().map(r => {
-    var used = orders.filter(o => o.reg === r.reg).length;
+  if(!rows.length) { tb.innerHTML="<tr><td colspan=\"7\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>"; return; }
+  tb.innerHTML = rows.slice().reverse().map(function(g){
+    var r = g.latest;
+    var used = orders.filter(o => isDiaActive(o) && String(o.reg) === String(r.reg)).length;
+    var prevCount = Math.max(0, g.regs.length - 1);
     var badge = used >= 6 ? "<span class=\"badge br2\">Completed (6/6)</span>" : "<span class=\"badge bg2\">Active ("+used+"/6)</span>";
-    var btn = "<button class=\"btn bb\" style=\"padding:4px 8px;font-size:0.75rem;margin-left:10px;\" onclick=\"patSetupUpdate('"+r.pmjay+"')\">Update</button>";
-    return "<tr><td>"+r.pmjay+"</td><td>"+r.name+"</td><td>"+r.age+" / "+r.sex+"</td><td>"+r.reg+"</td><td>"+badge+btn+"</td></tr>";
+    var ageSex = (r.age || r.sex) ? (escHtml(r.age||"—")+" / "+escHtml(r.sex||"—")) : "—";
+    var admTxt = r.admDate ? fmtDateDMY(r.admDate) : "—";
+    var prevInfo = prevCount > 0 ? "<span class=\"badge badge-info\" style=\"margin-right:6px;\">"+prevCount+" Prev Reg</span>" : "";
+    var editBtn = "<button class=\"btn br\" style=\"padding:4px 8px;min-height:unset;font-size:0.72rem;margin-right:6px;\" data-reg=\""+escHtml(r.reg)+"\" onclick=\"openEditPatModal(this.getAttribute('data-reg'))\"><i class=\"fas fa-edit\"></i> Edit</button>";
+    var histBtn = "<button class=\"btn bp\" style=\"padding:4px 8px;min-height:unset;font-size:0.72rem;margin-right:6px;\" data-pmjay=\""+escHtml(g.pmjay)+"\" onclick=\"openPmjayHistoryModal(this.getAttribute('data-pmjay'))\"><i class=\"fas fa-history\"></i> History</button>";
+    var updBtn = "<button class=\"btn bb\" style=\"padding:4px 8px;min-height:unset;font-size:0.72rem;\" data-pmjay=\""+escHtml(g.pmjay)+"\" onclick=\"patSetupUpdate(this.getAttribute('data-pmjay'))\">Update Reg ID</button>";
+    return "<tr><td><b>"+escHtml(g.pmjay)+"</b></td><td>"+escHtml(r.name)+"</td><td>"+ageSex+"</td><td>"+escHtml(r.reg)+"</td><td>"+escHtml(admTxt)+"</td><td>"+badge+"</td><td>"+prevInfo+editBtn+histBtn+updBtn+"</td></tr>";
   }).join("");
 }
 
 function patSetupUpdate(pmjay) {
-  document.getElementById("pat-pmjay").value = pmjay;
+  showDiaView("add-pat");
+  document.getElementById("pat-pmjay").value = normPmjay(pmjay);
+  document.getElementById("pat-reg").value = "";
+  var admEl = document.getElementById("pat-adm-date");
+  if(admEl) admEl.value = today();
   patAutoFill();
   document.getElementById("pat-reg").focus();
   window.scrollTo({top: document.getElementById("dia-view-add-pat").offsetTop, behavior: 'smooth'});
 }
 
 function patAutoFill() {
-  var pmjay = document.getElementById("pat-pmjay").value.trim();
+  var pmjay = normPmjay(document.getElementById("pat-pmjay").value);
   var info = document.getElementById("pat-info");
-  if(!pmjay) { if(info) info.classList.add("hidden"); return; }
-  var pats = getLS("patients_data");
-  var existing = pats.slice().reverse().find(x => x.pmjay === pmjay);
+  var histBox = document.getElementById("pat-prev-history");
+  if(!pmjay) {
+    if(info) info.classList.add("hidden");
+    if(histBox) { histBox.innerHTML = ""; histBox.classList.add("hidden"); }
+    return;
+  }
+  var regs = diaGetRegsByPmjay(pmjay);
+  var existing = regs.length ? regs[regs.length - 1] : null;
   if(existing) {
-    document.getElementById("pat-name").value = existing.name;
-    document.getElementById("pat-age").value = existing.age;
-    document.getElementById("pat-sex").value = existing.sex;
+    document.getElementById("pat-name").value = existing.name || "";
+    document.getElementById("pat-age").value = existing.age || "";
+    document.getElementById("pat-sex").value = existing.sex || "";
     if(!info) {
       info = document.createElement("div");
       info.id = "pat-info";
-      info.className = "auth";
+      info.className = "warn";
       info.style.marginTop = "10px";
       var errEl = document.getElementById("pat-err");
       errEl.parentNode.insertBefore(info, errEl);
     }
+    var usedLatest = getLS("dia_data").filter(x => isDiaActive(x) && String(x.reg) === String(existing.reg)).length;
     info.classList.remove("hidden");
-    info.innerHTML = "<b>Patient Found:</b> Please enter the new TMS Reg ID below to update and start a new cycle history.";
+    info.innerHTML = "<i class=\"fas fa-user-check\"></i> <span><b>Patient Found ("+escHtml(pmjay)+"):</b> Current Reg ID <b>"+escHtml(existing.reg)+"</b> ("+usedLatest+"/6 cycles). Enter a new TMS Reg ID &amp; Admission Date above — previous ID and medicines remain saved in history.</span>";
+    if(histBox) {
+      histBox.classList.remove("hidden");
+      histBox.innerHTML = "<div class=\"st\" style=\"margin:8px 0 10px;color:#7f47b6;\">Previous Registration IDs &amp; Medicine History ("+escHtml(pmjay)+")</div>" + diaBuildPmjayHistoryHTML(pmjay);
+    }
   } else {
     if(info) info.classList.add("hidden");
+    if(histBox) { histBox.innerHTML = ""; histBox.classList.add("hidden"); }
   }
+}
+
+var _clmActivePat = null;
+function openCycleLimitModal(pat, oldReg) {
+  _clmActivePat = pat || null;
+  var modal = document.getElementById("cycle-limit-modal");
+  if(!modal || !pat) return;
+  document.getElementById("clm-old-reg").textContent = oldReg || pat.reg || "";
+  document.getElementById("clm-pmjay").textContent = pat.pmjay || "-";
+  document.getElementById("clm-name").textContent = pat.name || "-";
+  document.getElementById("clm-agesex").textContent = (pat.age || pat.sex) ? ((pat.age||"—")+" / "+(pat.sex||"—")) : "—";
+  document.getElementById("clm-prev-reg").textContent = oldReg || pat.reg || "-";
+  document.getElementById("clm-old-adm").textContent = pat.admDate ? fmtDateDMY(pat.admDate) : "—";
+  document.getElementById("clm-new-reg").value = "";
+  document.getElementById("clm-new-adm").value = today();
+  document.getElementById("clm-err").textContent = "";
+  modal.classList.remove("hidden");
+  setTimeout(function(){ var nr = document.getElementById("clm-new-reg"); if(nr) nr.focus(); }, 100);
+}
+function closeCycleLimitModal() {
+  var modal = document.getElementById("cycle-limit-modal");
+  if(modal) modal.classList.add("hidden");
+}
+function clmViewHistory() {
+  if(!_clmActivePat) return;
+  openPmjayHistoryModal(_clmActivePat.pmjay);
+}
+function clmOpenPatientForm() {
+  if(!_clmActivePat) return;
+  var pmjay = _clmActivePat.pmjay;
+  closeCycleLimitModal();
+  patSetupUpdate(pmjay);
+}
+function clmSaveNewReg() {
+  if(!_clmActivePat) return;
+  var err = document.getElementById("clm-err");
+  var newReg = document.getElementById("clm-new-reg").value.trim();
+  var newAdm = normDateISO(document.getElementById("clm-new-adm").value);
+  if(!newReg) { err.textContent = "[Warning] Please enter the new Registration ID."; return; }
+  var pats = getLS("patients_data");
+  if(pats.find(x => String(x.reg) === String(newReg))) {
+    err.textContent = "[Warning] Registration ID "+newReg+" already exists. Enter a different new Registration ID.";
+    return;
+  }
+  var newPatRec = {
+    reg: newReg,
+    pmjay: normPmjay(_clmActivePat.pmjay),
+    name: _clmActivePat.name || "",
+    age: _clmActivePat.age || "",
+    sex: _clmActivePat.sex || "",
+    admDate: newAdm,
+    prevReg: String(_clmActivePat.reg || ""),
+    ts: ts()
+  };
+  pats.push(newPatRec);
+  setLS("patients_data", pats);
+  pspSaveCloud("psp_patients", newReg, newPatRec);
+  closeCycleLimitModal();
+  patRenderTable();
+  var diaRegEl = document.getElementById("dia-reg");
+  if(diaRegEl) { diaRegEl.value = newReg; diaAutoFill(); }
+  alert("[Updated] New Registration ID "+newReg+" saved under PMJAY ID "+_clmActivePat.pmjay+". Previous ID ("+_clmActivePat.reg+") and all medicines stay in history.");
+}
+
+function openPmjayHistoryModal(pmjay) {
+  var key = normPmjay(pmjay);
+  var regs = diaGetRegsByPmjay(key);
+  var orders = diaGetOrdersByPmjay(key);
+  var latest = regs.length ? regs[regs.length - 1] : (orders.length ? orders[orders.length - 1] : {});
+  var sum = document.getElementById("phm-summary");
+  var body = document.getElementById("phm-body");
+  var updBtn = document.getElementById("phm-update-btn");
+  if(sum) {
+    sum.innerHTML = "<div class=\"psp-info-grid\">"
+      + "<div><span>PMJAY ID (Primary Key)</span><strong>"+escHtml(key)+"</strong></div>"
+      + "<div><span>Patient Name</span><strong>"+escHtml(latest.name||"—")+"</strong></div>"
+      + "<div><span>Total Reg IDs</span><strong>"+regs.length+"</strong></div>"
+      + "<div><span>Total Orders Issued</span><strong>"+orders.length+"</strong></div>"
+      + "<div><span>Latest Reg ID</span><strong>"+escHtml(latest.reg||"—")+"</strong></div>"
+      + "<div><span>Latest Admission Date</span><strong>"+escHtml(latest.admDate?fmtDateDMY(latest.admDate):"—")+"</strong></div>"
+      + "</div>";
+  }
+  if(body) body.innerHTML = diaBuildPmjayHistoryHTML(key);
+  if(updBtn) updBtn.onclick = function(){ closePmjayHistoryModal(); patSetupUpdate(key); };
+  var modal = document.getElementById("pmjay-history-modal");
+  if(modal) modal.classList.remove("hidden");
+}
+function closePmjayHistoryModal() {
+  var modal = document.getElementById("pmjay-history-modal");
+  if(modal) modal.classList.add("hidden");
+}
+
+// ===== EDIT PATIENT DETAILS MODAL =====
+var _epmReg = "";
+function openEditPatModal(reg) {
+  var pat = getLS("patients_data").find(x => String(x.reg) === String(reg));
+  if(!pat) return;
+  _epmReg = String(pat.reg);
+  document.getElementById("epm-pmjay").textContent = pat.pmjay || "-";
+  document.getElementById("epm-reg").textContent = pat.reg || "-";
+  document.getElementById("epm-name").value = pat.name || "";
+  document.getElementById("epm-age").value = pat.age || "";
+  document.getElementById("epm-sex").value = pat.sex || "";
+  document.getElementById("epm-adm").value = normDateISO(pat.admDate || "");
+  document.getElementById("epm-err").textContent = "";
+  document.getElementById("edit-pat-modal").classList.remove("hidden");
+}
+function closeEditPatModal() {
+  var m = document.getElementById("edit-pat-modal");
+  if(m) m.classList.add("hidden");
+}
+function saveEditPatModal() {
+  var name = document.getElementById("epm-name").value.trim();
+  var age = document.getElementById("epm-age").value.trim();
+  var sex = document.getElementById("epm-sex").value;
+  var adm = normDateISO(document.getElementById("epm-adm").value);
+  var err = document.getElementById("epm-err");
+  if(!name) { err.textContent = "[Warning] Patient Name is required."; return; }
+  var pats = getLS("patients_data");
+  var idx = pats.findIndex(x => String(x.reg) === String(_epmReg));
+  if(idx === -1) { err.textContent = "[Warning] Patient record not found."; return; }
+  pats[idx].name = name;
+  pats[idx].age = age;
+  pats[idx].sex = sex;
+  pats[idx].admDate = adm;
+  pats[idx].updatedAt = ts();
+  setLS("patients_data", pats);
+  pspSaveCloud("psp_patients", pats[idx].reg, pats[idx]);
+  closeEditPatModal();
+  patRenderTable();
+  var curDiaReg = (document.getElementById("dia-reg")||{}).value || "";
+  if(String(curDiaReg).trim() === String(_epmReg)) diaAutoFill();
+  alert("[Updated] Patient details updated successfully!");
+}
+
+function diaUpdateCycleDropdown(usedNums){
+  var cycleEl = document.getElementById("dia-cycle");
+  if(!cycleEl) return;
+  Array.from(cycleEl.options).forEach(function(opt){
+    if(!opt.value) return;
+    var n = parseInt(opt.value, 10);
+    var isUsed = usedNums.indexOf(n) !== -1;
+    opt.disabled = isUsed;
+    opt.textContent = "Cycle " + n + (isUsed ? " (Used)" : "");
+  });
 }
 
 function diaAutoFill(){
   var reg = document.getElementById("dia-reg").value.trim();
   var pmjayEl = document.getElementById("dia-pmjay");
+  var admEl = document.getElementById("dia-adm-date");
   var nameEl = document.getElementById("dia-name");
   var ageEl = document.getElementById("dia-age");
   var sexEl = document.getElementById("dia-sex");
   var info = document.getElementById("dia-cycle-info");
   var cycleEl = document.getElementById("dia-cycle");
   var btnSave = document.getElementById("btn-dia-save");
-  
-  if(!reg) { pmjayEl.value=""; nameEl.value=""; ageEl.value=""; sexEl.value=""; info.classList.add("hidden"); cycleEl.value=""; if(btnSave){btnSave.disabled=false; btnSave.style.opacity="1";} return; }
-  
+
+  if(!reg) {
+    pmjayEl.value=""; if(admEl)admEl.value=""; nameEl.value=""; ageEl.value=""; sexEl.value="";
+    info.classList.add("hidden"); cycleEl.value=""; diaUpdateCycleDropdown([]);
+    if(btnSave){btnSave.disabled=false; btnSave.style.opacity="1";}
+    return;
+  }
+
   var pats = getLS("patients_data");
-  var pat = pats.find(x => x.reg === reg);
-  
-  if(pat) { 
-    pmjayEl.value = pat.pmjay; 
-    nameEl.value = pat.name; 
-    ageEl.value = pat.age; 
-    sexEl.value = pat.sex; 
-    
-    var data = getLS("dia_data");
-    var used = data.filter(x => x.reg === reg).length;
-    var next = used + 1;
+  var pat = pats.find(x => String(x.reg) === String(reg));
+
+  if(pat) {
+    pmjayEl.value = pat.pmjay || "";
+    if(admEl) admEl.value = pat.admDate ? fmtDateDMY(pat.admDate) : "";
+    nameEl.value = pat.name || "";
+    ageEl.value = pat.age || "";
+    sexEl.value = pat.sex || "";
+
+    var data = getLS("dia_data").filter(x => isDiaActive(x) && String(x.reg) === String(reg));
+    var used = data.length;
+    var usedNums = data.map(x => parseInt(x.cycle, 10)).filter(n => !isNaN(n));
+    diaUpdateCycleDropdown(usedNums);
+    var nextUnused = "";
+    for(var c=1; c<=6; c++){ if(usedNums.indexOf(c) === -1){ nextUnused = c; break; } }
     info.classList.remove("hidden");
-    if(used >= 6) {
-      info.innerHTML="<span style=\"color:#DC2626\"><i class=\"fas fa-exclamation-circle\"></i> Maximum 6 cycles completed for this Reg ID. Please update Reg ID in Add Patient section.</span>";
+    if(used >= 6 || nextUnused === "") {
+      info.innerHTML="<span style=\"color:#DC2626;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;\"><span><i class=\"fas fa-exclamation-circle\"></i> <b>6 cycles completed. Kindly proceed with new Reg ID.</b></span><button type=\"button\" class=\"btn bb\" style=\"padding:3px 10px;min-height:unset;font-size:0.7rem;\" data-reg=\""+escHtml(reg)+"\" onclick=\"diaTriggerCycleLimitByReg(this.getAttribute('data-reg'))\">Update Reg ID</button></span>";
       cycleEl.value = "";
       if(btnSave){btnSave.disabled=true; btnSave.style.opacity="0.5";}
     } else {
-      info.innerHTML="<i class=\"fas fa-check-circle\"></i> Used: "+used+" / 6 cycles &nbsp;|&nbsp; Next Suggested: Cycle "+next;
-      cycleEl.value = next;
+      info.innerHTML="<i class=\"fas fa-check-circle\"></i> Used: "+used+" / 6 cycles &nbsp;|&nbsp; Next Suggested: Cycle "+nextUnused;
+      cycleEl.value = String(nextUnused);
       if(btnSave){btnSave.disabled=false; btnSave.style.opacity="1";}
     }
-  } else { 
-    pmjayEl.value = ""; nameEl.value = ""; ageEl.value = ""; sexEl.value = ""; 
+  } else {
+    pmjayEl.value = ""; if(admEl)admEl.value=""; nameEl.value = ""; ageEl.value = ""; sexEl.value = "";
+    diaUpdateCycleDropdown([]);
     info.classList.remove("hidden");
-    info.innerHTML="<span style=\"color:#D97706\"><i class=\"fas fa-exclamation-triangle\"></i> Reg ID not found. Please register in 'Add Patient' first.</span>";
+    info.innerHTML="<span style=\"color:#D97706\"><i class=\"fas fa-exclamation-triangle\"></i> Reg ID not found. Please register in 'Add Patient' or Settings &rarr; Dialysis Bulk Import.</span>";
     cycleEl.value = "";
     if(btnSave){btnSave.disabled=true; btnSave.style.opacity="0.5";}
   }
+}
+
+function diaTriggerCycleLimitByReg(reg) {
+  var pat = getLS("patients_data").find(x => String(x.reg) === String(reg));
+  if(pat) openCycleLimitModal(pat, reg);
 }
 
 function diaTMS(){
@@ -1458,8 +2277,9 @@ function diaAddRow(){
 
 function diaSubmit(){
   var err=document.getElementById("dia-err");
-  var pmjay=document.getElementById("dia-pmjay").value.trim();
+  var pmjay=normPmjay(document.getElementById("dia-pmjay").value);
   var reg=document.getElementById("dia-reg").value.trim();
+  var admDate=normDateISO((document.getElementById("dia-adm-date")||{}).value || "");
   var name=document.getElementById("dia-name").value.trim();
   var age=document.getElementById("dia-age").value.trim();
   var sex=document.getElementById("dia-sex").value;
@@ -1475,18 +2295,57 @@ function diaSubmit(){
   if(bagChecked && !nepro && !fres){err.textContent="[Warning] Please select a Bi-Bag Powder (Nepro or Fresenius).";return;}
   if(!pmjay||!reg||!name||!cycle||!tms){err.textContent="[Warning] Please fill all required fields and ensure Reg ID is valid.";return;}
   var data=getLS("dia_data");
-  var used=data.filter(x=>String(x.reg)===String(reg)).length;
-  if(cycle>6||used>=6){err.textContent="[Warning] Maximum 6 cycles allowed per Reg ID.";return;}
-  var rec={ono,date,pmjay,reg,name,age,sex,cycle,tms,av,hep,nepro,fres,ts:ts()};
+  var activeForReg=data.filter(x=>isDiaActive(x) && String(x.reg)===String(reg));
+  var used=activeForReg.length;
+  var patObj = getLS("patients_data").find(x => String(x.reg) === String(reg)) || {reg:reg,pmjay:pmjay,name:name,age:age,sex:sex,admDate:admDate};
+  if(cycle>6||used>=6){
+    err.textContent="[Warning] 6 cycles completed. Kindly proceed with new Reg ID.";
+    openCycleLimitModal(patObj, reg);
+    return;
+  }
+  if(activeForReg.some(x => parseInt(x.cycle, 10) === cycle)){
+    err.textContent="[Warning] Cycle "+cycle+" is already issued for Reg ID "+reg+". Please select an unused cycle number.";
+    return;
+  }
+  var qtyInputs = document.querySelectorAll(".dia-item-qty");
+  function qVal(i){ var v = qtyInputs[i] ? parseInt(qtyInputs[i].value, 10) : 1; return isNaN(v) ? 1 : Math.max(0, v); }
+  var qtys = {
+    fx8: qVal(0),
+    tubing: qVal(1),
+    bicarb: qVal(2),
+    bag: (nepro || fres) ? qVal(3) : 0,
+    av: av ? qVal(4) : 0,
+    hep: hep ? qVal(5) : 0
+  };
+  var extraItems = [];
+  var supTbl = document.getElementById("dia-supply");
+  if(supTbl && supTbl.querySelector("tbody")) {
+    Array.from(supTbl.querySelector("tbody").rows).forEach(function(row){
+      var itemName = (row.cells[1] && row.cells[1].querySelector("input")) ? row.cells[1].querySelector("input").value.trim() : "";
+      var itemQty  = (row.cells[2] && row.cells[2].querySelector("input")) ? row.cells[2].querySelector("input").value.trim() : "01";
+      if(itemName) extraItems.push({name: itemName, qty: itemQty});
+    });
+  }
+  var finalOno = genOrderNo("DIA");
+  var rec={ono:finalOno,date:date,pmjay:pmjay,reg:reg,admDate:patObj.admDate||admDate,name:name,age:age,sex:sex,cycle:cycle,tms:tms,av:av,hep:hep,nepro:nepro,fres:fres,qtys:qtys,extraItems:extraItems,status:"active",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("dia_data",data);
+  commitOrderNo("DIA", finalOno);
+  pspSaveCloud("psp_dialysis_orders", finalOno, rec);
+  var usedAfter = used + 1;
   err.textContent="";diaRenderTable();diaReset();patRenderTable();
-  alert("[Saved] Dialysis order "+ono+" saved!");
+  if(usedAfter >= 6) {
+    openCycleLimitModal(patObj, reg);
+  } else {
+    alert("[Saved] Dialysis order "+finalOno+" saved!");
+  }
 }
 
 function diaReset(){
-  ["dia-reg","dia-pmjay","dia-name","dia-age","dia-sex","dia-date"].forEach(x=>{var e=document.getElementById(x);if(e)e.value=x==="dia-date"?today():"";});
+  ["dia-reg","dia-pmjay","dia-adm-date","dia-name","dia-age","dia-sex","dia-date"].forEach(x=>{var e=document.getElementById(x);if(e)e.value=x==="dia-date"?today():"";});
   document.getElementById("dia-tms").value="yes";
   document.getElementById("dia-cycle").value="";
+  diaUpdateCycleDropdown([]);
+  document.querySelectorAll(".dia-item-qty").forEach(function(el){ el.value = "1"; });
   document.getElementById("dia-chk-av").checked=true;
   document.getElementById("dia-chk-hep").checked=true;
   document.getElementById("dia-chk-nepro").checked=false;
@@ -1503,35 +2362,49 @@ function diaReset(){
 
 function diaRenderTable(filter){
   var data=getLS("dia_data");
-  var s=(document.getElementById("dia-search")||{}).value||"";
+  var s=((document.getElementById("dia-search")||{}).value||"").toLowerCase();
   var f=(document.getElementById("dia-filt")||{}).value||"";
   var rows=data.filter(x=>{
-    var ms=!s||(x.reg+"").includes(s)||x.name.toLowerCase().includes(s.toLowerCase())||x.pmjay.toLowerCase().includes(s.toLowerCase());
-    var mf=!f||(f==="pending"&&x.cycle<6)||(f==="complete"&&x.cycle==6);
+    var ms=!s||String(x.reg||"").toLowerCase().includes(s)||String(x.name||"").toLowerCase().includes(s)||String(x.pmjay||"").toLowerCase().includes(s);
+    var act=isDiaActive(x);
+    var mf=!f||(f==="active"&&act)||(f==="pending"&&act&&x.cycle<6)||(f==="complete"&&act&&x.cycle==6)||(f==="cancelled"&&!act);
     return ms&&mf;
   });
   var tb=document.getElementById("dia-tbody");
   if(!rows.length){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
-  tb.innerHTML=rows.map(r=>{
-    var p = r.date.split("-");
-    var fd = p.length===3 ? p[2]+"-"+p[1]+"-"+p[0] : r.date;
-    return "<tr><td>"+r.ono+"</td><td>"+fd+"</td><td>"+r.name+"</td><td>"+r.pmjay+"</td><td>"+r.reg+"</td>"
-    +"<td>"+(r.cycle==6?"<span class=\"badge br2\">6 (Last)</span>":r.cycle)+"</td>"
+  tb.innerHTML=rows.slice().reverse().map(r=>{
+    var fd = fmtDateDMY(r.date);
+    var active = isDiaActive(r);
+    var actionHtml = active
+      ? "<button class=\"btn\" style=\"background-color:#ef4444;color:#fff;padding:4px 8px;min-height:unset;font-size:0.75rem;\" data-ono=\""+escHtml(r.ono)+"\" onclick=\"diaDeleteOrder(this.getAttribute('data-ono'))\"><i class=\"fas fa-ban\"></i> Cancel</button>"
+      : "<span class=\"badge br2\">Cancelled</span>"+(r.cancelReason?"<br><small style=\"color:#991b1b;\">"+escHtml(r.cancelReason)+"</small>":"")+(r.cancelledBy?"<br><small style=\"color:#64748b;\">by "+escHtml(r.cancelledBy)+"</small>":"");
+    return "<tr"+(active?"":" class=\"row-cancelled\"")+"><td>"+escHtml(r.ono)+"</td><td>"+escHtml(fd)+"</td><td>"+escHtml(r.name)+"</td>"
+    +"<td><a href=\"javascript:void(0)\" style=\"color:#7f47b6;font-weight:700;text-decoration:underline;\" data-pmjay=\""+escHtml(r.pmjay)+"\" onclick=\"openPmjayHistoryModal(this.getAttribute('data-pmjay'))\">"+escHtml(r.pmjay)+"</a></td>"
+    +"<td>"+escHtml(r.reg)+"</td>"
+    +"<td>"+(r.cycle==6?"<span class=\"badge br2\">6 (Last)</span>":escHtml(r.cycle))+"</td>"
     +"<td>"+(r.tms==="yes"?"<span class=\"badge bg2\">Yes</span>":"<span class=\"badge br2\">No</span>")+"</td>"
-    +"<td><button class=\"btn\" style=\"background-color:#ef4444;color:#fff;padding:4px 8px;font-size:0.75rem;\" onclick=\"diaDeleteOrder('"+r.ono+"')\"><i class=\"fas fa-trash\"></i> Cancel</button></td></tr>"
+    +"<td>"+actionHtml+"</td></tr>";
   }).join("");
 }
 
 function diaDeleteOrder(ono) {
-  // TODO: Add Admin authentication / integration with main portal here later.
-  var confirmCancel = confirm("Are you sure you want to cancel order " + ono + "? (In the future, this will require Admin access from main portal.)");
-  if(!confirmCancel) return;
+  var reason = prompt("Cancel order " + ono + "?\nEnter cancellation reason (order stays in audit history as Cancelled):");
+  if(reason === null) return;
+  reason = String(reason).trim() || "Cancelled by operator";
   var data = getLS("dia_data");
-  var newData = data.filter(x => x.ono !== ono);
-  setLS("dia_data", newData);
+  var idx = data.findIndex(x => x.ono === ono);
+  if(idx === -1) return;
+  data[idx].status = "cancelled";
+  data[idx].cancelReason = reason;
+  data[idx].cancelledAt = ts();
+  data[idx].cancelledBy = getCurrentUserLabel();
+  setLS("dia_data", data);
+  pspSaveCloud("psp_dialysis_orders", ono, data[idx]);
   diaRenderTable();
+  diaFilterRecords();
   patRenderTable();
-  alert("[Saved] Order " + ono + " cancelled successfully.");
+  dashLoad();
+  alert("[Cancelled] Order " + ono + " marked as Cancelled (kept in audit history).");
 }
 
 function diaFilter(){diaRenderTable();}
@@ -1565,8 +2438,10 @@ function diaPrint(){
   var p=date.split("-");
   var fd=p.length===3?p[2]+"-"+p[1]+"-"+p[0]:date;
   var tmsWarn=tms==="no"?"<p style=\"color:#DC2626;font-weight:700;text-align:center;margin:6px 0;\">[Warning] Kindly CHECK IN first on TMS Portal</p>":"";
-  var extraPatientRows = "<div>PMJAY ID</div><div>:</div><div>"+pmjay+"</div>"
-                       + "<div>Cycle No</div><div>:</div><div>"+cycle+" / 6</div>"
+  var admDate=(document.getElementById("dia-adm-date")||{}).value || "";
+  var extraPatientRows = "<div>PMJAY ID</div><div>:</div><div>"+escHtml(pmjay)+"</div>"
+                       + (admDate ? "<div>Admission Date</div><div>:</div><div>"+escHtml(admDate)+"</div>" : "")
+                       + "<div>Cycle No</div><div>:</div><div>"+escHtml(cycle)+" / 6</div>"
                        + "<div>TMS Check In</div><div>:</div><div>"+(tms==="yes"?"Yes":"No")+"</div>";
 
   var qtyInputs = document.querySelectorAll(".dia-item-qty");
@@ -1909,30 +2784,98 @@ document.addEventListener("DOMContentLoaded", function(){
   w.document.close();
 }
 // ===== DIALYSIS RECORDS =====
-function diaFilterRecords() {
+function diaComputeTotals(rows) {
+  var t = { orders: 0, fx8: 0, tubing: 0, bicarb: 0, nepro: 0, fres: 0, av: 0, hep: 0 };
+  rows.forEach(function(r){
+    if(!isDiaActive(r)) return;
+    var q = getDiaQtys(r);
+    t.orders++;
+    t.fx8 += q.fx8;
+    t.tubing += q.tubing;
+    t.bicarb += q.bicarb;
+    if(r.nepro) t.nepro += q.bag;
+    if(r.fres) t.fres += q.bag;
+    if(r.av) t.av += q.av;
+    if(r.hep) t.hep += q.hep;
+  });
+  return t;
+}
+
+function diaGetFilteredRecords() {
   var data = getLS("dia_data");
-  var rDate = document.getElementById("dia-rec-date").value;
-  var rMonth = document.getElementById("dia-rec-month").value;
-  var rSearch = document.getElementById("dia-rec-search").value.toLowerCase();
-  var rows = data.filter(x => {
+  var rDate = (document.getElementById("dia-rec-date")||{}).value || "";
+  var rMonth = (document.getElementById("dia-rec-month")||{}).value || "";
+  var rSearch = ((document.getElementById("dia-rec-search")||{}).value || "").toLowerCase();
+  return data.filter(function(x){
+    if(!isDiaActive(x)) return false;
     var matchDate = !rDate || x.date === rDate;
-    var matchMonth = !rMonth || x.date.startsWith(rMonth);
-    var matchSearch = !rSearch || x.name.toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch) || x.pmjay.toLowerCase().includes(rSearch);
+    var matchMonth = !rMonth || String(x.date||"").startsWith(rMonth);
+    var matchSearch = !rSearch || String(x.name||"").toLowerCase().includes(rSearch) || String(x.reg||"").includes(rSearch) || String(x.pmjay||"").toLowerCase().includes(rSearch);
     return matchDate && matchMonth && matchSearch;
   });
+}
+
+function diaFilterRecords() {
+  var rows = diaGetFilteredRecords();
   var tb = document.getElementById("dia-rec-tbody");
-  if(!rows.length) { tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found for selected filters</td></tr>"; return; }
+  var sumEl = document.getElementById("dia-rec-summary");
+  if(!tb) return;
+  if(!rows.length) {
+    if(sumEl) sumEl.classList.add("hidden");
+    tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No active records found for selected filters</td></tr>";
+    return;
+  }
+  var t = diaComputeTotals(rows);
+  if(sumEl) {
+    sumEl.classList.remove("hidden");
+    sumEl.innerHTML = ""
+      + "<div class=\"sum-box\"><strong>"+t.orders+"</strong><span>Orders</span></div>"
+      + "<div class=\"sum-box\"><strong>"+t.fx8+"</strong><span>Dialyzer FX8</span></div>"
+      + "<div class=\"sum-box\"><strong>"+t.tubing+"</strong><span>Tubing Set</span></div>"
+      + "<div class=\"sum-box\"><strong>"+t.bicarb+"</strong><span>Bi-Carb</span></div>"
+      + "<div class=\"sum-box\"><strong>"+t.nepro+"</strong><span>Nepro Bag</span></div>"
+      + "<div class=\"sum-box\"><strong>"+t.fres+"</strong><span>Fresenius</span></div>"
+      + "<div class=\"sum-box\"><strong>"+t.av+"</strong><span>AV Needle</span></div>"
+      + "<div class=\"sum-box\"><strong>"+t.hep+"</strong><span>Heparin</span></div>";
+  }
   var sn = 1;
   tb.innerHTML = rows.map(r => {
-    var p = r.date.split("-");
-    var fd = p.length===3 ? p[2]+"-"+p[1]+"-"+p[0] : r.date;
-    var supplies = ["FX8", "Tubing", "Bi Carb"];
-    if(r.nepro) supplies.push("Nepro");
-    if(r.fres) supplies.push("Fresenius");
-    if(r.av) supplies.push("AV Needle");
-    if(r.hep) supplies.push("Heparin");
-    return "<tr><td>"+(sn++)+"</td><td>"+fd+"</td><td>"+r.ono+"</td><td>"+r.name+"</td><td>"+r.pmjay+"</td><td>"+r.reg+"</td><td>"+r.cycle+"</td><td style='font-size:0.75rem;'>"+supplies.join(", ")+"</td></tr>";
+    var fd = fmtDateDMY(r.date);
+    return "<tr><td>"+(sn++)+"</td><td>"+escHtml(fd)+"</td><td>"+escHtml(r.ono)+"</td><td>"+escHtml(r.name)+"</td><td>"+escHtml(r.pmjay)+"</td><td>"+escHtml(r.reg)+"</td><td>"+escHtml(r.cycle)+"</td><td style='font-size:0.75rem;white-space:normal;'>"+escHtml(diaFormatSupplies(r))+"</td></tr>";
   }).join("");
+}
+
+function diaExportRecordsCSV() {
+  var rows = diaGetFilteredRecords();
+  if(!rows.length) { alert("[Warning] No records to export for the current filters."); return; }
+  function csvEsc(v){
+    var s = String(v == null ? "" : v);
+    if(/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  var header = ["S.No","Date","Order No","Patient Name","PMJAY ID","Reg ID","Admission Date","Cycle No","TMS","FX8 Qty","Tubing Qty","Bi-Carb Qty","Bi-Bag Type","Bi-Bag Qty","AV Needle Qty","Heparin Qty","Extra Items"];
+  var lines = [header.map(csvEsc).join(",")];
+  var t = diaComputeTotals(rows);
+  rows.forEach(function(r, i){
+    var q = getDiaQtys(r);
+    var bagType = r.nepro ? "Nepro" : (r.fres ? "Fresenius" : "");
+    var extras = Array.isArray(r.extraItems) ? r.extraItems.map(it=>it.name+" x"+it.qty).join("; ") : "";
+    lines.push([
+      i+1, fmtDateDMY(r.date), r.ono, r.name, r.pmjay, r.reg,
+      r.admDate ? fmtDateDMY(r.admDate) : "", r.cycle, r.tms==="yes"?"Yes":"No",
+      q.fx8, q.tubing, q.bicarb, bagType, (r.nepro||r.fres)?q.bag:0,
+      r.av?q.av:0, r.hep?q.hep:0, extras
+    ].map(csvEsc).join(","));
+  });
+  lines.push(["TOTAL", t.orders+" Orders", "", "", "", "", "", "", "", t.fx8, t.tubing, t.bicarb, "Nepro:"+t.nepro+" / Fres:"+t.fres, t.nepro+t.fres, t.av, t.hep, ""].map(csvEsc).join(","));
+  var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "dialysis_records_" + today() + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
 }
 // === REUSABLE FANCY HEADER FOR PRINT REPORTS ===
 function getReportHeaderCSS() {
@@ -1962,35 +2905,26 @@ function diaPrintRecords() {
   
   if(!rDate && !rMonth && !rSearch) { alert("[Warning] Please apply at least one filter (Date, Month, or Search) before printing."); return; }
   
-  var rows = data.filter(x => {
-    var matchDate = !rDate || x.date === rDate;
-    var matchMonth = !rMonth || x.date.startsWith(rMonth);
-    var matchSearch = !rSearch || x.name.toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch) || x.pmjay.toLowerCase().includes(rSearch);
-    return matchDate && matchMonth && matchSearch;
-  });
+  var rows = diaGetFilteredRecords();
   
   if(!rows.length) { alert("[Warning] No records to print."); return; }
   
   var periodStr = "";
   if(rDate) periodStr = "Daily Summary &mdash; " + rDate.split("-").reverse().join("-");
   else if(rMonth) periodStr = "Monthly Summary &mdash; " + rMonth;
-  else if(rSearch) periodStr = "Filtered Report &mdash; " + rSearch;
+  else if(rSearch) periodStr = "Filtered Report &mdash; " + escHtml(rSearch);
   else periodStr = "All Records";
   
   var d = new Date();
   var genDate = d.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + " at " + d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', hour12: true}).toLowerCase();
   
+  var tot = diaComputeTotals(rows);
   var sn = 1;
   var tbody = rows.map(r => {
-    var p = r.date.split("-");
-    var fd = p.length===3 ? p[2]+"-"+p[1]+"-"+p[0] : r.date;
-    var supplies = ["FX8", "Tubing", "Bi Carb"];
-    if(r.nepro) supplies.push("Nepro");
-    if(r.fres) supplies.push("Fresenius");
-    if(r.av) supplies.push("AV Needle");
-    if(r.hep) supplies.push("Heparin");
-    return "<tr><td style='padding:6px'>"+(sn++)+"</td><td style='padding:6px'>"+fd+"</td><td style='padding:6px'>"+r.ono+"</td><td style='padding:6px'>"+r.name+"</td><td style='padding:6px'>"+r.pmjay+"</td><td style='padding:6px'>"+r.reg+"</td><td style='padding:6px'>"+r.cycle+"</td><td style='padding:6px; font-size:0.75rem;'>"+supplies.join(", ")+"</td></tr>";
+    var fd = fmtDateDMY(r.date);
+    return "<tr><td style='padding:6px'>"+(sn++)+"</td><td style='padding:6px'>"+escHtml(fd)+"</td><td style='padding:6px'>"+escHtml(r.ono)+"</td><td style='padding:6px'>"+escHtml(r.name)+"</td><td style='padding:6px'>"+escHtml(r.pmjay)+"</td><td style='padding:6px'>"+escHtml(r.reg)+"</td><td style='padding:6px'>"+escHtml(r.cycle)+"</td><td style='padding:6px; font-size:0.75rem; text-align:left;'>"+escHtml(diaFormatSupplies(r))+"</td></tr>";
   }).join("");
+  tbody += "<tr style='background:#f1f5f9;font-weight:700;'><td colspan='7' style='text-align:right;padding:6px;'>TOTAL CONSUMPTION ("+tot.orders+" Orders)</td><td style='padding:6px;font-size:0.75rem;text-align:left;'>FX8: "+tot.fx8+" | Tubing: "+tot.tubing+" | Bi-Carb: "+tot.bicarb+" | Nepro: "+tot.nepro+" | Fresenius: "+tot.fres+" | AV Needle: "+tot.av+" | Heparin: "+tot.hep+"</td></tr>";
   
   var w = window.open("","_blank");
   if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
@@ -2178,11 +3112,14 @@ function ctSubmit(){
     return;
   }
   var data=getLS("ct_data");
-  var rec={ono,date,reg,name,age,sex,type,region,study,other,disp:"no",rdate:"",ddate:"",ts:ts()};
+  var finalOno=genOrderNo("CT");
+  var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,type:type,region:region,study:study,other:other,disp:"no",rdate:"",ddate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("ct_data",data);
+  commitOrderNo("CT", finalOno);
+  pspSaveCloud("psp_ct_orders", finalOno, rec);
   err.textContent="";
   ctReset();
-  alert("[Saved] CT order "+ono+" saved!");
+  alert("[Saved] CT order "+finalOno+" saved!");
 }
 
 function ctReset(){
@@ -2205,6 +3142,7 @@ function ctMarkReceived(ono) {
     rec.disp = "received";
     rec.rdate = today();
     setLS("ct_data", data);
+    pspSaveCloud("psp_ct_orders", rec.ono, rec);
     ctFilterTracking();
   }
 }
@@ -2216,6 +3154,7 @@ function ctMarkDispatched(ono) {
     rec.disp = "delivered";
     rec.ddate = today();
     setLS("ct_data", data);
+    pspSaveCloud("psp_ct_orders", rec.ono, rec);
     ctFilterTracking();
   }
 }
@@ -2728,11 +3667,14 @@ function outSubmit(){
   var date=document.getElementById("out-date").value;
   if(!reg||!name||!sex||!test){err.textContent="[Warning] Please fill all required fields.";return;}
   var data=getLS("out_data");
-  var rec={ono,date,reg,name,age,sex,test,vendor,rep:"no",rdate:"",ts:ts()};
+  var finalOno=genOrderNo("OUT");
+  var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,test:test,vendor:vendor,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("out_data",data);
+  commitOrderNo("OUT", finalOno);
+  pspSaveCloud("psp_out_orders", finalOno, rec);
   err.textContent="";
   outReset();
-  alert("[Saved] Outsource order "+ono+" saved!");
+  alert("[Saved] Outsource order "+finalOno+" saved!");
 }
 
 function outReset(){
@@ -2750,6 +3692,7 @@ function outMarkReceived(ono) {
     rec.rep = "yes";
     rec.rdate = today();
     setLS("out_data", data);
+    pspSaveCloud("psp_out_orders", rec.ono, rec);
     outFilterTracking();
   }
 }
@@ -3230,11 +4173,14 @@ function inSubmit(){
   var date=document.getElementById("in-date").value;
   if(!reg||!name||!sex||!test||!dept){err.textContent="[Warning] Please fill all required fields.";return;}
   var data=getLS("in_data");
-  var rec={ono,date,reg,name,age,sex,test,dept,rep:"no",rdate:"",ts:ts()};
+  var finalOno=genOrderNo("IN");
+  var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,test:test,dept:dept,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("in_data",data);
+  commitOrderNo("IN", finalOno);
+  pspSaveCloud("psp_in_orders", finalOno, rec);
   err.textContent="";
   inReset();
-  alert("[Saved] In-House order "+ono+" saved!");
+  alert("[Saved] In-House order "+finalOno+" saved!");
 }
 
 function inReset(){
@@ -3253,6 +4199,7 @@ function inMarkReceived(ono) {
     rec.rep = "yes";
     rec.rdate = today();
     setLS("in_data", data);
+    pspSaveCloud("psp_in_orders", rec.ono, rec);
     inFilterTracking();
   }
 }
@@ -3728,7 +4675,7 @@ function submitActiveModule() {
 }
 
 function show(m){
-  ["dashboard","dialysis","ct","out","in"].forEach(x=>{
+  ["dashboard","dialysis","ct","out","in","settings"].forEach(x=>{
     var e = document.getElementById(x);
     var s = document.getElementById("sb-"+x);
     if(e) e.classList.add("hidden");
@@ -3744,8 +4691,169 @@ function show(m){
   if(m==="ct") ctInit();
   if(m==="out") outInit();
   if(m==="in") inInit();
+  if(m==="settings") settingsInit();
+}
+
+// ===== SETTINGS & BULK DIALYSIS IMPORT =====
+function settingsInit() { showSettingsView("dialysis"); }
+function showSettingsView(v) {
+  ["dialysis"].forEach(function(x){
+    var vw = document.getElementById("set-view-"+x);
+    var bt = document.getElementById("btn-set-"+x);
+    if(vw) vw.classList.toggle("hidden", x !== v);
+    if(bt) { bt.classList.toggle("bg", x === v); bt.classList.toggle("bp", x !== v); }
+  });
+}
+
+function bulkDiaLoadFile(input) {
+  if(!input || !input.files || !input.files[0]) return;
+  var file = input.files[0];
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var ta = document.getElementById("bulk-dia-text");
+    if(ta) ta.value = String(e.target.result || "");
+    bulkDiaPreview();
+  };
+  reader.readAsText(file);
+}
+
+function bulkDiaSplitRow(line) {
+  if(line.indexOf("\t") !== -1) return line.split("\t").map(s=>s.trim());
+  if(line.indexOf(",") !== -1) {
+    var out = [], cur = "", inQ = false;
+    for(var i=0;i<line.length;i++) {
+      var ch = line[i];
+      if(ch === '"') { inQ = !inQ; }
+      else if(ch === "," && !inQ) { out.push(cur.trim()); cur = ""; }
+      else { cur += ch; }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+  return line.split(/\s{2,}/).map(s=>s.trim());
+}
+
+function bulkDiaParse() {
+  var raw = (document.getElementById("bulk-dia-text")||{}).value || "";
+  var lines = raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  var pats = getLS("patients_data");
+  var existingRegs = {};
+  var existingPmjays = {};
+  pats.forEach(function(p){
+    existingRegs[String(p.reg)] = true;
+    existingPmjays[normPmjay(p.pmjay)] = p;
+  });
+  var batchRegs = {};
+  var parsed = [];
+  lines.forEach(function(line, idx){
+    var cols = bulkDiaSplitRow(line);
+    // Skip header row if detected
+    var joined = cols.join(" ").toLowerCase();
+    if(idx === 0 && (joined.includes("registration id") || joined.includes("program id") || joined.includes("beneficiary") || joined.includes("s. no"))) {
+      return;
+    }
+    // Expected: S.No | Registration ID | Program ID | Beneficiary Name | Admission date
+    var sno, reg, pmjay, name, admRaw;
+    if(cols.length >= 5) {
+      sno = cols[0]; reg = cols[1]; pmjay = cols[2]; name = cols[3]; admRaw = cols[4];
+    } else if(cols.length === 4) {
+      sno = String(parsed.length + 1); reg = cols[0]; pmjay = cols[1]; name = cols[2]; admRaw = cols[3];
+    } else {
+      parsed.push({sno: String(idx+1), reg: cols[1]||cols[0]||"", pmjay: cols[2]||"", name: cols[3]||"", admRaw: cols[4]||"", admDate: "", status: "invalid", reason: "Expected 5 columns"});
+      return;
+    }
+    reg = String(reg||"").trim();
+    pmjay = normPmjay(pmjay);
+    name = String(name||"").trim();
+    var admDate = normDateISO(admRaw);
+    if(!reg || !pmjay || !name) {
+      parsed.push({sno:sno,reg:reg,pmjay:pmjay,name:name,admRaw:admRaw,admDate:admDate,status:"invalid",reason:"Missing Reg ID / Program ID / Name"});
+    } else if(admRaw && !admDate) {
+      parsed.push({sno:sno,reg:reg,pmjay:pmjay,name:name,admRaw:admRaw,admDate:"",status:"invalid",reason:"Invalid date format (use DD-MM-YYYY)"});
+    } else if(existingRegs[reg] || batchRegs[reg]) {
+      parsed.push({sno:sno,reg:reg,pmjay:pmjay,name:name,admRaw:admRaw,admDate:admDate,status:"duplicate",reason:"Reg ID already exists"});
+    } else if(existingPmjays[pmjay]) {
+      batchRegs[reg] = true;
+      parsed.push({sno:sno,reg:reg,pmjay:pmjay,name:name,admRaw:admRaw,admDate:admDate,status:"update",reason:"New Reg ID (existing PMJAY ID)"});
+    } else {
+      batchRegs[reg] = true;
+      parsed.push({sno:sno,reg:reg,pmjay:pmjay,name:name,admRaw:admRaw,admDate:admDate,status:"new",reason:"New patient"});
+    }
+  });
+  return parsed;
+}
+
+function bulkDiaPreview() {
+  var rows = bulkDiaParse();
+  var wrap = document.getElementById("bulk-dia-preview-wrap");
+  var tb = document.getElementById("bulk-dia-preview-tbody");
+  var msg = document.getElementById("bulk-dia-msg");
+  if(!rows.length) {
+    if(wrap) wrap.classList.add("hidden");
+    if(msg) msg.innerHTML = "<span style=\"color:#dc2626;\">[Warning] No data rows found. Paste rows or upload a CSV/TSV file first.</span>";
+    return;
+  }
+  var cntNew=0, cntUpd=0, cntDup=0, cntInv=0;
+  tb.innerHTML = rows.map(function(r){
+    var b = "";
+    if(r.status === "new") { cntNew++; b = "<span class=\"badge bg2\">New</span>"; }
+    else if(r.status === "update") { cntUpd++; b = "<span class=\"badge badge-info\">New Reg ID (Existing PMJAY)</span>"; }
+    else if(r.status === "duplicate") { cntDup++; b = "<span class=\"badge badge-warn\">Duplicate (Skip)</span>"; }
+    else { cntInv++; b = "<span class=\"badge br2\">Invalid: "+escHtml(r.reason)+"</span>"; }
+    return "<tr><td>"+escHtml(r.sno)+"</td><td>"+escHtml(r.reg)+"</td><td><b>"+escHtml(r.pmjay)+"</b></td><td>"+escHtml(r.name)+"</td><td>"+escHtml(r.admDate?fmtDateDMY(r.admDate):(r.admRaw||"—"))+"</td><td>"+b+"</td></tr>";
+  }).join("");
+  if(wrap) wrap.classList.remove("hidden");
+  if(msg) msg.innerHTML = "<span style=\"color:#1e40af;\">Preview ready: "+cntNew+" new, "+cntUpd+" Reg ID update(s), "+cntDup+" duplicate(s) skipped, "+cntInv+" invalid.</span>";
+}
+
+function bulkDiaImport() {
+  var rows = bulkDiaParse();
+  var msg = document.getElementById("bulk-dia-msg");
+  if(!rows.length) {
+    if(msg) msg.innerHTML = "<span style=\"color:#dc2626;\">[Warning] Nothing to import. Paste rows or upload a CSV/TSV file first.</span>";
+    return;
+  }
+  var pats = getLS("patients_data");
+  var toSync = [];
+  var added = 0, updated = 0, skipped = 0, invalid = 0;
+  rows.forEach(function(r){
+    if(r.status === "duplicate") { skipped++; return; }
+    if(r.status === "invalid") { invalid++; return; }
+    var same = pats.filter(x => normPmjay(x.pmjay) === r.pmjay);
+    var prev = same.length ? same[same.length - 1] : null;
+    var rec = {
+      reg: r.reg,
+      pmjay: r.pmjay,
+      name: r.name,
+      age: prev ? (prev.age || "") : "",
+      sex: prev ? (prev.sex || "") : "",
+      admDate: r.admDate,
+      prevReg: prev ? String(prev.reg) : "",
+      ts: ts()
+    };
+    pats.push(rec);
+    toSync.push(rec);
+    if(r.status === "update") updated++; else added++;
+  });
+  setLS("patients_data", pats);
+  if(toSync.length) pspBatchSaveCloud("psp_patients", "reg", toSync);
+  patRenderTable();
+  bulkDiaPreview();
+  if(msg) msg.innerHTML = "<span style=\"color:#15803d;\"><i class=\"fas fa-check-circle\"></i> Import complete! Added: <b>"+added+"</b>, Reg ID Updates (history kept): <b>"+updated+"</b>, Duplicates Skipped: <b>"+skipped+"</b>, Invalid: <b>"+invalid+"</b>.</span>";
+  if(added + updated > 0) {
+    alert("[Imported] "+added+" new patient(s) added and "+updated+" Reg ID update(s) linked by PMJAY ID. Previous IDs and orders kept in history.");
+  }
+}
+
+function bulkDiaClear() {
+  var ta = document.getElementById("bulk-dia-text"); if(ta) ta.value = "";
+  var fl = document.getElementById("bulk-dia-file"); if(fl) fl.value = "";
+  var wrap = document.getElementById("bulk-dia-preview-wrap"); if(wrap) wrap.classList.add("hidden");
+  var tb = document.getElementById("bulk-dia-preview-tbody"); if(tb) tb.innerHTML = "";
+  var msg = document.getElementById("bulk-dia-msg"); if(msg) msg.innerHTML = "";
 }
 show('dashboard');
+setTimeout(pspInitCloudSync, 150);
 </script>
 
 
