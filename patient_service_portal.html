@@ -4605,11 +4605,12 @@ html, body { margin: 0; padding: 0; width: 100%; background: #fff; color: #0F172
 .title-bar { background: #0D2561; color: #fff; border-radius: 1.8mm; padding: 1.8mm 3.2mm; display: flex; align-items: center; justify-content: space-between; gap: 3mm; }
 .title-bar-left { font-size: 9.4pt; font-weight: 700; letter-spacing: 0.25pt; text-transform: uppercase; line-height: 1.1; }
 .title-bar-pill { background: #FFFFFF; color: #0D2561; border-radius: 1.4mm; padding: 0.7mm 2.8mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.25pt; white-space: nowrap; flex-shrink: 0; }
-.meta-strip { border: 0.3mm solid #BFCBE0; border-radius: 1.8mm; padding: 1.3mm 2mm; display: grid; grid-template-columns: 1.06fr 0.96fr 1.14fr; align-items: center; background: #FAFBFD; font-size: 6.7pt; }
+.meta-strip { border: 0.3mm solid #BFCBE0; border-radius: 1.8mm; padding: 1.3mm 2mm; display: grid; grid-template-columns: 1.16fr 0.94fr 1.1fr; align-items: center; background: #FAFBFD; font-size: 6.9pt; }
 .meta-cell { display: flex; align-items: center; justify-content: center; gap: 1.1mm; padding: 0 1.4mm; line-height: 1.2; text-align: center; color: #334155; font-weight: 400; }
 .meta-cell svg { width: 3mm; height: 3mm; flex-shrink: 0; display: block; }
 .meta-cell + .meta-cell { border-left: 0.3mm solid #CBD5E1; }
 .meta-cell b { color: #1E1B4B; font-weight: 700; }
+.meta-cell b.ono-big { font-size: 8.6pt; color: #0D2561; letter-spacing: 0.15pt; }
 .mid-grid { display: grid; grid-template-columns: 1.64fr 0.96fr; gap: 2.2mm; align-items: stretch; }
 .card { border: 0.35mm solid #94A3B8; border-radius: 2mm; display: flex; flex-direction: column; background: #fff; }
 .card-h { background: #0D2561; color: #fff; padding: 1.35mm 2.8mm; border-radius: 1.7mm 1.7mm 0 0; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.25pt; display: flex; align-items: center; gap: 1.6mm; text-transform: uppercase; line-height: 1.1; }
@@ -4628,25 +4629,25 @@ html, body { margin: 0; padding: 0; width: 100%; background: #fff; color: #0F172
 #qrcode { background: #fff; padding: 0.8mm; display: inline-block; }
 #qrcode img, #qrcode canvas { display: block; width: 24mm !important; height: 24mm !important; image-rendering: pixelated; }
 .qr-tag { background: #E8E4F8; color: #0D2561; font-size: 6.8pt; font-weight: 700; letter-spacing: 0.3pt; padding: 0.85mm 2mm; border-radius: 1.4mm; text-transform: uppercase; width: 100%; text-align: center; line-height: 1.15; }
-.qr-ono { font-size: 6.2pt; color: #334155; font-weight: 400; text-align: center; line-height: 1.18; word-break: break-all; }
-.qr-ono b { color: #2E1065; font-weight: 700; }
+.qr-ono { font-size: 7.1pt; color: #334155; font-weight: 400; text-align: center; line-height: 1.2; word-break: break-all; }
+.qr-ono b { color: #0D2561; font-weight: 700; font-size: 7.8pt; }
 .tms-warn { background: #FEF2F2; border: 0.3mm solid #FCA5A5; color: #B91C1C; font-size: 6.6pt; font-weight: 700; text-align: center; padding: 1mm 2mm; border-radius: 1.4mm; }
-.sup-tbl { width: 100%; border-collapse: collapse; font-size: 7.7pt; table-layout: fixed; }
-.sup-tbl th { background: #ECEEF7; color: #0F172A; font-weight: 700; padding: 1.35mm 2.4mm; border-bottom: 0.3mm solid #CBD5E1; font-size: 7.3pt; line-height: 1.15; }
+.sup-tbl { width: 100%; border-collapse: collapse; font-size: 7.5pt; table-layout: fixed; }
+.sup-tbl th { background: #ECEEF7; color: #0F172A; font-weight: 700; padding: 1.05mm 2.2mm; border-bottom: 0.3mm solid #CBD5E1; font-size: 7.1pt; line-height: 1.12; }
 .sup-tbl th + th, .sup-tbl td + td { border-left: 0.3mm solid #CBD5E1; }
-.sup-tbl td { padding: 1.3mm 2.4mm; border-bottom: 0.25mm solid #E2E8F0; color: #0F172A; vertical-align: middle; line-height: 1.2; }
+.sup-tbl td { padding: 0.85mm 2.2mm; border-bottom: 0.25mm solid #E2E8F0; color: #0F172A; vertical-align: middle; line-height: 1.12; }
 .sup-tbl tbody tr:nth-child(even) td { background: #FAFBFD; }
 .sup-tbl td.c-sn { width: 13%; text-align: center; font-weight: 700; }
-.sup-tbl td.c-nm { text-align: left; font-weight: 700; padding-left: 2.8mm; word-break: break-word; }
+.sup-tbl td.c-nm { text-align: left; font-weight: 700; padding-left: 2.6mm; word-break: break-word; }
 .sup-tbl td.c-qt { text-align: center; font-weight: 700; word-break: break-word; }
-.sup-tbl tfoot tr.sup-total-row td { background: #ECE7FA; border-top: 0.35mm solid #C4B5FD; border-bottom: none; padding: 1.45mm 2.4mm; font-weight: 700; color: #2E1065; }
+.sup-tbl tfoot tr.sup-total-row td { background: #ECE7FA; border-top: 0.35mm solid #C4B5FD; border-bottom: none; padding: 1.1mm 2.2mm; font-weight: 700; color: #2E1065; }
 .sup-tbl tfoot td.sup-total-lbl { text-align: left; padding-left: 3mm; font-size: 8.1pt; border-radius: 0 0 0 1.7mm; }
 .sup-tbl tfoot td.sup-total-val { text-align: center; font-size: 9pt; border-left: 0.3mm solid #C4B5FD; border-radius: 0 0 1.7mm 0; }
 .auth-box { border: 0.35mm solid #64748B; border-radius: 1.8mm; padding: 1.4mm 2.4mm; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6mm; text-align: center; color: #0F172A; line-height: 1.2; }
 .auth-box-hdr { display: inline-flex; align-items: center; justify-content: center; gap: 1.3mm; font-size: 7.4pt; font-weight: 700; color: #2E1065; letter-spacing: 0.35pt; text-transform: uppercase; }
 .auth-box-hdr svg { width: 3.3mm; height: 3.3mm; flex-shrink: 0; display: block; }
 .auth-box-txt { font-size: 6.35pt; font-weight: 400; color: #0F172A; white-space: nowrap; }
-.sig-wrap { margin-top: auto; padding-top: 7mm; padding-bottom: 1mm; text-align: center; }
+.sig-wrap { margin-top: auto; padding-top: 18mm; padding-bottom: 1.5mm; text-align: center; }
 .sig-line { width: 54mm; margin: 0 auto 1.2mm; border-top: 0.4mm solid #0F172A; }
 .sig-label { font-size: 7.5pt; font-weight: 700; color: #0F172A; letter-spacing: 0.2pt; }
 .cashless-box { border: 0.4mm solid #16A34A; border-radius: 1.8mm; background: #F4FBF6; padding: 1.4mm 2.2mm; display: grid; grid-template-columns: 1.04fr 1fr; align-items: center; gap: 2mm; font-size: 6.7pt; }
@@ -4680,7 +4681,7 @@ html, body { margin: 0; padding: 0; width: 100%; background: #fff; color: #0F172
   <div class="meta-strip">
     <div class="meta-cell">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0D2561" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/></svg>
-      <span>Order No.: <b>${escHtml(cfg.ono)}</b></span>
+      <span>Order No.: <b class="ono-big">${escHtml(cfg.ono)}</b></span>
     </div>
     <div class="meta-cell">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0D2561" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
