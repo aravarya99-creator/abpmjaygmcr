@@ -1378,8 +1378,41 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
 .v2-mini-btn:hover { background: #ede9fe; }
 .adj-qty-wrap { display: none; justify-content: center; margin-top: 2px; }
 .adj-qty-wrap.unlocked { display: flex; }
+.v2-sup-split {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 14px;
+  align-items: start;
+}
+.v2-sup-col {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v2-kit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v2-kit-list .kit-chip {
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+}
+.v2-kit-item-l { display: inline-flex; align-items: center; gap: 7px; }
+.v2-sel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
 @media (max-width: 900px) {
-  .v2-sup-3col { grid-template-columns: 1fr; }
+  .v2-sup-3col, .v2-sup-split { grid-template-columns: 1fr; }
 }
 .v2-ring {
   width: 56px;
@@ -1635,71 +1668,84 @@ document.addEventListener('DOMContentLoaded', function() {
             </span>
           </div>
           <div class="v2-card-b">
-            <div class="kit-strip" style="margin-bottom:2px;">
-              <span style="font-size:0.72rem;font-weight:800;color:#5b21b6;display:inline-flex;align-items:center;gap:5px;"><i class="fas fa-layer-group"></i> Standard Kit <span style="font-weight:600;color:#64748b;">(qty 1):</span></span>
-              <span class="kit-chip"><i class="fas fa-check-circle"></i> Dialyzer FX8 &times; <input type="number" class="dia-item-qty kit-qty" name="dia-qty" value="1" min="0" readonly></span>
-              <span class="kit-chip"><i class="fas fa-check-circle"></i> Tubing Set &times; <input type="number" class="dia-item-qty kit-qty" name="dia-qty" value="1" min="0" readonly></span>
-              <span class="kit-chip"><i class="fas fa-check-circle"></i> Bi-Carb HD Soln &times; <input type="number" class="dia-item-qty kit-qty" name="dia-qty" value="1" min="0" readonly></span>
-              <button type="button" class="kit-edit-link" id="btn-kit-unlock" onclick="diaToggleKitLock()"><i class="fas fa-lock"></i> Edit Kit</button>
-            </div>
-
-            <div class="v2-adj-hdr">
-              <span class="v2-adj-hdr-left"><i class="fas fa-sliders-h" style="color:#7f47b6;margin-right:4px;"></i>Selectable Items <span style="font-weight:600;color:#94a3b8;text-transform:none;">(default qty 1)</span></span>
-              <div class="v2-adj-hdr-right">
-                <button type="button" class="v2-mini-btn" id="btn-adj-unlock" onclick="diaToggleAdjQtyLock()"><i class="fas fa-lock"></i> Unlock Qty</button>
-                <button type="button" class="v2-mini-btn" style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;" onclick="diaAddRow()"><i class="fas fa-plus"></i> Add Item</button>
+            <div class="v2-sup-split">
+              <!-- LEFT: STANDARD KIT -->
+              <div class="v2-sup-col">
+                <div class="v2-adj-hdr" style="margin-top:0;">
+                  <span class="v2-adj-hdr-left"><i class="fas fa-layer-group" style="color:#5b21b6;margin-right:4px;"></i>Standard Kit <span style="font-weight:600;color:#94a3b8;text-transform:none;">(qty 1)</span></span>
+                  <button type="button" class="v2-mini-btn" id="btn-kit-unlock" onclick="diaToggleKitLock()"><i class="fas fa-lock"></i> Edit Kit</button>
+                </div>
+                <div class="v2-kit-list">
+                  <div class="kit-chip"><span class="v2-kit-item-l"><i class="fas fa-check-circle"></i> Dialyzer FX8</span><span>&times; <input type="number" class="dia-item-qty kit-qty" id="dia-qty-fx8" name="dia-qty" value="1" min="0" readonly></span></div>
+                  <div class="kit-chip"><span class="v2-kit-item-l"><i class="fas fa-check-circle"></i> Tubing Set</span><span>&times; <input type="number" class="dia-item-qty kit-qty" id="dia-qty-tubing" name="dia-qty" value="1" min="0" readonly></span></div>
+                  <div class="kit-chip"><span class="v2-kit-item-l"><i class="fas fa-check-circle"></i> Bi-Carb HD Soln</span><span>&times; <input type="number" class="dia-item-qty kit-qty" id="dia-qty-bicarb" name="dia-qty" value="1" min="0" readonly></span></div>
+                </div>
               </div>
-            </div>
 
-            <div class="v2-sup-3col">
-              <div class="adj-card" id="adj-card-bag">
-                <div class="adj-card-top">
-                  <span><i class="fas fa-prescription-bottle" style="color:#7f47b6;margin-right:5px;"></i>Bi-Bag Powder</span>
-                  <span class="adj-req">Pick Type</span>
-                </div>
-                <div class="seg-toggle" style="width:100%; height:34px;">
-                  <button type="button" id="bag-nepro-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('nepro')">Nepro</button>
-                  <button type="button" id="bag-fres-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('fres')">Fresenius</button>
-                </div>
-                <div class="adj-qty-wrap" id="adj-qty-wrap-bag">
-                  <div class="stepper">
-                    <button type="button" class="step-btn" onclick="diaStepQty(3,-1)">&minus;</button>
-                    <input type="number" class="dia-item-qty" id="dia-qty-bag" name="dia-qty" value="1" min="0">
-                    <button type="button" class="step-btn" onclick="diaStepQty(3,1)">+</button>
+              <!-- RIGHT: SELECTABLE ITEMS (1. AV Fistula, 2. Bi-Bag, 3. Inj Heparin) -->
+              <div class="v2-sup-col">
+                <div class="v2-adj-hdr" style="margin-top:0;">
+                  <span class="v2-adj-hdr-left"><i class="fas fa-sliders-h" style="color:#7f47b6;margin-right:4px;"></i>Selectable Items <span style="font-weight:600;color:#94a3b8;text-transform:none;">(qty 1)</span></span>
+                  <div class="v2-adj-hdr-right">
+                    <button type="button" class="v2-mini-btn" id="btn-adj-unlock" onclick="diaToggleAdjQtyLock()"><i class="fas fa-lock"></i> Unlock Qty</button>
+                    <button type="button" class="v2-mini-btn" style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;" onclick="diaAddRow()"><i class="fas fa-plus"></i> Add Item</button>
                   </div>
                 </div>
-              </div>
 
-              <div class="adj-card" id="adj-card-av">
-                <div class="adj-card-top">
-                  <label for="dia-chk-av"><input type="checkbox" id="dia-chk-av" name="dia-chk-av" checked class="chk-c" onchange="diaToggleAdj('av')"> AV Fistula Needle</label>
-                </div>
-                <span id="dia-av-note" style="font-size:0.72rem;color:#16a34a;font-weight:700;"><i class="fas fa-check"></i> Included (untick if not needed)</span>
-                <div class="adj-qty-wrap" id="adj-qty-wrap-av">
-                  <div class="stepper" id="dia-av-stepper">
-                    <button type="button" class="step-btn" onclick="diaStepQty(4,-1)">&minus;</button>
-                    <input type="number" class="dia-item-qty" id="dia-qty-av" name="dia-qty" value="1" min="0">
-                    <button type="button" class="step-btn" onclick="diaStepQty(4,1)">+</button>
+                <div class="v2-sel-list">
+                  <!-- 1. AV FISTULA NEEDLE -->
+                  <div class="adj-card" id="adj-card-av">
+                    <div class="adj-card-top">
+                      <label for="dia-chk-av"><input type="checkbox" id="dia-chk-av" name="dia-chk-av" checked class="chk-c" onchange="diaToggleAdj('av')"> AV Fistula Needle</label>
+                      <span id="dia-av-note" style="font-size:0.7rem;color:#16a34a;font-weight:700;"><i class="fas fa-check"></i> Included</span>
+                    </div>
+                    <div class="adj-qty-wrap" id="adj-qty-wrap-av">
+                      <div class="stepper" id="dia-av-stepper">
+                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-av',-1)">&minus;</button>
+                        <input type="number" class="dia-item-qty" id="dia-qty-av" name="dia-qty" value="1" min="0">
+                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-av',1)">+</button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <div class="adj-card" id="adj-card-hep">
-                <div class="adj-card-top">
-                  <span><i class="fas fa-syringe" style="color:#7f47b6;margin-right:5px;"></i>Inj Heparin</span>
-                  <span style="font-size:0.64rem;font-weight:700;color:#64748b;background:#f1f5f9;padding:2px 6px;border-radius:999px;">Eligible?</span>
-                </div>
-                <input type="checkbox" id="dia-chk-hep" name="dia-chk-hep" checked style="display:none;">
-                <div class="seg-toggle" style="width:100%; height:34px;">
-                  <button type="button" id="hep-yes-btn" class="seg-btn active-yes" style="font-size:0.74rem;" onclick="diaSetHepEligible(true)">Yes</button>
-                  <button type="button" id="hep-no-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetHepEligible(false)">No</button>
-                </div>
-                <span id="dia-hep-off-note" class="hidden" style="font-size:0.7rem;color:#991b1b;font-weight:700;">Not included in order</span>
-                <div class="adj-qty-wrap" id="adj-qty-wrap-hep">
-                  <div class="stepper" id="dia-hep-stepper">
-                    <button type="button" class="step-btn" onclick="diaStepQty(5,-1)">&minus;</button>
-                    <input type="number" class="dia-item-qty" id="dia-qty-hep" name="dia-qty" value="1" min="0">
-                    <button type="button" class="step-btn" onclick="diaStepQty(5,1)">+</button>
+                  <!-- 2. BI-BAG POWDER -->
+                  <div class="adj-card" id="adj-card-bag">
+                    <div class="adj-card-top">
+                      <span><i class="fas fa-prescription-bottle" style="color:#7f47b6;margin-right:5px;"></i>Bi-Bag Powder</span>
+                      <span class="adj-req">Pick Type</span>
+                    </div>
+                    <div class="seg-toggle" style="width:100%; height:34px;">
+                      <button type="button" id="bag-nepro-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('nepro')">Nepro</button>
+                      <button type="button" id="bag-fres-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('fres')">Fresenius</button>
+                    </div>
+                    <div class="adj-qty-wrap" id="adj-qty-wrap-bag">
+                      <div class="stepper">
+                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-bag',-1)">&minus;</button>
+                        <input type="number" class="dia-item-qty" id="dia-qty-bag" name="dia-qty" value="1" min="0">
+                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-bag',1)">+</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 3. INJ HEPARIN -->
+                  <div class="adj-card" id="adj-card-hep">
+                    <div class="adj-card-top">
+                      <span><i class="fas fa-syringe" style="color:#7f47b6;margin-right:5px;"></i>Inj Heparin</span>
+                      <span style="font-size:0.64rem;font-weight:700;color:#64748b;background:#f1f5f9;padding:2px 6px;border-radius:999px;">Eligible?</span>
+                    </div>
+                    <input type="checkbox" id="dia-chk-hep" name="dia-chk-hep" checked style="display:none;">
+                    <div class="seg-toggle" style="width:100%; height:34px;">
+                      <button type="button" id="hep-yes-btn" class="seg-btn active-yes" style="font-size:0.74rem;" onclick="diaSetHepEligible(true)">Yes</button>
+                      <button type="button" id="hep-no-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetHepEligible(false)">No</button>
+                    </div>
+                    <span id="dia-hep-off-note" class="hidden" style="font-size:0.7rem;color:#991b1b;font-weight:700;">Not included in order</span>
+                    <div class="adj-qty-wrap" id="adj-qty-wrap-hep">
+                      <div class="stepper" id="dia-hep-stepper">
+                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-hep',-1)">&minus;</button>
+                        <input type="number" class="dia-item-qty" id="dia-qty-hep" name="dia-qty" value="1" min="0">
+                        <button type="button" class="step-btn" onclick="diaStepQty('dia-qty-hep',1)">+</button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2639,26 +2685,25 @@ function diaSetHepEligible(yes){
   }
 }
 
-function diaStepQty(idx, delta){
-  var qtyInputs = document.querySelectorAll(".dia-item-qty");
-  var el = qtyInputs[idx];
+function diaStepQty(idOrIdx, delta){
+  var el = (typeof idOrIdx === "string") ? document.getElementById(idOrIdx) : document.querySelectorAll(".dia-item-qty")[idOrIdx];
   if(!el) return;
   var v = parseInt(el.value, 10);
   if(isNaN(v)) v = 1;
   v = Math.max(0, v + delta);
   el.value = String(v);
-  if(idx === 4) {
+  if(el.id === "dia-qty-av") {
     var chkAv = document.getElementById("dia-chk-av");
     var cAv = document.getElementById("adj-card-av");
     var avNote = document.getElementById("dia-av-note");
     if(chkAv) chkAv.checked = (v > 0);
     if(cAv) cAv.classList.toggle("unchecked", v === 0);
     if(avNote) {
-      avNote.innerHTML = v > 0 ? "<i class=\"fas fa-check\"></i> Included (untick if not needed)" : "Not included in order";
+      avNote.innerHTML = v > 0 ? "<i class=\"fas fa-check\"></i> Included" : "Not included";
       avNote.style.color = v > 0 ? "#16a34a" : "#991b1b";
     }
   }
-  if(idx === 5) {
+  if(el.id === "dia-qty-hep") {
     diaSetHepEligible(v > 0);
   }
 }
@@ -2673,11 +2718,11 @@ function diaToggleAdj(which){
   if(chk.checked) {
     if((parseInt(qty.value, 10) || 0) === 0) qty.value = "1";
     if(card) card.classList.remove("unchecked");
-    if(avNote) { avNote.innerHTML = "<i class=\"fas fa-check\"></i> Included (untick if not needed)"; avNote.style.color = "#16a34a"; }
+    if(avNote) { avNote.innerHTML = "<i class=\"fas fa-check\"></i> Included"; avNote.style.color = "#16a34a"; }
   } else {
     qty.value = "0";
     if(card) card.classList.add("unchecked");
-    if(avNote) { avNote.textContent = "Not included in order"; avNote.style.color = "#991b1b"; }
+    if(avNote) { avNote.textContent = "Not included"; avNote.style.color = "#991b1b"; }
   }
 }
 
@@ -3484,15 +3529,14 @@ function diaSubmit(keepForPrint){
     err.textContent="[Warning] Cycle "+cycle+" is already issued for Reg ID "+reg+". Please select an unused cycle number.";
     return false;
   }
-  var qtyInputs = document.querySelectorAll(".dia-item-qty");
-  function qVal(i){ var v = qtyInputs[i] ? parseInt(qtyInputs[i].value, 10) : 1; return isNaN(v) ? 1 : Math.max(0, v); }
+  function qById(id){ var el = document.getElementById(id); var v = el ? parseInt(el.value, 10) : 1; return isNaN(v) ? 1 : Math.max(0, v); }
   var qtys = {
-    fx8: qVal(0),
-    tubing: qVal(1),
-    bicarb: qVal(2),
-    bag: (nepro || fres) ? qVal(3) : 0,
-    av: av ? qVal(4) : 0,
-    hep: hep ? qVal(5) : 0
+    fx8: qById("dia-qty-fx8"),
+    tubing: qById("dia-qty-tubing"),
+    bicarb: qById("dia-qty-bicarb"),
+    bag: (nepro || fres) ? qById("dia-qty-bag") : 0,
+    av: av ? qById("dia-qty-av") : 0,
+    hep: hep ? qById("dia-qty-hep") : 0
   };
   var extraItems = [];
   var supTbl = document.getElementById("dia-supply");
@@ -3545,7 +3589,7 @@ function diaReset(){
   diaSetBag("");
   document.getElementById("dia-chk-av").checked=true;
   var cAv=document.getElementById("adj-card-av"); if(cAv) cAv.classList.remove("unchecked");
-  var avNote=document.getElementById("dia-av-note"); if(avNote) { avNote.innerHTML="<i class=\"fas fa-check\"></i> Included (untick if not needed)"; avNote.style.color="#16a34a"; }
+  var avNote=document.getElementById("dia-av-note"); if(avNote) { avNote.innerHTML="<i class=\"fas fa-check\"></i> Included"; avNote.style.color="#16a34a"; }
   diaSetHepEligible(true);
   document.getElementById("dia-cycle-info").classList.add("hidden");
   document.getElementById("dia-ono").value=genOrderNo("DIA");
@@ -3646,17 +3690,16 @@ function diaPrint(){
                        + "<div>Cycle No</div><div>:</div><div>"+escHtml(cycle)+" / 6</div>"
                        + (tmsOn ? "<div>TMS Check In</div><div>:</div><div>"+(tms==="yes"?"Yes":"No")+"</div>" : "");
 
-  var qtyInputs = document.querySelectorAll(".dia-item-qty");
-  function getQty(idx){ return (qtyInputs[idx] && qtyInputs[idx].value) ? String(qtyInputs[idx].value).padStart(2,"0") : "01"; }
+  function getQty(id){ var el = document.getElementById(id); return (el && el.value) ? String(el.value).padStart(2,"0") : "01"; }
 
   var tbody = ""; var sn = 1;
-  tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Dialyzer FX8</td><td style='padding:5px 8px'>"+getQty(0)+"</td></tr>";
-  tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Tubing Set</td><td style='padding:5px 8px'>"+getQty(1)+"</td></tr>";
-  tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Bi Carb HD Solution</td><td style='padding:5px 8px'>"+getQty(2)+"</td></tr>";
-  if(nepro) tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Bi-Bag Powder (Nepro)</td><td style='padding:5px 8px'>"+getQty(3)+"</td></tr>";
-  if(fres) tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Bi-Bag Powder (Fresenius)</td><td style='padding:5px 8px'>"+getQty(3)+"</td></tr>";
-  if(av) tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>AV Fistula Needle</td><td style='padding:5px 8px'>"+getQty(4)+"</td></tr>";
-  if(hep) tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Inj Heparin</td><td style='padding:5px 8px'>"+getQty(5)+"</td></tr>";
+  tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Dialyzer FX8</td><td style='padding:5px 8px'>"+getQty("dia-qty-fx8")+"</td></tr>";
+  tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Tubing Set</td><td style='padding:5px 8px'>"+getQty("dia-qty-tubing")+"</td></tr>";
+  tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Bi Carb HD Solution</td><td style='padding:5px 8px'>"+getQty("dia-qty-bicarb")+"</td></tr>";
+  if(nepro) tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Bi-Bag Powder (Nepro)</td><td style='padding:5px 8px'>"+getQty("dia-qty-bag")+"</td></tr>";
+  if(fres) tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Bi-Bag Powder (Fresenius)</td><td style='padding:5px 8px'>"+getQty("dia-qty-bag")+"</td></tr>";
+  if(av) tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>AV Fistula Needle</td><td style='padding:5px 8px'>"+getQty("dia-qty-av")+"</td></tr>";
+  if(hep) tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Inj Heparin</td><td style='padding:5px 8px'>"+getQty("dia-qty-hep")+"</td></tr>";
 
   // Include any extra items added via Add Item button
   var supTbl = document.getElementById("dia-supply");
