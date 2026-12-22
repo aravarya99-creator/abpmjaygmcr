@@ -2270,8 +2270,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 <!-- MARQUEE REMOVED -->
 <div class="sidebar">
-  <button onclick="show('dashboard')" id="sb-dashboard" class="active"><i class="fas fa-th-large"></i><span>Dashboard</span></button>
-  <button onclick="show('dialysis')" id="sb-dialysis"><i class="fas fa-procedures"></i><span>Dialysis</span></button>
+  <button onclick="show('dialysis')" id="sb-dialysis" class="active"><i class="fas fa-procedures"></i><span>Dialysis</span></button>
   <button onclick="show('ct')" id="sb-ct"><i class="fas fa-x-ray"></i><span>CT Scan</span></button>
   <button onclick="show('out')" id="sb-out"><i class="fas fa-file-export"></i><span>Outsource</span></button>
   <button onclick="show('in')" id="sb-in"><i class="fas fa-hospital"></i><span>In-House</span></button>
@@ -2669,6 +2668,8 @@ document.addEventListener('DOMContentLoaded', function() {
           <div class="v2-card-h"><span class="v2-card-h-left"><i class="far fa-clipboard"></i> Order Details</span></div>
           <div class="v2-card-b">
             <div class="fg"><label for="ct-date" class="req">Order Date</label><input type="date" id="ct-date" name="ct-date" onchange="var e=document.getElementById('ct-ono');if(e){e.value=genOrderNo('CT',this.value);ctSyncOrderBadge();}"></div>
+            <div class="fg"><label for="ct-mobile">Patient Mobile No <span style="font-size:10px;color:#64748B;font-weight:500;">(Record only)</span></label><input type="tel" id="ct-mobile" name="ct-mobile" maxlength="10" placeholder="10-digit mobile number"></div>
+            <div class="fg"><label for="ct-ward">Ward / PMAM <span style="font-size:10px;color:#64748B;font-weight:500;">(Record only)</span></label><input type="text" id="ct-ward" name="ct-ward" placeholder="e.g. Ortho Ward / PMAM Name"></div>
             <div class="dm-info-tile">
               <span>Order Preview</span>
               <strong id="ct-ono-preview">—</strong>
@@ -2733,8 +2734,8 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
       </div>
       <table class="no-print">
-        <thead><tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient</th><th>Reg ID</th><th>Type</th><th>Region</th><th>Study</th></tr></thead>
-        <tbody id="ct-rec-tbody"><tr><td colspan="8" style="text-align:center;color:#aaa">Select a date, month, or search to view records</td></tr></tbody>
+        <thead><tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient</th><th>Reg ID</th><th>Mobile No</th><th>Ward / PMAM</th><th>Type</th><th>Region</th><th>Study</th></tr></thead>
+        <tbody id="ct-rec-tbody"><tr><td colspan="10" style="text-align:center;color:#aaa">Select a date, month, or search to view records</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -2774,6 +2775,8 @@ document.addEventListener('DOMContentLoaded', function() {
           <div class="v2-card-h"><span class="v2-card-h-left"><i class="far fa-clipboard"></i> Order Details</span></div>
           <div class="v2-card-b">
             <div class="fg"><label for="out-date" class="req">Order Date</label><input type="date" id="out-date" name="out-date" onchange="var e=document.getElementById('out-ono');if(e){e.value=genOrderNo('OUT',this.value);outSyncOrderBadge();}"></div>
+            <div class="fg"><label for="out-mobile">Patient Mobile No <span style="font-size:10px;color:#64748B;font-weight:500;">(Record only)</span></label><input type="tel" id="out-mobile" name="out-mobile" maxlength="10" placeholder="10-digit mobile number"></div>
+            <div class="fg"><label for="out-ward">Ward / PMAM <span style="font-size:10px;color:#64748B;font-weight:500;">(Record only)</span></label><input type="text" id="out-ward" name="out-ward" placeholder="e.g. Medicine Ward / PMAM Name"></div>
             <div class="dm-info-tile">
               <span>Order Preview</span>
               <strong id="out-ono-preview">—</strong>
@@ -2835,8 +2838,8 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
       </div>
       <table class="no-print">
-        <thead><tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient</th><th>Reg ID</th><th>Test</th><th>Vendor</th><th>Report Date</th></tr></thead>
-        <tbody id="out-rec-tbody"><tr><td colspan="8" style="text-align:center;color:#aaa">Select a date, month, or search to view records</td></tr></tbody>
+        <thead><tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient</th><th>Reg ID</th><th>Mobile No</th><th>Ward / PMAM</th><th>Test</th><th>Vendor</th><th>Report Date</th></tr></thead>
+        <tbody id="out-rec-tbody"><tr><td colspan="10" style="text-align:center;color:#aaa">Select a date, month, or search to view records</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -2876,6 +2879,8 @@ document.addEventListener('DOMContentLoaded', function() {
           <div class="v2-card-h"><span class="v2-card-h-left"><i class="far fa-clipboard"></i> Order Details</span></div>
           <div class="v2-card-b">
             <div class="fg"><label for="in-date" class="req">Order Date</label><input type="date" id="in-date" name="in-date" onchange="var e=document.getElementById('in-ono');if(e){e.value=genOrderNo('IN',this.value);inSyncOrderBadge();}"></div>
+            <div class="fg"><label for="in-mobile">Patient Mobile No <span style="font-size:10px;color:#64748B;font-weight:500;">(Record only)</span></label><input type="tel" id="in-mobile" name="in-mobile" maxlength="10" placeholder="10-digit mobile number"></div>
+            <div class="fg"><label for="in-ward">Ward / PMAM <span style="font-size:10px;color:#64748B;font-weight:500;">(Record only)</span></label><input type="text" id="in-ward" name="in-ward" placeholder="e.g. Surgical Ward / PMAM Name"></div>
             <div class="dm-info-tile">
               <span>Order Preview</span>
               <strong id="in-ono-preview">—</strong>
@@ -2937,8 +2942,8 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
       </div>
       <table class="no-print">
-        <thead><tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient</th><th>Reg ID</th><th>Test</th><th>Department</th><th>Report Date</th></tr></thead>
-        <tbody id="in-rec-tbody"><tr><td colspan="8" style="text-align:center;color:#aaa">Select a date, month, or search to view records</td></tr></tbody>
+        <thead><tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient</th><th>Reg ID</th><th>Mobile No</th><th>Ward / PMAM</th><th>Test</th><th>Department</th><th>Report Date</th></tr></thead>
+        <tbody id="in-rec-tbody"><tr><td colspan="10" style="text-align:center;color:#aaa">Select a date, month, or search to view records</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -4553,7 +4558,7 @@ function diaRenderTable(filter){
     return ms&&mf;
   });
   var tb=document.getElementById("dia-tbody");
-  if(!rows.length){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
+  if(!rows.length){tb.innerHTML="<tr><td colspan=\"10\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
   tb.innerHTML=rows.slice().reverse().map(r=>{
     var fd = fmtDateDMY(r.date);
     var active = isDiaActive(r);
@@ -5265,6 +5270,8 @@ function ctSubmit(keepForPrint){
   var other=document.getElementById("ct-other").value;
   var ono=document.getElementById("ct-ono").value;
   var date=document.getElementById("ct-date").value;
+  var mobile=(document.getElementById("ct-mobile")||{}).value||""; mobile=mobile.trim();
+  var ward=(document.getElementById("ct-ward")||{}).value||""; ward=ward.trim();
   
   if(!reg||!name||!sex||!type||!region||!study){
     err.textContent="[Warning] Please fill all required fields.";
@@ -5272,7 +5279,7 @@ function ctSubmit(keepForPrint){
   }
   var data=getLS("ct_data");
   var finalOno=genOrderNo("CT", date);
-  var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,type:type,region:region,study:study,other:other,disp:"no",rdate:"",ddate:"",createdBy:getCurrentUserLabel(),ts:ts()};
+  var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,mobile:mobile,ward:ward,type:type,region:region,study:study,other:other,disp:"no",rdate:"",ddate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("ct_data",data);
   commitOrderNo("CT", finalOno);
   pspSaveCloud("psp_ct_orders", finalOno, rec);
@@ -5283,7 +5290,7 @@ function ctSubmit(keepForPrint){
 }
 
 function ctReset(){
-  ["ct-reg","ct-name","ct-age","ct-other"].forEach(x=>{var e=document.getElementById(x);if(e)e.value="";});
+  ["ct-reg","ct-name","ct-age","ct-other","ct-mobile","ct-ward"].forEach(x=>{var e=document.getElementById(x);if(e)e.value="";});
   document.getElementById("ct-date").value=today();
   document.getElementById("ct-sex").value="";
   document.getElementById("ct-type").value="";
@@ -5362,18 +5369,18 @@ function ctFilterRecords(){
   var rows=data.filter(x => {
     var matchDate = !rDate || x.date === rDate;
     var matchMonth = !rMonth || x.date.startsWith(rMonth);
-    var matchSearch = !rSearch || x.name.toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch);
+    var matchSearch = !rSearch || (x.name||"").toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch) || String(x.mobile||"").toLowerCase().includes(rSearch) || String(x.ward||"").toLowerCase().includes(rSearch);
     return matchDate && matchMonth && matchSearch;
   });
   var tb=document.getElementById("ct-rec-tbody");
-  if(!rDate && !rMonth && !rSearch){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">Select a date, month, or search to view records</td></tr>";return;}
-  if(!rows.length){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
+  if(!rDate && !rMonth && !rSearch){tb.innerHTML="<tr><td colspan=\"10\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">Select a date, month, or search to view records</td></tr>";return;}
+  if(!rows.length){tb.innerHTML="<tr><td colspan=\"10\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
   var sn = 1;
   tb.innerHTML=rows.map(function(r){
     var t = r.type || "-";
     var regn = r.region || "-";
     var stdy = r.study || r.sub || "-";
-    return "<tr><td>"+(sn++)+"</td><td>"+r.date+"</td><td>"+r.ono+"</td><td>"+r.name+"</td><td>"+r.reg+"</td><td>"+t+"</td><td>"+regn+"</td><td>"+stdy+"</td></tr>";
+    return "<tr><td>"+(sn++)+"</td><td>"+escHtml(r.date)+"</td><td>"+escHtml(r.ono)+"</td><td>"+escHtml(r.name)+"</td><td>"+escHtml(r.reg)+"</td><td>"+escHtml(r.mobile||"-")+"</td><td>"+escHtml(r.ward||"-")+"</td><td>"+escHtml(t)+"</td><td>"+escHtml(regn)+"</td><td>"+escHtml(stdy)+"</td></tr>";
   }).join("");
 }
 
@@ -5387,6 +5394,8 @@ function ctPrint(){
   var study=document.getElementById("ct-study").value || "-";
   var ono=document.getElementById("ct-ono").value;
   var date=document.getElementById("ct-date").value;
+  var mobile=(document.getElementById("ct-mobile")||{}).value||""; mobile=mobile.trim();
+  var ward=(document.getElementById("ct-ward")||{}).value||""; ward=ward.trim();
   var other=document.getElementById("ct-other").value.trim();
   if(!reg||!name||!sex||type==="-"||region==="-"||study==="-"){alert("[Warning] Please fill all required fields before printing.");return;}
   var p=date.split("-");
@@ -5419,7 +5428,7 @@ function ctPrintRecords(){
   var rows = data.filter(x => {
     var matchDate = !rDate || x.date === rDate;
     var matchMonth = !rMonth || x.date.startsWith(rMonth);
-    var matchSearch = !rSearch || x.name.toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch);
+    var matchSearch = !rSearch || (x.name||"").toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch) || String(x.mobile||"").toLowerCase().includes(rSearch) || String(x.ward||"").toLowerCase().includes(rSearch);
     return matchDate && matchMonth && matchSearch;
   });
   
@@ -5441,7 +5450,7 @@ function ctPrintRecords(){
     var t = r.type || "-";
     var regn = r.region || "-";
     var stdy = r.study || r.sub || "-";
-    return "<tr><td style='padding:6px'>"+(sn++)+"</td><td style='padding:6px'>"+fd+"</td><td style='padding:6px'>"+r.ono+"</td><td style='padding:6px'>"+r.name+"</td><td style='padding:6px'>"+r.reg+"</td><td style='padding:6px'>"+t+"</td><td style='padding:6px'>"+regn+"</td><td style='padding:6px'>"+stdy+"</td></tr>";
+    return "<tr><td style='padding:6px'>"+(sn++)+"</td><td style='padding:6px'>"+fd+"</td><td style='padding:6px'>"+escHtml(r.ono)+"</td><td style='padding:6px'>"+escHtml(r.name)+"</td><td style='padding:6px'>"+escHtml(r.reg)+"</td><td style='padding:6px'>"+escHtml(r.mobile||"-")+"</td><td style='padding:6px'>"+escHtml(r.ward||"-")+"</td><td style='padding:6px'>"+escHtml(t)+"</td><td style='padding:6px'>"+escHtml(regn)+"</td><td style='padding:6px'>"+escHtml(stdy)+"</td></tr>";
   }).join("");
   
   var w = window.open("","_blank");
@@ -5465,7 +5474,7 @@ function ctPrintRecords(){
     +"<span>Generated: "+genDate+"</span>"
     +"</div>"
     +"<table>"
-    +"<tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient Name</th><th>Reg ID</th><th>Type</th><th>Region</th><th>Study</th></tr>"
+    +"<tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient Name</th><th>Reg ID</th><th>Mobile No</th><th>Ward / PMAM</th><th>Type</th><th>Region</th><th>Study</th></tr>"
     +tbody
     +"</table>"
     +"<div style=\"display:flex; justify-content:flex-end; margin-top:60px; text-align:center;\">"
@@ -5513,10 +5522,12 @@ function outSubmit(keepForPrint){
   var vendor=document.getElementById("out-vendor").value.trim();
   var ono=document.getElementById("out-ono").value;
   var date=document.getElementById("out-date").value;
+  var mobile=(document.getElementById("out-mobile")||{}).value||""; mobile=mobile.trim();
+  var ward=(document.getElementById("out-ward")||{}).value||""; ward=ward.trim();
   if(!reg||!name||!sex||!test){err.textContent="[Warning] Please fill all required fields.";return false;}
   var data=getLS("out_data");
   var finalOno=genOrderNo("OUT", date);
-  var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,test:test,vendor:vendor,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
+  var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,mobile:mobile,ward:ward,test:test,vendor:vendor,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("out_data",data);
   commitOrderNo("OUT", finalOno);
   pspSaveCloud("psp_out_orders", finalOno, rec);
@@ -5527,7 +5538,7 @@ function outSubmit(keepForPrint){
 }
 
 function outReset(){
-  ["out-reg","out-name","out-age","out-test"].forEach(x=>{var e=document.getElementById(x);if(e)e.value="";});
+  ["out-reg","out-name","out-age","out-test","out-mobile","out-ward"].forEach(x=>{var e=document.getElementById(x);if(e)e.value="";});
   document.getElementById("out-date").value=today();
   document.getElementById("out-sex").value="";
   document.getElementById("out-ono").value=genOrderNo("OUT"); outSyncOrderBadge();
@@ -5556,7 +5567,7 @@ function outFilterTracking(){
     return ms&&mf;
   });
   var tb=document.getElementById("out-track-tbody");
-  if(!rows.length){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
+  if(!rows.length){tb.innerHTML="<tr><td colspan=\"10\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
   tb.innerHTML=rows.map(function(r){
     var stat = r.rep === "yes" ? "<span class=\"badge bg2\">Received</span><br><small>"+r.rdate+"</small>" : "<span class=\"badge br2\">Pending</span>";
     var act = r.rep === "yes" ? "Done" : "<button class=\"btn\" style=\"background-color:#3b82f6;color:white;padding:4px 8px;font-size:0.75rem\" onclick=\"outMarkReceived('"+r.ono+"')\">Receive</button>";
@@ -5572,15 +5583,15 @@ function outFilterRecords(){
   var rows=data.filter(x => {
     var matchDate = !rDate || x.date === rDate;
     var matchMonth = !rMonth || x.date.startsWith(rMonth);
-    var matchSearch = !rSearch || x.name.toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch);
+    var matchSearch = !rSearch || (x.name||"").toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch) || String(x.mobile||"").toLowerCase().includes(rSearch) || String(x.ward||"").toLowerCase().includes(rSearch);
     return matchDate && matchMonth && matchSearch;
   });
   var tb=document.getElementById("out-rec-tbody");
-  if(!rDate && !rMonth && !rSearch){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">Select a date, month, or search to view records</td></tr>";return;}
-  if(!rows.length){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
+  if(!rDate && !rMonth && !rSearch){tb.innerHTML="<tr><td colspan=\"10\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">Select a date, month, or search to view records</td></tr>";return;}
+  if(!rows.length){tb.innerHTML="<tr><td colspan=\"10\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
   var sn = 1;
   tb.innerHTML=rows.map(function(r){
-    return "<tr><td>"+(sn++)+"</td><td>"+r.date+"</td><td>"+r.ono+"</td><td>"+r.name+"</td><td>"+r.reg+"</td><td>"+r.test+"</td><td>"+r.vendor+"</td><td>"+(r.rdate||"-")+"</td></tr>";
+    return "<tr><td>"+(sn++)+"</td><td>"+escHtml(r.date)+"</td><td>"+escHtml(r.ono)+"</td><td>"+escHtml(r.name)+"</td><td>"+escHtml(r.reg)+"</td><td>"+escHtml(r.mobile||"-")+"</td><td>"+escHtml(r.ward||"-")+"</td><td>"+escHtml(r.test)+"</td><td>"+escHtml(r.vendor)+"</td><td>"+escHtml(r.rdate||"-")+"</td></tr>";
   }).join("");
 }
 
@@ -5593,6 +5604,8 @@ function outPrint(){
   var vendor=document.getElementById("out-vendor").value || "Dr Lal Path Lab Rajouri";
   var ono=document.getElementById("out-ono").value;
   var date=document.getElementById("out-date").value;
+  var mobile=(document.getElementById("out-mobile")||{}).value||""; mobile=mobile.trim();
+  var ward=(document.getElementById("out-ward")||{}).value||""; ward=ward.trim();
   if(!reg||!name||!sex||!test){alert("[Warning] Please fill all required fields before printing.");return;}
   var p=date.split("-");
   var fd=p.length===3?p[2]+"-"+p[1]+"-"+p[0]:date;
@@ -5620,7 +5633,7 @@ function outPrintRecords(){
   var rows = data.filter(x => {
     var matchDate = !rDate || x.date === rDate;
     var matchMonth = !rMonth || x.date.startsWith(rMonth);
-    var matchSearch = !rSearch || x.name.toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch);
+    var matchSearch = !rSearch || (x.name||"").toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch) || String(x.mobile||"").toLowerCase().includes(rSearch) || String(x.ward||"").toLowerCase().includes(rSearch);
     return matchDate && matchMonth && matchSearch;
   });
   
@@ -5637,7 +5650,7 @@ function outPrintRecords(){
   
   var sn = 1;
   var tbody = rows.map(r => {
-    return "<tr><td style='padding:6px'>"+(sn++)+"</td><td style='padding:6px'>"+r.date+"</td><td style='padding:6px'>"+r.ono+"</td><td style='padding:6px'>"+r.name+"</td><td style='padding:6px'>"+r.reg+"</td><td style='padding:6px'>"+r.test+"</td><td style='padding:6px'>"+r.vendor+"</td><td style='padding:6px'>"+(r.rdate||"-")+"</td></tr>";
+    return "<tr><td style='padding:6px'>"+(sn++)+"</td><td style='padding:6px'>"+escHtml(r.date)+"</td><td style='padding:6px'>"+escHtml(r.ono)+"</td><td style='padding:6px'>"+escHtml(r.name)+"</td><td style='padding:6px'>"+escHtml(r.reg)+"</td><td style='padding:6px'>"+escHtml(r.mobile||"-")+"</td><td style='padding:6px'>"+escHtml(r.ward||"-")+"</td><td style='padding:6px'>"+escHtml(r.test)+"</td><td style='padding:6px'>"+escHtml(r.vendor)+"</td><td style='padding:6px'>"+escHtml(r.rdate||"-")+"</td></tr>";
   }).join("");
   
   var w = window.open("","_blank");
@@ -5661,7 +5674,7 @@ function outPrintRecords(){
     +"<span>Generated: "+genDate+"</span>"
     +"</div>"
     +"<table>"
-    +"<tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient Name</th><th>Reg ID</th><th>Test Name</th><th>Vendor</th><th>Report Received</th></tr>"
+    +"<tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient Name</th><th>Reg ID</th><th>Mobile No</th><th>Ward / PMAM</th><th>Test Name</th><th>Vendor</th><th>Report Received</th></tr>"
     +tbody
     +"</table>"
     +"<div style=\"display:flex; justify-content:flex-end; margin-top:60px; text-align:center;\">"
@@ -5708,10 +5721,12 @@ function inSubmit(keepForPrint){
   var dept=document.getElementById("in-dept").value;
   var ono=document.getElementById("in-ono").value;
   var date=document.getElementById("in-date").value;
+  var mobile=(document.getElementById("in-mobile")||{}).value||""; mobile=mobile.trim();
+  var ward=(document.getElementById("in-ward")||{}).value||""; ward=ward.trim();
   if(!reg||!name||!sex||!test||!dept){err.textContent="[Warning] Please fill all required fields.";return false;}
   var data=getLS("in_data");
   var finalOno=genOrderNo("IN", date);
-  var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,test:test,dept:dept,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
+  var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,mobile:mobile,ward:ward,test:test,dept:dept,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("in_data",data);
   commitOrderNo("IN", finalOno);
   pspSaveCloud("psp_in_orders", finalOno, rec);
@@ -5722,7 +5737,7 @@ function inSubmit(keepForPrint){
 }
 
 function inReset(){
-  ["in-reg","in-name","in-age","in-test"].forEach(x=>{var e=document.getElementById(x);if(e)e.value="";});
+  ["in-reg","in-name","in-age","in-test","in-mobile","in-ward"].forEach(x=>{var e=document.getElementById(x);if(e)e.value="";});
   document.getElementById("in-date").value=today();
   document.getElementById("in-sex").value="";
   document.getElementById("in-dept").value="";
@@ -5752,7 +5767,7 @@ function inFilterTracking(){
     return ms&&mf;
   });
   var tb=document.getElementById("in-track-tbody");
-  if(!rows.length){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
+  if(!rows.length){tb.innerHTML="<tr><td colspan=\"10\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
   tb.innerHTML=rows.map(function(r){
     var stat = r.rep === "yes" ? "<span class=\"badge bg2\">Received</span><br><small>"+r.rdate+"</small>" : "<span class=\"badge br2\">Pending</span>";
     var act = r.rep === "yes" ? "Done" : "<button class=\"btn\" style=\"background-color:#3b82f6;color:white;padding:4px 8px;font-size:0.75rem\" onclick=\"inMarkReceived('"+r.ono+"')\">Receive</button>";
@@ -5768,15 +5783,15 @@ function inFilterRecords(){
   var rows=data.filter(x => {
     var matchDate = !rDate || x.date === rDate;
     var matchMonth = !rMonth || x.date.startsWith(rMonth);
-    var matchSearch = !rSearch || x.name.toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch);
+    var matchSearch = !rSearch || (x.name||"").toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch) || String(x.mobile||"").toLowerCase().includes(rSearch) || String(x.ward||"").toLowerCase().includes(rSearch);
     return matchDate && matchMonth && matchSearch;
   });
   var tb=document.getElementById("in-rec-tbody");
-  if(!rDate && !rMonth && !rSearch){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">Select a date, month, or search to view records</td></tr>";return;}
-  if(!rows.length){tb.innerHTML="<tr><td colspan=\"8\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
+  if(!rDate && !rMonth && !rSearch){tb.innerHTML="<tr><td colspan=\"10\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">Select a date, month, or search to view records</td></tr>";return;}
+  if(!rows.length){tb.innerHTML="<tr><td colspan=\"10\" style=\"text-align:center;color:#9ca3af;font-weight:500;padding:20px;\">No records found</td></tr>";return;}
   var sn = 1;
   tb.innerHTML=rows.map(function(r){
-    return "<tr><td>"+(sn++)+"</td><td>"+r.date+"</td><td>"+r.ono+"</td><td>"+r.name+"</td><td>"+r.reg+"</td><td>"+r.test+"</td><td>"+r.dept+"</td><td>"+(r.rdate||"-")+"</td></tr>";
+    return "<tr><td>"+(sn++)+"</td><td>"+escHtml(r.date)+"</td><td>"+escHtml(r.ono)+"</td><td>"+escHtml(r.name)+"</td><td>"+escHtml(r.reg)+"</td><td>"+escHtml(r.mobile||"-")+"</td><td>"+escHtml(r.ward||"-")+"</td><td>"+escHtml(r.test)+"</td><td>"+escHtml(r.dept)+"</td><td>"+escHtml(r.rdate||"-")+"</td></tr>";
   }).join("");
 }
 
@@ -5789,6 +5804,8 @@ function inPrint(){
   var dept=document.getElementById("in-dept").value;
   var ono=document.getElementById("in-ono").value;
   var date=document.getElementById("in-date").value;
+  var mobile=(document.getElementById("in-mobile")||{}).value||""; mobile=mobile.trim();
+  var ward=(document.getElementById("in-ward")||{}).value||""; ward=ward.trim();
   if(!reg||!name||!sex||!test||!dept){alert("[Warning] Please fill all required fields before printing.");return;}
   var p=date.split("-");
   var fd=p.length===3?p[2]+"-"+p[1]+"-"+p[0]:date;
@@ -5816,7 +5833,7 @@ function inPrintRecords(){
   var rows = data.filter(x => {
     var matchDate = !rDate || x.date === rDate;
     var matchMonth = !rMonth || x.date.startsWith(rMonth);
-    var matchSearch = !rSearch || x.name.toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch);
+    var matchSearch = !rSearch || (x.name||"").toLowerCase().includes(rSearch) || (x.reg+"").includes(rSearch) || String(x.mobile||"").toLowerCase().includes(rSearch) || String(x.ward||"").toLowerCase().includes(rSearch);
     return matchDate && matchMonth && matchSearch;
   });
   
@@ -5833,7 +5850,7 @@ function inPrintRecords(){
   
   var sn = 1;
   var tbody = rows.map(r => {
-    return "<tr><td style='padding:6px'>"+(sn++)+"</td><td style='padding:6px'>"+r.date+"</td><td style='padding:6px'>"+r.ono+"</td><td style='padding:6px'>"+r.name+"</td><td style='padding:6px'>"+r.reg+"</td><td style='padding:6px'>"+r.test+"</td><td style='padding:6px'>"+r.dept+"</td><td style='padding:6px'>"+(r.rdate||"-")+"</td></tr>";
+    return "<tr><td style='padding:6px'>"+(sn++)+"</td><td style='padding:6px'>"+escHtml(r.date)+"</td><td style='padding:6px'>"+escHtml(r.ono)+"</td><td style='padding:6px'>"+escHtml(r.name)+"</td><td style='padding:6px'>"+escHtml(r.reg)+"</td><td style='padding:6px'>"+escHtml(r.mobile||"-")+"</td><td style='padding:6px'>"+escHtml(r.ward||"-")+"</td><td style='padding:6px'>"+escHtml(r.test)+"</td><td style='padding:6px'>"+escHtml(r.dept)+"</td><td style='padding:6px'>"+escHtml(r.rdate||"-")+"</td></tr>";
   }).join("");
   
   var w = window.open("","_blank");
@@ -5857,7 +5874,7 @@ function inPrintRecords(){
     +"<span>Generated: "+genDate+"</span>"
     +"</div>"
     +"<table>"
-    +"<tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient Name</th><th>Reg ID</th><th>Test Name</th><th>Department</th><th>Report Received</th></tr>"
+    +"<tr><th>S.No</th><th>Date</th><th>Order No</th><th>Patient Name</th><th>Reg ID</th><th>Mobile No</th><th>Ward / PMAM</th><th>Test Name</th><th>Department</th><th>Report Received</th></tr>"
     +tbody
     +"</table>"
     +"<div style=\"display:flex; justify-content:flex-end; margin-top:60px; text-align:center;\">"
@@ -6080,7 +6097,7 @@ function bulkDiaClear() {
   var tb = document.getElementById("bulk-dia-preview-tbody"); if(tb) tb.innerHTML = "";
   var msg = document.getElementById("bulk-dia-msg"); if(msg) msg.innerHTML = "";
 }
-show('dashboard');
+show('dialysis');
 setTimeout(pspInitCloudSync, 150);
 </script>
 
