@@ -96,7 +96,7 @@
       return roles.some(function(r){
         var s = String(r).toLowerCase().trim();
         var norm = s.replace(/[^a-z0-9]/g, '');
-        return s.indexOf('ic') !== -1 || s.indexOf('i/c') !== -1 || s.indexOf('incharge') !== -1 || s.indexOf('in-charge') !== -1 || s.indexOf('icnarge') !== -1 || s.indexOf('incherage') !== -1 || s.indexOf('inchrage') !== -1 || norm.indexOf('ic') !== -1 || norm.indexOf('inc') !== -1;
+        return /(^|[^a-z0-9])(i\s*\/?\s*c|in\s*-?\s*charge|icnarge|incherage|inchrage)([^a-z0-9]|$)/.test(s) || norm === 'ic' || norm.indexOf('incharge') !== -1 || norm.indexOf('icnarge') !== -1 || norm.indexOf('incherage') !== -1 || norm.indexOf('inchrage') !== -1 || norm.indexOf('icabpmjay') !== -1;
       });
     },
 
