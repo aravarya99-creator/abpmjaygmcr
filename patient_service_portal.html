@@ -16,7 +16,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
 html { font-size: 13px; }
-body { background: #f3f7fa; display: flex; flex-direction: column; overflow-x: hidden; color: #1e293b; }
+body { background: #F5F6FA; display: flex; flex-direction: column; overflow-x: hidden; color: #20243A; }
 
 /* HEADER */
 header { background: linear-gradient(90deg, #f1797b 0%, #d56489 35%, #ba618d 55%, #9c52a4 80%, #83499e 100%); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; height: 80px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
@@ -45,116 +45,135 @@ header { background: linear-gradient(90deg, #f1797b 0%, #d56489 35%, #ba618d 55%
 
 /* MARQUEE REMOVED */
 
-.sidebar { width: 85px; background: #fff; height: calc(100vh - 94px); position: fixed; top: 94px; left: 0; overflow-y: auto; padding: 15px 0; z-index: 997; box-shadow: 2px 0 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.sidebar button { width: 70px; height: 70px; background: transparent; border: none; border-radius: 12px; color: #64748b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: all 0.2s; padding: 5px; }
+.sidebar { width: 85px; background: #FFFFFF; height: calc(100vh - 94px); position: fixed; top: 94px; left: 0; overflow-y: auto; padding: 14px 0; z-index: 997; border-right: 1px solid #DCCCF1; box-shadow: 2px 0 12px rgba(31,41,55,0.04); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sidebar button { width: 70px; height: 70px; background: transparent; border: none; border-radius: 12px; color: #64748B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: all 0.2s; padding: 5px; }
 .sidebar button i { font-size: 1.2rem; }
 .sidebar button span { font-size: 0.65rem; font-weight: 700; text-align: center; line-height: 1.1; }
-.sidebar button:hover { background: #f1f5f9; color: #7f47b6; }
-.sidebar button.active { background: #7f47b6; color: #fff; box-shadow: 0 4px 12px rgba(127,71,182,0.25); }
+.sidebar button:hover { background: #F5F0FC; color: #7029B5; }
+.sidebar button.active { background: linear-gradient(135deg, #55208E, #7029B5); color: #FFFFFF; box-shadow: 0 4px 12px rgba(112,41,181,0.28); }
 
 /* MAIN */
-.main { margin-left: 85px; margin-top: 0; padding: 15px; min-height: calc(100vh - 94px); background: #f3f7fa; position: relative; z-index: 5; }
+.main { margin-left: 85px; margin-top: 0; padding: 14px 16px; min-height: calc(100vh - 94px); background: #F5F6FA; position: relative; z-index: 5; }
 
 .f-btn { width: 60px; padding: 8px 4px; border-radius: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; cursor: pointer; font-size: 0.7rem; transition: all 0.2s; }
 .f-btn i { font-size: 1.1rem; }
-.f-btn:hover { filter: brightness(0.9); transform: translateY(-2px); }
-.f-btn.red { background: #fee2e2; color: #ef4444; border: 1px solid #fecaca; }
-.f-btn.green { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
-.f-btn.orange { background: #ffedd5; color: #f97316; border: 1px solid #fed7aa; }
+.f-btn:hover { filter: brightness(0.95); transform: translateY(-2px); }
+.f-btn.red { background: #FEE2E2; color: #DC2626; border: 1px solid #FECACA; }
+.f-btn.green { background: #E8F8EF; color: #16A34A; border: 1px solid #B7EACB; }
+.f-btn.orange { background: #FFEDD5; color: #D97706; border: 1px solid #FED7AA; }
 
 /* TICKER REMOVED */
-.card { background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); padding: 15px; margin-bottom: 15px; border: 1px solid #e1e8f2; }
-.card h2 { color: #7f47b6; font-size: 1.3rem; margin-bottom: 20px; font-weight: 800; display:flex; align-items:center; gap:8px;}
+.card { background: #FFFFFF; border-radius: 14px; box-shadow: 0 3px 12px rgba(31,41,55,0.06); padding: 16px; margin-bottom: 15px; border: 1px solid #E5E7EB; }
+.card h2 { color: #7029B5; font-size: 1.3rem; margin-bottom: 20px; font-weight: 800; display:flex; align-items:center; gap:8px;}
 .card h2 i { font-size: 1.1rem; }
-.st { color: #a04373; font-size: 0.8rem; font-weight: 800; margin: 15px 0 20px; text-transform: uppercase; letter-spacing: 0.5px; position: relative; padding-left: 12px; display:flex; align-items:center;}
-.st::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); height: 16px; width: 5px; background: #a04373; border-radius: 4px; }
+.st { color: #7029B5; font-size: 0.8rem; font-weight: 800; margin: 15px 0 18px; text-transform: uppercase; letter-spacing: 0.5px; position: relative; padding-left: 12px; display:flex; align-items:center;}
+.st::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); height: 16px; width: 4px; background: linear-gradient(180deg, #7029B5, #A34BEA); border-radius: 4px; }
 
 /* Dashboard Notice */
 .db-notice { background: #FFF7ED; border: 1px solid #FFEDD5; border-radius: 12px; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
 .db-notice div { color: #D97706; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
-.db-n-btn { background: #7f47b6; color: #fff; border: none; padding: 8px 20px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s;}
-.db-n-btn:hover { background: #5a3380; }
+.db-n-btn { background: #7029B5; color: #fff; border: none; padding: 8px 20px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s;}
+.db-n-btn:hover { background: #55208E; }
 
 /* DASHBOARD CARDS OVERRIDE */
 .dg { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
-.dc { background: #fff; border-radius: 12px; padding: 20px 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 110px; border: 1px solid #e1e8f2; text-align: left; justify-content: space-between;}
+.dc { background: #FFFFFF; border-radius: 14px; padding: 20px 24px; box-shadow: 0 3px 12px rgba(31,41,55,0.06); position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 110px; border: 1px solid #E5E7EB; text-align: left; justify-content: space-between;}
 .dc::after { content: ""; position: absolute; bottom: 0; left: 10px; right: 10px; height: 5px; border-radius: 4px 4px 0 0; }
-.dc:nth-child(1)::after { background: #8a3963; } 
-.dc:nth-child(2)::after { background: #15803d; } 
-.dc:nth-child(3)::after { background: #ea580c; } 
-.dc:nth-child(4)::after { background: #0f766e; } 
-.dc:nth-child(5)::after { background: #7e22ce; } 
-.dc h3 { font-size: 2.5rem; color: #7f47b6; font-weight: 800; line-height: 1; margin: 0 0 8px 0; }
-.dc p { font-size: 0.75rem; color: #6B7280; font-weight: 700; text-transform: uppercase; margin:0; }
+.dc:nth-child(1)::after { background: #7029B5; }
+.dc:nth-child(2)::after { background: #16A34A; }
+.dc:nth-child(3)::after { background: #0284C7; }
+.dc:nth-child(4)::after { background: #D97706; }
+.dc:nth-child(5)::after { background: #A34BEA; }
+.dc h3 { font-size: 2.5rem; color: #7029B5; font-weight: 800; line-height: 1; margin: 0 0 8px 0; }
+.dc p { font-size: 0.75rem; color: #64748B; font-weight: 700; text-transform: uppercase; margin:0; }
 
 /* FORMS */
-.fr { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 15px; }
-.fg label { font-size: 0.85rem; color: #7f47b6; margin-bottom: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
-input, select, textarea { padding: 6px 12px; border: 2px solid #7f47b6; border-radius: 8px; font-size: 0.82rem; width: 100%; transition: all 0.2s; color: #1f2937; background: #f9fafb; font-weight: 500; box-shadow: 0 0 0 2px rgba(127,71,182,0.18);}
-input:focus, select:focus, textarea:focus { border-color: #dc2626; border-width: 2px; outline: none; background: #FFF; box-shadow: 0 0 0 4px rgba(220,38,38,0.22); }
-input[readonly] { background: #F3F4F6; color: #6B7280; cursor: not-allowed; border-color: #d1d5db; }
+.fr { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 15px; }
+.fg label { font-size: 0.78rem; color: #20243A; margin-bottom: 6px; font-weight: 700; text-transform: none; letter-spacing: 0.1px; display: block; }
+input, select, textarea { padding: 7px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 0.85rem; width: 100%; transition: all 0.2s; color: #20243A; background: #FFFFFF; font-weight: 500; box-shadow: none; }
+input:focus, select:focus, textarea:focus { border: 2px solid #16A34A; outline: none; background: #FFFFFF; box-shadow: 0 0 0 3px rgba(22,163,74,0.12); }
+input[readonly] { background: #F5F6FA; color: #64748B; cursor: not-allowed; border-color: #E5E7EB; }
 .req::after { content: " *"; color: #DC2626; }
 
 /* TABLES */
-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.85rem; border-radius: 10px; overflow: hidden; border: 1px solid #E5E7EB; background: #fff; margin-top: 15px;}
-table th { background: #a04373; color: #fff; padding: 14px 15px; text-align: left; font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px; border-bottom: 2px solid #8a3963;}
-table td { padding: 12px 15px; border-bottom: 1px solid #E5E7EB; color: #374151; font-weight: 500;}
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.85rem; border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB; background: #FFFFFF; margin-top: 15px;}
+table th { background: linear-gradient(110deg, #7029B5, #A34BEA); color: #FFFFFF; padding: 13px 15px; text-align: left; font-weight: 700; text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.45px; border-bottom: none;}
+table td { padding: 11px 15px; border-bottom: 1px solid #E5E7EB; color: #20243A; font-weight: 500;}
 table tr:last-child td { border-bottom: none; }
-table tr:hover td { background: #F9FAFB; }
+table tr:hover td { background: #F5F0FC; }
 
 /* BUTTONS */
-.btn { padding: 10px 24px; border: none; border-radius: 25px; cursor: pointer; font-size: 0.85rem; font-weight: 700; transition: all 0.2s; display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
-.bg { background: #7f47b6 !important; color: #fff !important; }
-.bg:hover { background: #5a3380 !important; box-shadow: 0 4px 10px rgba(160,67,115,0.2); }
-.bb { background: #a04373; color: #fff; } 
-.bb:hover { background: #8a3963; }
-.br { background: #fff; color: #7f47b6; border: 1px solid #D1D5DB; }
-.br:hover { background: #f3f4f6; }
-.bp { background: #fff !important; color: #64748b !important; border: 1px solid #e2e8f0 !important; } 
-.bp:hover { background: #f8fafc !important; }
+.btn { padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
+.bg { background: linear-gradient(110deg, #55208E, #7029B5) !important; color: #FFFFFF !important; }
+.bg:hover { background: #55208E !important; box-shadow: 0 4px 10px rgba(112,41,181,0.25); }
+.bb { background: #7029B5; color: #FFFFFF; }
+.bb:hover { background: #55208E; }
+.br { background: #FFFFFF; color: #7029B5; border: 1px solid #DCCCF1; }
+.br:hover { background: #F5F0FC; }
+.bp { background: #FFFFFF !important; color: #20243A !important; border: 1px solid #E5E7EB !important; }
+.bp:hover { background: #F5F0FC !important; color: #7029B5 !important; border-color: #DCCCF1 !important; }
 
-.brow { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 25px; justify-content: flex-end; align-items: center; padding-top: 20px; border-top: 1px dashed #D1D5DB; }
+.brow { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; justify-content: flex-end; align-items: center; padding-top: 16px; border-top: 1px dashed #DCCCF1; }
 
 /* MISC */
-.warn { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; color: #1e40af; font-size: 0.75rem; margin: 10px 0; font-weight: 600; display: flex; align-items: center; gap: 8px;}
-.auth { background: transparent; border: none; padding: 4px; font-size: 0.75rem; color: #64748b; margin: 15px 0 0 0; line-height: 1.4; font-style: normal; font-weight: 500;}
+.warn { background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 10px; padding: 10px 12px; color: #0284C7; font-size: 0.78rem; margin: 10px 0; font-weight: 600; display: flex; align-items: center; gap: 8px;}
+.auth { background: transparent; border: none; padding: 4px; font-size: 0.75rem; color: #64748B; margin: 15px 0 0 0; line-height: 1.4; font-style: normal; font-weight: 500;}
 .err { color: #DC2626; font-size: 0.8rem; margin-top: 10px; text-align: right; font-weight: 600;}
-.badge { display: inline-block; padding: 5px 12px; border-radius: 12px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
-.bg2 { background: #D1FAE5; color: #065F46; }
+.badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+.bg2 { background: #E8F8EF; color: #166534; }
 .br2 { background: #FEE2E2; color: #991B1B; }
-.sr { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; background: #fff; padding: 0; align-items: center; }
-.sr input, .sr select { flex: 1; min-width: 150px; background: #fff; border-radius: 20px; }
+.sr { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; background: #FFFFFF; padding: 0; align-items: center; }
+.sr input, .sr select { flex: 1; min-width: 150px; background: #FFFFFF; border-radius: 10px; }
 
 .hidden { display: none !important; }
 
-/* RESPONSIVE AND USABILITY POLISH */
+/* UNIFIED DESIGN SYSTEM TOKENS */
 :root {
-  --brand: #7f47b6;
-  --brand-dark: #5a3380;
-  --surface: #ffffff;
-  --page: #edf4fb;
-  --line: #dbe5f1;
-  --text: #1f2937;
-  --muted: #667085;
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #dc2626;
+  --font-main: 'Inter', sans-serif;
+  --primary: #7029B5;
+  --primary-light: #A34BEA;
+  --primary-dark: #55208E;
+  --brand: #7029B5;
+  --brand-dark: #55208E;
+  --surface: #FFFFFF;
+  --page: #F5F6FA;
+  --page-bg: #F5F6FA;
+  --card-bg: #FFFFFF;
+  --lavender-bg: #F5F0FC;
+  --line: #E5E7EB;
+  --border: #E5E7EB;
+  --border-purple: #DCCCF1;
+  --text: #20243A;
+  --text-main: #20243A;
+  --muted: #64748B;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --success: #16A34A;
+  --success-light: #E8F8EF;
+  --success-dark: #166534;
+  --info: #0284C7;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --radius-card: 14px;
+  --radius-input: 10px;
+  --radius-button: 10px;
+  --shadow-card: 0 3px 12px rgba(31, 41, 55, 0.06);
 }
 
 body {
-  color: var(--text);
+  color: var(--text-main);
   line-height: 1.45;
 }
 
 button, input, select, textarea {
-  min-height: 42px;
+  min-height: 40px;
 }
 
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid rgba(220, 38, 38, 0.35);
+  outline: 2px solid rgba(112, 41, 181, 0.35);
   outline-offset: 2px;
 }
 
@@ -175,13 +194,13 @@ textarea:focus-visible {
 }
 
 .dia-card {
-  background: #fff;
-  border: 1.5px solid #e9c3d4;
-  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #DCCCF1;
+  border-radius: 14px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+  box-shadow: 0 3px 12px rgba(31,41,55,0.06);
 }
 
 .dia-card-h {
@@ -193,9 +212,9 @@ textarea:focus-visible {
   gap: 10px;
 }
 
-/* === MAGENTA THEME — accordion-style headers === */
+/* === UNIFIED PURPLE THEME — accordion-style headers === */
 .dia-card-h {
-  background: #a04373 !important;
+  background: linear-gradient(110deg, #7029B5, #A34BEA) !important;
   border-bottom: none !important;
   cursor: pointer;
   user-select: none;
@@ -210,7 +229,7 @@ textarea:focus-visible {
   transform: translateY(-50%);
   width: 22px;
   height: 22px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><circle cx=%2212%22 cy=%2212%22 r=%2212%22 fill=%22white%22/><path d=%22M7 10l5 5 5-5%22 stroke=%22%2316a34a%22 stroke-width=%222.5%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><circle cx=%2212%22 cy=%2212%22 r=%2212%22 fill=%22white%22/><path d=%22M7 10l5 5 5-5%22 stroke=%22%2316A34A%22 stroke-width=%222.5%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>");
   background-size: contain;
   background-repeat: no-repeat;
   transition: transform 0.25s ease;
@@ -223,7 +242,7 @@ textarea:focus-visible {
 .dia-card-h.green i,
 .dia-card-h.purple i {
   background: rgba(255,255,255,0.95);
-  color: #a04373;
+  color: #7029B5;
   width: 30px;
   height: 30px;
   font-size: 0.95rem;
@@ -742,7 +761,7 @@ table tr {
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px;
-  background: #a04373;
+  background: #7029B5;
   color: #fff;
   font-weight: 800;
   font-size: 0.95rem;
@@ -910,7 +929,7 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   padding-right: 10px;
   border-right: 2px solid #cbd5e1;
 }
-.dia-mod-title i { color: #a04373; }
+.dia-mod-title i { color: #7029B5; }
 .dia-order-pill {
   display: inline-flex;
   align-items: center;
@@ -2262,14 +2281,14 @@ document.addEventListener('DOMContentLoaded', function() {
           <span>Dialysis Management</span>
         </div>
         <span class="dm-divider"></span>
-        <div class="dm-nav-tabs">
-          <button id="btn-dia-issue" class="dm-nav-btn dia-nav-active" onclick="showDiaView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
-          <button id="btn-dia-add-pat" class="dm-nav-btn" onclick="showDiaView('add-pat')"><i class="fas fa-user-plus"></i> Add Patient</button>
-          <button id="btn-dia-history" class="dm-nav-btn" onclick="showDiaView('history')"><i class="fas fa-history"></i> History</button>
-          <button id="btn-dia-records" class="dm-nav-btn" onclick="showDiaView('records')"><i class="fas fa-save"></i> Records</button>
-        </div>
+        <button id="btn-dia-issue" class="dm-nav-btn dia-nav-active" onclick="showDiaView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
+        <div class="dm-order-pill" title="Auto-generated on Save"><i class="far fa-calendar-alt" style="color:#64748B;"></i> Order No: <strong id="dia-ono-badge">—</strong></div>
       </div>
-      <div class="dm-order-pill" title="Auto-generated on Save"><i class="far fa-calendar-alt" style="color:#64748B;"></i> Order No: <strong id="dia-ono-badge">—</strong></div>
+      <div class="dm-nav-tabs">
+        <button id="btn-dia-add-pat" class="dm-nav-btn" onclick="showDiaView('add-pat')"><i class="fas fa-user-plus"></i> Add Patient</button>
+        <button id="btn-dia-history" class="dm-nav-btn" onclick="showDiaView('history')"><i class="fas fa-history"></i> History</button>
+        <button id="btn-dia-records" class="dm-nav-btn" onclick="showDiaView('records')"><i class="fas fa-save"></i> Records</button>
+      </div>
     </div>
 
     <!-- ISSUE ORDER VIEW (V4 MATCHING IMAGE DESIGN) -->
@@ -2514,25 +2533,25 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
       </div>
 
-      <!-- FULL-WIDTH STICKY BOTTOM ACTION BAR -->
+      <!-- FULL-WIDTH STICKY BOTTOM ACTION BAR (BUTTONS LEFT, NOTICE RIGHT) -->
       <div class="dm-action-bar">
-        <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:240px;">
-          <div class="dm-footer-note">
-            <span class="dm-info-dot"><i class="fas fa-info"></i></span>
-            <span>Cashless service authorized by GMC &amp; AH Rajouri &bull; No payment should be collected from the patient.</span>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div class="dm-action-btns">
+            <button type="button" id="btn-dia-save-print" class="dm-btn-print" onclick="diaSaveAndPrint()"><i class="fas fa-print"></i> Save &amp; Print</button>
+            <button type="button" id="btn-dia-save" class="dm-btn-save" onclick="diaSubmit()" title="Save without printing"><i class="far fa-save"></i> Save Only</button>
+            <button type="button" class="dm-btn-clear" onclick="diaReset()"><i class="far fa-trash-alt"></i> Clear</button>
           </div>
           <div id="dia-err" class="err" style="text-align:left;margin:0;font-size:12px;"></div>
         </div>
-        <div class="dm-action-btns">
-          <button type="button" class="dm-btn-clear" onclick="diaReset()"><i class="far fa-trash-alt"></i> Clear</button>
-          <button type="button" id="btn-dia-save" class="dm-btn-save" onclick="diaSubmit()" title="Save without printing"><i class="far fa-save"></i> Save Only</button>
-          <button type="button" id="btn-dia-save-print" class="dm-btn-print" onclick="diaSaveAndPrint()"><i class="fas fa-print"></i> Save &amp; Print</button>
+        <div class="dm-footer-note" style="justify-content:flex-end;text-align:right;">
+          <span class="dm-info-dot"><i class="fas fa-info"></i></span>
+          <span>Cashless service authorized by GMC &amp; AH Rajouri &bull; No payment should be collected from the patient.</span>
         </div>
       </div>
     </div>
 
     <div id="dia-view-add-pat" class="hidden">
-      <div class="st" style="color:#a04373">Add / Update Patient Registration (Primary Key: PMJAY ID)</div>
+      <div class="st" style="color:#7029B5">Add / Update Patient Registration (Primary Key: PMJAY ID)</div>
       <div class="pat-add-grid">
         <div class="fg" style="min-width:0;"><label for="pat-pmjay" class="req">PMJAY ID</label><input id="pat-pmjay" name="pat-pmjay" placeholder="Enter PMJAY / Program ID" oninput="patAutoFill()"></div>
         <div class="fg" style="min-width:0;"><label for="pat-name" class="req">Patient Name</label><input id="pat-name" name="pat-name" placeholder="Patient Name"></div>
@@ -2545,7 +2564,7 @@ document.addEventListener('DOMContentLoaded', function() {
       <div class="brow no-print" style="margin-bottom:15px;"><button class="btn br" onclick="patReset()"><i class="fas fa-undo"></i> Clear</button><button class="btn bg" onclick="patSubmit()"><i class="fas fa-save"></i> Save / Update Reg ID</button></div>
       <div id="pat-err" class="err"></div>
       
-      <div class="st no-print" style="margin-top:35px; color:#a04373">Dialysis Patient List (Grouped by PMJAY ID)</div>
+      <div class="st no-print" style="margin-top:35px; color:#7029B5">Dialysis Patient List (Grouped by PMJAY ID)</div>
       <div class="sr no-print"><input id="pat-search" name="pat-search" placeholder="Search Reg ID / PMJAY ID / Name" oninput="patRenderTable()"></div>
       <div class="table-scroll">
         <table class="no-print"><thead><tr><th>PMJAY ID</th><th>Patient Name</th><th>Age/Sex</th><th>Current Reg ID</th><th>Admission Date</th><th>Cycles Used</th><th>History / Action</th></tr></thead><tbody id="pat-tbody"><tr><td colspan="7" style="text-align:center;color:#aaa">No records yet</td></tr></tbody></table>
@@ -2554,7 +2573,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <!-- HISTORY VIEW -->
     <div id="dia-view-history" class="hidden">
-      <div class="st no-print" style="color:#a04373">Dialysis History</div>
+      <div class="st no-print" style="color:#7029B5">Dialysis History</div>
       <div class="sr no-print"><input id="dia-search" name="dia-search" placeholder="Search Reg ID / PMJAY / Name" oninput="diaFilter()"><select id="dia-filt" name="dia-filt" onchange="diaFilter()"><option value="">All Records</option><option value="active">Active Only</option><option value="pending">Cycle &lt; 6</option><option value="complete">Cycle = 6</option><option value="cancelled">Cancelled</option></select></div>
       <div class="table-scroll">
         <table class="no-print"><thead><tr><th>Order No</th><th>Date</th><th>Patient Name</th><th>PMJAY ID</th><th>Reg ID</th><th>Cycle No</th><th>TMS</th><th>Status / Action</th></tr></thead><tbody id="dia-tbody"><tr><td colspan="8" style="text-align:center;color:#aaa">No records yet</td></tr></tbody></table>
@@ -2563,7 +2582,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <!-- RECORDS VIEW -->
     <div id="dia-view-records" class="hidden">
-      <div class="st no-print" style="color:#a04373">Daily &amp; Monthly Supply Records</div>
+      <div class="st no-print" style="color:#7029B5">Daily &amp; Monthly Supply Records</div>
       <div class="sr no-print" style="flex-wrap:wrap;">
         <div style="display:flex; gap:10px; align-items:center;">
           <label for="dia-rec-date" style="font-weight:600; font-size:0.85rem;">Date:</label><input type="date" id="dia-rec-date" name="dia-rec-date" onchange="diaFilterRecords()">
@@ -2572,7 +2591,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div style="display:flex; gap:10px; flex:1; flex-wrap:wrap;">
           <input type="text" id="dia-rec-search" name="dia-rec-search" placeholder="PMJAY ID / Reg ID / Patient Name" oninput="diaFilterRecords()">
           <button class="btn" style="background-color:#15803d; color:white; flex-shrink:0;" onclick="diaExportRecordsCSV()"><i class="fas fa-file-excel"></i> Export CSV</button>
-          <button class="btn" style="background-color:#a04373; color:white; flex-shrink:0;" onclick="diaPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
+          <button class="btn" style="background-color:#7029B5; color:white; flex-shrink:0;" onclick="diaPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
         </div>
       </div>
       <div id="dia-rec-summary" class="sum-grid hidden"></div>
@@ -2650,7 +2669,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <!-- REPORT TRACKING VIEW -->
     <div id="ct-view-tracking" class="hidden">
-      <div class="st no-print" style="color:#a04373">Report Tracking</div>
+      <div class="st no-print" style="color:#7029B5">Report Tracking</div>
       <div class="sr no-print">
         <input id="ct-track-search" name="ct-track-search" placeholder="Search Reg ID / Name" oninput="ctFilterTracking()">
         <select id="ct-track-filt" name="ct-track-filt" onchange="ctFilterTracking()">
@@ -2668,7 +2687,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <!-- RECORDS VIEW -->
     <div id="ct-view-records" class="hidden">
-      <div class="st no-print" style="color:#a04373">Daily &amp; Monthly Records</div>
+      <div class="st no-print" style="color:#7029B5">Daily &amp; Monthly Records</div>
       <div class="sr no-print" style="flex-wrap:wrap;">
         <div style="display:flex; gap:10px; align-items:center;">
           <label for="ct-rec-date" style="font-weight:600; font-size:0.85rem;">Date:</label><input type="date" id="ct-rec-date" name="ct-rec-date" onchange="ctFilterRecords()">
@@ -2676,7 +2695,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div style="display:flex; gap:10px; flex:1;">
           <input type="text" id="ct-rec-search" name="ct-rec-search" placeholder="Reg ID / Patient Name" oninput="ctFilterRecords()">
-          <button class="btn" style="background-color:#a04373; color:white; flex-shrink:0;" onclick="ctPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
+          <button class="btn" style="background-color:#7029B5; color:white; flex-shrink:0;" onclick="ctPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
         </div>
       </div>
       <table class="no-print">
@@ -2746,7 +2765,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <!-- REPORT TRACKING VIEW -->
     <div id="out-view-tracking" class="hidden">
-      <div class="st no-print" style="color:#a04373">Report Tracking</div>
+      <div class="st no-print" style="color:#7029B5">Report Tracking</div>
       <div class="sr no-print">
         <input id="out-track-search" name="out-track-search" placeholder="Search Reg ID / Name" oninput="outFilterTracking()">
         <select id="out-track-filt" name="out-track-filt" onchange="outFilterTracking()">
@@ -2763,7 +2782,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <!-- RECORDS VIEW -->
     <div id="out-view-records" class="hidden">
-      <div class="st no-print" style="color:#a04373">Daily &amp; Monthly Records</div>
+      <div class="st no-print" style="color:#7029B5">Daily &amp; Monthly Records</div>
       <div class="sr no-print" style="flex-wrap:wrap;">
         <div style="display:flex; gap:10px; align-items:center;">
           <label for="out-rec-date" style="font-weight:600; font-size:0.85rem;">Date:</label><input type="date" id="out-rec-date" name="out-rec-date" onchange="outFilterRecords()">
@@ -2771,7 +2790,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div style="display:flex; gap:10px; flex:1;">
           <input type="text" id="out-rec-search" name="out-rec-search" placeholder="Reg ID / Patient Name" oninput="outFilterRecords()">
-          <button class="btn" style="background-color:#a04373; color:white; flex-shrink:0;" onclick="outPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
+          <button class="btn" style="background-color:#7029B5; color:white; flex-shrink:0;" onclick="outPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
         </div>
       </div>
       <table class="no-print">
@@ -2842,7 +2861,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <!-- REPORT TRACKING VIEW -->
     <div id="in-view-tracking" class="hidden">
-      <div class="st no-print" style="color:#a04373">Report Tracking</div>
+      <div class="st no-print" style="color:#7029B5">Report Tracking</div>
       <div class="sr no-print">
         <input id="in-track-search" name="in-track-search" placeholder="Search Reg ID / Name" oninput="inFilterTracking()">
         <select id="in-track-filt" name="in-track-filt" onchange="inFilterTracking()">
@@ -2859,7 +2878,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <!-- RECORDS VIEW -->
     <div id="in-view-records" class="hidden">
-      <div class="st no-print" style="color:#a04373">Daily &amp; Monthly Records</div>
+      <div class="st no-print" style="color:#7029B5">Daily &amp; Monthly Records</div>
       <div class="sr no-print" style="flex-wrap:wrap;">
         <div style="display:flex; gap:10px; align-items:center;">
           <label for="in-rec-date" style="font-weight:600; font-size:0.85rem;">Date:</label><input type="date" id="in-rec-date" name="in-rec-date" onchange="inFilterRecords()">
@@ -2867,7 +2886,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div style="display:flex; gap:10px; flex:1;">
           <input type="text" id="in-rec-search" name="in-rec-search" placeholder="Reg ID / Patient Name" oninput="inFilterRecords()">
-          <button class="btn" style="background-color:#a04373; color:white; flex-shrink:0;" onclick="inPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
+          <button class="btn" style="background-color:#7029B5; color:white; flex-shrink:0;" onclick="inPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
         </div>
       </div>
       <table class="no-print">
@@ -2889,7 +2908,7 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 
     <div id="set-view-dialysis" class="card">
-      <div class="st" style="color:#a04373; margin-top:0;">Dialysis &mdash; General Settings</div>
+      <div class="st" style="color:#7029B5; margin-top:0;">Dialysis &mdash; General Settings</div>
       <div class="set-toggle-card">
         <div>
           <div style="font-size:0.9rem;font-weight:800;color:#0f172a;"><i class="fas fa-id-badge" style="color:#7f47b6;margin-right:6px;"></i>TMS Check-In Field</div>
@@ -2901,7 +2920,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
       </div>
 
-      <div class="st" style="color:#a04373;">Dialysis &mdash; Add Bulk Patient Details</div>
+      <div class="st" style="color:#7029B5;">Dialysis &mdash; Add Bulk Patient Details</div>
       <div class="warn" style="margin-bottom:12px;">
         <i class="fas fa-info-circle"></i>
         <span>Primary key is <b>Program ID / PMJAY ID</b>. Adding a new Registration ID for an existing PMJAY ID keeps all previous Registration IDs and medicine history intact.</span>
@@ -2929,7 +2948,7 @@ document.addEventListener('DOMContentLoaded', function() {
       <div id="bulk-dia-msg" style="margin-top:12px; font-size:0.85rem; font-weight:600;"></div>
 
       <div id="bulk-dia-preview-wrap" class="hidden" style="margin-top:16px;">
-        <div class="st" style="color:#a04373;">Import Preview</div>
+        <div class="st" style="color:#7029B5;">Import Preview</div>
         <div class="table-scroll">
           <table>
             <thead><tr><th>S. No.</th><th>Registration ID</th><th>Program ID (PMJAY)</th><th>Beneficiary Name</th><th>Admission Date</th><th>Status</th></tr></thead>
