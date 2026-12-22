@@ -888,6 +888,316 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
 .pat-picker-main { font-size: 0.8rem; font-weight: 700; color: #0f172a; line-height: 1.25; }
 .pat-picker-sub { font-size: 0.68rem; color: #64748b; font-weight: 600; margin-top: 2px; }
 .pat-picker-empty { padding: 12px; text-align: center; font-size: 0.78rem; color: #94a3b8; }
+
+/* MODERNIZED DIALYSIS ISSUE ORDER SCREEN */
+.dia-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.dia-top-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dia-mod-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1e293b;
+  letter-spacing: 0.2px;
+  padding-right: 10px;
+  border-right: 2px solid #cbd5e1;
+}
+.dia-mod-title i { color: #a04373; }
+.dia-order-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+.dia-order-pill strong { color: #7f47b6; font-family: Consolas, monospace; font-size: 0.85rem; }
+.mod-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.mod-panel-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.mod-panel-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mod-panel-title i { color: #7f47b6; }
+.mod-row-top {
+  display: grid;
+  grid-template-columns: 2.3fr 1fr 0.95fr 0.95fr;
+  gap: 12px;
+  align-items: end;
+}
+#dia-view-issue input:not(.pat-search-hi),
+#dia-view-issue select {
+  border: 1.5px solid #cbd5e1;
+  box-shadow: none;
+  background: #f8fafc;
+  color: #0f172a;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+#dia-view-issue input:focus,
+#dia-view-issue select:focus {
+  border-color: #7f47b6;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(127, 71, 182, 0.16);
+}
+#dia-view-issue .fg { min-width: 0; }
+#dia-view-issue .fg label { font-size: 0.72rem; color: #475569; margin-bottom: 5px; display: block; }
+.seg-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 2px;
+  height: 40px;
+}
+.seg-btn {
+  border: none;
+  min-height: unset !important;
+  height: 100%;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  padding: 0 10px;
+}
+.seg-btn:hover { color: #0f172a; }
+.seg-btn.active-yes { background: #16a34a; color: #fff; box-shadow: 0 2px 6px rgba(22,163,74,0.28); }
+.seg-btn.active-no { background: #dc2626; color: #fff; box-shadow: 0 2px 6px rgba(220,38,38,0.25); }
+.seg-btn.active-bag { background: #7f47b6; color: #fff; box-shadow: 0 2px 6px rgba(127,71,182,0.28); }
+.pat-summary-strip {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.8rem;
+  color: #1e293b;
+}
+.pat-summary-strip.empty {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  border-style: dashed;
+  color: #64748b;
+}
+.pat-summary-strip.exhausted {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+.pat-sum-main { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.pat-sum-name { font-weight: 800; font-size: 0.92rem; color: #0f172a; }
+.pat-sum-sep { color: #94a3b8; }
+.pat-sum-chip { font-size: 0.78rem; color: #334155; font-weight: 600; }
+.pat-sum-chip b { color: #0f172a; }
+.kit-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 12px;
+}
+.kit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #334155;
+}
+.kit-chip i { color: #16a34a; font-size: 0.72rem; }
+.kit-chip input.dia-item-qty {
+  width: 36px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 3px !important;
+  font-size: 0.75rem !important;
+  font-weight: 800 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  text-align: center;
+}
+.kit-chip input.dia-item-qty:not([readonly]) { background: #fff !important; border-color: #7f47b6 !important; }
+.kit-edit-link {
+  margin-left: auto;
+  background: none;
+  border: none;
+  min-height: unset !important;
+  color: #7f47b6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.kit-edit-link:hover { text-decoration: underline; }
+.adj-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 12px;
+}
+.adj-card {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s, opacity 0.15s;
+}
+.adj-card:hover { border-color: #c4b5fd; }
+.adj-card.unchecked { opacity: 0.52; background: #f8fafc; }
+.adj-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+.adj-card-top label { display: flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; font-size: 0.82rem; font-weight: 800; color: #1e293b; text-transform: none; }
+.adj-req { font-size: 0.65rem; font-weight: 800; color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 999px; }
+.adj-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.step-btn {
+  width: 30px;
+  height: 30px;
+  min-height: unset !important;
+  border: none;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.step-btn:hover { background: #e2e8f0; color: #7f47b6; }
+.stepper input.dia-item-qty {
+  width: 40px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  padding: 0 4px !important;
+  font-size: 0.88rem !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  text-align: center;
+}
+.dia-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+.dia-act-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dia-act-note { font-size: 0.72rem; color: #64748b; font-weight: 600; }
+.dia-act-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn-bold {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+}
+.btn-bold:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(0.96); }
+.btn-bold:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-print-only { background: #e0f2fe; color: #0369a1; border: 1.5px solid #bae6fd; }
+.btn-save-main { background: #7f47b6; color: #fff; box-shadow: 0 4px 12px rgba(127, 71, 182, 0.32); }
+.btn-save-print { background: #16a34a; color: #fff; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.32); }
+@media (max-width: 1024px) {
+  .mod-row-top { grid-template-columns: 1fr 1fr; }
+  .adj-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .mod-row-top { grid-template-columns: 1fr; }
+  .dia-act-right { width: 100%; }
+  .btn-bold { flex: 1; justify-content: center; }
+}
 </style>
 </head>
 <body>
@@ -960,133 +1270,161 @@ document.addEventListener('DOMContentLoaded', function() {
 
   <!-- DIALYSIS -->
   <div id="dialysis" class="card hidden" style="border:none; box-shadow:none; background:transparent; padding:0;">
-    <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
-      <button class="btn bb" style="height:36px; padding:0 15px; border-radius:10px; background:#dc2626; display:flex; align-items:center; gap:10px; color:#fff; border:none; box-shadow: 0 4px 10px rgba(220,38,38,0.25);">
-        <i class="fas fa-sync" style="font-size:1rem;"></i> <span style="font-weight:700; letter-spacing:0.5px; font-size:0.8rem;">DIALYSIS MANAGEMENT</span>
-      </button>
-      <div style="display:flex; gap:10px;">
-        <button id="btn-dia-issue" class="btn bg" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showDiaView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
-        <button id="btn-dia-add-pat" class="btn bp" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showDiaView('add-pat')"><i class="fas fa-user-plus"></i> Add Patient</button>
-        <button id="btn-dia-history" class="btn bp" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showDiaView('history')"><i class="fas fa-history"></i> History</button>
-        <button id="btn-dia-records" class="btn bp" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showDiaView('records')"><i class="fas fa-book"></i> Records</button>
+    <div class="dia-top-bar">
+      <div class="dia-top-left">
+        <div class="dia-mod-title"><i class="fas fa-procedures"></i> Dialysis Management</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-dia-issue" class="btn bg" style="height:36px; min-height:36px; padding:0 14px; border-radius:8px; border:none; font-weight:700; font-size:0.76rem; display:flex; align-items:center; gap:7px;" onclick="showDiaView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
+          <button id="btn-dia-add-pat" class="btn bp" style="height:36px; min-height:36px; padding:0 14px; border-radius:8px; border:none; font-weight:700; font-size:0.76rem; display:flex; align-items:center; gap:7px;" onclick="showDiaView('add-pat')"><i class="fas fa-user-plus"></i> Add Patient</button>
+          <button id="btn-dia-history" class="btn bp" style="height:36px; min-height:36px; padding:0 14px; border-radius:8px; border:none; font-weight:700; font-size:0.76rem; display:flex; align-items:center; gap:7px;" onclick="showDiaView('history')"><i class="fas fa-history"></i> History</button>
+          <button id="btn-dia-records" class="btn bp" style="height:36px; min-height:36px; padding:0 14px; border-radius:8px; border:none; font-weight:700; font-size:0.76rem; display:flex; align-items:center; gap:7px;" onclick="showDiaView('records')"><i class="fas fa-book"></i> Records</button>
+        </div>
       </div>
+      <div class="dia-order-pill" title="Auto-generated on Save"><i class="fas fa-lock" style="color:#94a3b8;font-size:0.7rem;"></i> Order No: <strong id="dia-ono-badge">—</strong></div>
     </div>
 
-    <!-- ISSUE ORDER VIEW -->
+    <!-- ISSUE ORDER VIEW (MODERNIZED COMPACT LAYOUT) -->
     <div id="dia-view-issue">
-      <div class="form-grid">
-        <!-- PATIENT SELECTION -->
-        <div class="dia-card picker-card">
-          <div class="dia-card-h blue" onclick="diaToggleCard(this)"><i class="fas fa-user"></i> <span>Patient Selection</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px">
-              <label for="dia-reg" class="req" style="color:#16a34a; font-weight:700;">Select Patient (Name &mdash; Reg ID)</label>
-              <div class="pat-picker-wrap">
-                <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:0.8rem; pointer-events:none;"></i>
-                <input type="text" id="dia-reg" name="dia-reg" autocomplete="off" placeholder="Pick from list or search Name / Reg ID" style="padding-left:35px; padding-right:32px; border:2px solid #16a34a; background-color:#F0FDF4; color:#166534; font-weight:bold; height:38px;" onfocus="diaOpenPatPicker()" oninput="diaFilterPatPicker(); diaAutoFill();">
-                <i class="fas fa-chevron-down" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#16a34a; font-size:0.78rem; cursor:pointer;" onclick="diaTogglePatPicker()"></i>
-                <div id="dia-pat-picker" class="pat-picker-list hidden"></div>
-              </div>
+      <!-- Hidden synced fields for full compatibility with Save / Print / Edit -->
+      <input type="hidden" id="dia-ono" name="dia-ono">
+      <input type="hidden" id="dia-pmjay" name="dia-pmjay">
+      <input type="hidden" id="dia-adm-date" name="dia-adm-date">
+      <input type="hidden" id="dia-name" name="dia-name">
+      <input type="hidden" id="dia-age" name="dia-age">
+      <input type="hidden" id="dia-sex" name="dia-sex">
+      <input type="checkbox" id="dia-chk-bag" name="dia-chk-bag" checked disabled style="display:none;">
+      <input type="radio" name="dia-bag-type" id="dia-chk-nepro" style="display:none;">
+      <input type="radio" name="dia-bag-type" id="dia-chk-fresenius" style="display:none;">
+      <select id="dia-tms" name="dia-tms" onchange="diaTMS()" style="display:none;"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+
+      <!-- ROW 1: PATIENT & ORDER DETAILS -->
+      <div class="mod-panel">
+        <div class="mod-row-top">
+          <div class="fg">
+            <label for="dia-reg" class="req" style="color:#16a34a;">Select Patient (Name &mdash; Reg ID)</label>
+            <div class="pat-picker-wrap">
+              <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:0.8rem; pointer-events:none;"></i>
+              <input type="text" id="dia-reg" name="dia-reg" class="pat-search-hi" autocomplete="off" placeholder="Pick from list or search Name / Reg ID" style="padding-left:35px; padding-right:32px; border:2px solid #16a34a; background-color:#f0fdf4; color:#166534; font-weight:700; height:40px; min-height:40px; border-radius:9px;" onfocus="diaOpenPatPicker()" oninput="diaFilterPatPicker(); diaAutoFill();">
+              <i class="fas fa-chevron-down" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#16a34a; font-size:0.78rem; cursor:pointer;" onclick="diaTogglePatPicker()"></i>
+              <div id="dia-pat-picker" class="pat-picker-list hidden"></div>
             </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px;">
-              <div class="fg" style="min-width:0;"><label for="dia-pmjay">PMJAY ID</label><input id="dia-pmjay" name="dia-pmjay" readonly placeholder="Auto-fetched" style="height:36px;"></div>
-              <div class="fg" style="min-width:0;"><label for="dia-adm-date">Date of Admission</label><input id="dia-adm-date" name="dia-adm-date" readonly placeholder="Auto-fetched" style="height:36px;"></div>
-            </div>
-            <div class="fg" style="margin-bottom:10px"><label for="dia-name">Patient Name</label><input id="dia-name" name="dia-name" readonly placeholder="Auto-fetched" style="height:36px;"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-              <div class="fg"><label for="dia-age">Age</label><input type="number" id="dia-age" name="dia-age" readonly placeholder="Auto-fetched" style="height:36px;"></div>
-              <div class="fg"><label for="dia-sex">Sex</label><input id="dia-sex" name="dia-sex" readonly placeholder="Auto-fetched" style="height:36px;"></div>
-            </div>
-            <div id="dia-pat-info" class="warn" style="margin-top:12px; font-size:0.7rem; background:#eff6ff; border-color:#bfdbfe; color:#1e40af; padding:8px;">
-              <i class="fas fa-info-circle"></i> Enter Registration ID to fetch patient details.
-            </div>
-            <div style="flex:1"></div>
           </div>
-        </div>
-
-        <!-- ORDER DETAILS -->
-        <div class="dia-card">
-          <div class="dia-card-h green" onclick="diaToggleCard(this)"><i class="fas fa-clipboard-list"></i> <span>Order Details</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px">
-              <label for="dia-ono">Order No</label>
-              <div style="position:relative;">
-                <input id="dia-ono" name="dia-ono" readonly placeholder="Auto-generated" style="height:36px;">
-                <i class="fas fa-lock" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:0.8rem;"></i>
-              </div>
-            </div>
-
-            <div class="fg" style="margin-bottom:10px"><label for="dia-date" class="req">Order Date</label><input type="date" id="dia-date" name="dia-date" style="height:36px;"></div>
-            <div class="fg" style="margin-bottom:10px">
-              <label for="dia-cycle" class="req">Cycle No (1-6)</label>
-              <select id="dia-cycle" name="dia-cycle" style="height:36px;">
-                <option value="">Select Cycle No</option>
-                <option value="1">Cycle 1</option><option value="2">Cycle 2</option><option value="3">Cycle 3</option>
-                <option value="4">Cycle 4</option><option value="5">Cycle 5</option><option value="6">Cycle 6</option>
-              </select>
-            </div>
-            <div class="fg" style="margin-bottom:10px">
-              <label for="dia-tms" class="req">TMS Check In</label>
-              <select id="dia-tms" name="dia-tms" onchange="diaTMS()" style="height:36px;"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
-            </div>
-            <div id="dia-cycle-info" class="warn hidden" style="margin-top:5px; background:#f0f9ff; border-color:#bae6fd; color:#0369a1; padding:5px; font-size:0.7rem;"></div>
-            <div id="dia-tms-warn" class="warn hidden" style="margin-top:5px; padding:5px; font-size:0.7rem;"><i class="fas fa-exclamation-triangle"></i> Kindly "CHECK IN" on TMS Portal.</div>
-            <div style="flex:1"></div>
-            <div style="margin-top:10px; padding:8px; font-size:0.65rem; line-height:1.3; color:#64748b; font-weight:500; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0;">
-              <i class="fas fa-info-circle" style="color:#3b82f6; margin-right:4px;"></i>
-              This is a cashless service authorized by GMC &amp; AH Rajouri.<br>
-              No payment should be collected from the patient.
+          <div class="fg">
+            <label for="dia-date" class="req">Order Date</label>
+            <input type="date" id="dia-date" name="dia-date">
+          </div>
+          <div class="fg">
+            <label for="dia-cycle" class="req">Cycle No (1-6)</label>
+            <select id="dia-cycle" name="dia-cycle">
+              <option value="">Select Cycle</option>
+              <option value="1">Cycle 1</option><option value="2">Cycle 2</option><option value="3">Cycle 3</option>
+              <option value="4">Cycle 4</option><option value="5">Cycle 5</option><option value="6">Cycle 6</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="req">TMS Check In</label>
+            <div class="seg-toggle">
+              <button type="button" id="tms-yes-btn" class="seg-btn active-yes" onclick="diaSetTMS('yes')">Yes</button>
+              <button type="button" id="tms-no-btn" class="seg-btn" onclick="diaSetTMS('no')">No</button>
             </div>
           </div>
         </div>
 
-        <!-- SUPPLY ITEMS -->
-        <div class="dia-card">
-          <div class="dia-card-h purple" onclick="diaToggleCard(this)"><i class="fas fa-box-open"></i> <span>Supply Items</span></div>
-          <div class="dia-card-b" style="padding-top:5px; background: #fdf2f8;">
-            <div class="dia-item">
-              <div class="dia-item-info"><input type="checkbox" checked disabled name="dia-supply-item" class="chk-c chk-permanent"> <span>Dialyzer FX8</span></div>
-              <input type="number" class="dia-item-qty" name="dia-qty" value="1" min="0">
+        <!-- SINGLE-LINE AUTO-FETCHED PATIENT SUMMARY STRIP -->
+        <div id="dia-pat-summary" class="pat-summary-strip empty">
+          <span><i class="fas fa-user-circle" style="margin-right:6px;color:#94a3b8;"></i>Pick a patient above to auto-load PMJAY ID, Admission Date, Age/Sex, and Cycle history.</span>
+        </div>
+        <div id="dia-cycle-info" class="warn hidden" style="margin:8px 0 0; background:#f0f9ff; border-color:#bae6fd; color:#0369a1; padding:7px 10px; font-size:0.76rem;"></div>
+        <div id="dia-tms-warn" class="warn hidden" style="margin:8px 0 0; background:#fff7ed; border-color:#fed7aa; color:#c2410c; padding:7px 10px; font-size:0.76rem;"><i class="fas fa-exclamation-triangle"></i> Kindly "CHECK IN" on TMS Portal before issuing supplies.</div>
+      </div>
+
+      <!-- ROW 2: SUPPLY ITEMS (Fixed 3-item kit + 3 adjustable stepper cards, ALL default 1) -->
+      <div class="mod-panel">
+        <div class="mod-panel-hdr">
+          <span class="mod-panel-title"><i class="fas fa-box-open"></i> Supply Items <span style="font-weight:600;color:#94a3b8;text-transform:none;letter-spacing:0;">(All items default to qty 1)</span></span>
+          <button type="button" class="kit-edit-link" id="btn-kit-unlock" onclick="diaToggleKitLock()"><i class="fas fa-lock"></i> Edit kit</button>
+        </div>
+
+        <!-- FIXED DEFAULT KIT (Always qty 1 unless unlocked) -->
+        <div class="kit-strip">
+          <span style="font-size:0.7rem;font-weight:800;color:#64748b;text-transform:uppercase;margin-right:4px;">Standard Kit:</span>
+          <span class="kit-chip"><i class="fas fa-check-circle"></i> Dialyzer FX8 &times; <input type="number" class="dia-item-qty kit-qty" name="dia-qty" value="1" min="0" readonly></span>
+          <span class="kit-chip"><i class="fas fa-check-circle"></i> Tubing Set &times; <input type="number" class="dia-item-qty kit-qty" name="dia-qty" value="1" min="0" readonly></span>
+          <span class="kit-chip"><i class="fas fa-check-circle"></i> Bi-Carb HD Soln &times; <input type="number" class="dia-item-qty kit-qty" name="dia-qty" value="1" min="0" readonly></span>
+        </div>
+
+        <!-- 3 ADJUSTABLE ITEMS (Default 1 with quick - / + steppers) -->
+        <div class="adj-grid">
+          <div class="adj-card" id="adj-card-bag">
+            <div class="adj-card-top">
+              <span><i class="fas fa-check-circle" style="color:#16a34a;margin-right:5px;"></i>Bi-Bag Powder</span>
+              <span class="adj-req">Select Type</span>
             </div>
-            <div class="dia-item">
-              <div class="dia-item-info"><input type="checkbox" checked disabled name="dia-supply-item" class="chk-c chk-permanent"> <span>Tubing Set</span></div>
-              <input type="number" class="dia-item-qty" name="dia-qty" value="1" min="0">
-            </div>
-            <div class="dia-item">
-              <div class="dia-item-info"><input type="checkbox" checked disabled name="dia-supply-item" class="chk-c chk-permanent"> <span>Bi Carb HD Solution</span></div>
-              <input type="number" class="dia-item-qty" name="dia-qty" value="1" min="0">
-            </div>
-            <div class="dia-item">
-              <div class="dia-item-info">
-                <input type="checkbox" id="dia-chk-bag" name="dia-chk-bag" class="chk-c chk-permanent" checked disabled> 
-                <span style="white-space:nowrap; margin-left:2px;">Bi-Bag Powder</span>
-                <div style="display:flex; gap:8px; margin-left:10px; align-items:center; background:transparent; padding:2px 8px; border-radius:6px; border:none;">
-                  <label for="dia-chk-nepro" style="display:flex; align-items:center; gap:4px; cursor:pointer; font-size:0.7rem; color:#64748b;"><input type="radio" name="dia-bag-type" id="dia-chk-nepro"> Nepro</label>
-                  <label for="dia-chk-fresenius" style="display:flex; align-items:center; gap:4px; cursor:pointer; font-size:0.7rem; color:#64748b;"><input type="radio" name="dia-bag-type" id="dia-chk-fresenius"> Fresenius</label>
-                </div>
+            <div class="adj-controls">
+              <div class="seg-toggle" style="flex:1; min-width:150px; height:32px;">
+                <button type="button" id="bag-nepro-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('nepro')">Nepro</button>
+                <button type="button" id="bag-fres-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetBag('fres')">Fresenius</button>
               </div>
-              <input type="number" class="dia-item-qty" name="dia-qty" value="1" min="0">
-            </div>
-            <div class="dia-item">
-              <div class="dia-item-info"><input type="checkbox" id="dia-chk-av" name="dia-chk-av" checked class="chk-c"> <span>AV Fistula Needle</span></div>
-              <input type="number" class="dia-item-qty" name="dia-qty" value="1" min="0">
-            </div>
-            <div class="dia-item">
-              <div class="dia-item-info"><input type="checkbox" id="dia-chk-hep" name="dia-chk-hep" checked class="chk-c"> <span>Inj Heparin</span></div>
-              <input type="number" class="dia-item-qty" name="dia-qty" value="1" min="0">
-            </div>
-            <div style="flex:1"></div>
-            <table id="dia-supply" style="margin:8px 0 4px; font-size:0.78rem; display:none;"><tbody></tbody></table>
-            <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0;">
-              <button class="f-btn" style="background:#e0e7ff; color:#4f46e5; border:1px solid #c7d2fe;" onclick="diaAddRow()"><i class="fas fa-plus"></i> <span>Add Item</span></button>
-              <button class="f-btn red" onclick="diaReset()"><i class="fas fa-undo"></i> <span>Clear</span></button>
-              <button id="btn-dia-save" class="f-btn orange" onclick="diaSubmit()"><i class="fas fa-save"></i> <span>Save</span></button>
-              <button class="f-btn green" onclick="diaPrint()"><i class="fas fa-print"></i> <span>Print</span></button>
+              <div class="stepper">
+                <button type="button" class="step-btn" onclick="diaStepQty(3,-1)">&minus;</button>
+                <input type="number" class="dia-item-qty" id="dia-qty-bag" name="dia-qty" value="1" min="0">
+                <button type="button" class="step-btn" onclick="diaStepQty(3,1)">+</button>
+              </div>
             </div>
           </div>
+
+          <div class="adj-card" id="adj-card-av">
+            <div class="adj-card-top">
+              <label for="dia-chk-av"><input type="checkbox" id="dia-chk-av" name="dia-chk-av" checked class="chk-c" onchange="diaToggleAdj('av')"> AV Fistula Needle</label>
+            </div>
+            <div class="adj-controls" style="justify-content:space-between;">
+              <span id="dia-av-note" style="font-size:0.72rem;color:#64748b;font-weight:600;">Default: 1 (untick if not needed)</span>
+              <div class="stepper" id="dia-av-stepper">
+                <button type="button" class="step-btn" onclick="diaStepQty(4,-1)">&minus;</button>
+                <input type="number" class="dia-item-qty" id="dia-qty-av" name="dia-qty" value="1" min="0">
+                <button type="button" class="step-btn" onclick="diaStepQty(4,1)">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="adj-card" id="adj-card-hep">
+            <div class="adj-card-top">
+              <span><i class="fas fa-syringe" style="color:#7f47b6;margin-right:5px;"></i>Inj Heparin</span>
+              <span style="font-size:0.65rem;font-weight:700;color:#64748b;">Eligible?</span>
+            </div>
+            <input type="checkbox" id="dia-chk-hep" name="dia-chk-hep" checked style="display:none;">
+            <div class="adj-controls" style="justify-content:space-between;">
+              <div class="seg-toggle" style="min-width:110px; height:30px;">
+                <button type="button" id="hep-yes-btn" class="seg-btn active-yes" style="font-size:0.74rem;" onclick="diaSetHepEligible(true)">Yes</button>
+                <button type="button" id="hep-no-btn" class="seg-btn" style="font-size:0.74rem;" onclick="diaSetHepEligible(false)">No</button>
+              </div>
+              <div class="stepper" id="dia-hep-stepper">
+                <button type="button" class="step-btn" onclick="diaStepQty(5,-1)">&minus;</button>
+                <input type="number" class="dia-item-qty" id="dia-qty-hep" name="dia-qty" value="1" min="0">
+                <button type="button" class="step-btn" onclick="diaStepQty(5,1)">+</button>
+              </div>
+              <span id="dia-hep-off-note" class="hidden" style="font-size:0.72rem;color:#991b1b;font-weight:700;">Not included in order</span>
+            </div>
+          </div>
+        </div>
+
+        <table id="dia-supply" style="margin:10px 0 0; font-size:0.78rem; display:none;"><tbody></tbody></table>
+      </div>
+
+      <!-- ROW 3: BOLD ACTION BAR -->
+      <div class="dia-action-bar">
+        <div class="dia-act-left">
+          <button type="button" class="btn bp" style="min-height:38px; padding:0 14px; border-radius:9px;" onclick="diaAddRow()"><i class="fas fa-plus"></i> Add Item</button>
+          <button type="button" class="btn br" style="min-height:38px; padding:0 14px; border-radius:9px; color:#dc2626; border-color:#fecaca;" onclick="diaReset()"><i class="fas fa-undo"></i> Clear</button>
+          <span class="dia-act-note"><i class="fas fa-info-circle" style="color:#3b82f6;margin-right:4px;"></i>Cashless service &bull; No payment collected from patient.</span>
+        </div>
+        <div class="dia-act-right">
+          <button type="button" class="btn-bold btn-print-only" onclick="diaPrint()"><i class="fas fa-print"></i> Print</button>
+          <button type="button" id="btn-dia-save" class="btn-bold btn-save-main" onclick="diaSubmit()"><i class="fas fa-save"></i> SAVE</button>
+          <button type="button" id="btn-dia-save-print" class="btn-bold btn-save-print" onclick="diaSaveAndPrint()"><i class="fas fa-check-double"></i> SAVE &amp; PRINT</button>
         </div>
       </div>
-      <div id="dia-err" class="err"></div>
+      <div id="dia-err" class="err" style="margin-top:8px;"></div>
     </div>
 
     <div id="dia-view-add-pat" class="hidden">
@@ -1631,7 +1969,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <input type="number" id="eom-av-qty" min="0">
           </div>
           <div class="fg" style="min-width:0;">
-            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="eom-hep-chk" class="chk-c"> Inj Heparin</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="eom-hep-chk" class="chk-c"> Eligible for Inj Heparin</label>
             <input type="number" id="eom-hep-qty" min="0">
           </div>
         </div>
@@ -1933,9 +2271,144 @@ function dashLoad(){
 <script>
 // ===== DIALYSIS =====
 
+function diaSyncOrderBadge(){
+  var ono = (document.getElementById("dia-ono")||{}).value || "";
+  var b = document.getElementById("dia-ono-badge");
+  if(b) b.textContent = ono || "—";
+}
+
+function diaSetTMS(val){
+  var sel = document.getElementById("dia-tms");
+  if(sel) sel.value = val;
+  var yBtn = document.getElementById("tms-yes-btn");
+  var nBtn = document.getElementById("tms-no-btn");
+  if(yBtn) yBtn.className = "seg-btn" + (val === "yes" ? " active-yes" : "");
+  if(nBtn) nBtn.className = "seg-btn" + (val === "no" ? " active-no" : "");
+  diaTMS();
+}
+
+function diaSetBag(type){
+  var nep = document.getElementById("dia-chk-nepro");
+  var fre = document.getElementById("dia-chk-fresenius");
+  var nb = document.getElementById("bag-nepro-btn");
+  var fb = document.getElementById("bag-fres-btn");
+  if(nep) nep.checked = (type === "nepro");
+  if(fre) fre.checked = (type === "fres");
+  if(nb) nb.className = "seg-btn" + (type === "nepro" ? " active-bag" : "");
+  if(fb) fb.className = "seg-btn" + (type === "fres" ? " active-bag" : "");
+}
+
+function diaSetHepEligible(yes){
+  var chk = document.getElementById("dia-chk-hep");
+  var qty = document.getElementById("dia-qty-hep");
+  var card = document.getElementById("adj-card-hep");
+  var yBtn = document.getElementById("hep-yes-btn");
+  var nBtn = document.getElementById("hep-no-btn");
+  var stepper = document.getElementById("dia-hep-stepper");
+  var offNote = document.getElementById("dia-hep-off-note");
+  if(chk) chk.checked = !!yes;
+  if(yBtn) yBtn.className = "seg-btn" + (yes ? " active-yes" : "");
+  if(nBtn) nBtn.className = "seg-btn" + (!yes ? " active-no" : "");
+  if(yes){
+    if(qty && (parseInt(qty.value, 10) || 0) === 0) qty.value = "1";
+    if(stepper) stepper.classList.remove("hidden");
+    if(offNote) offNote.classList.add("hidden");
+    if(card) card.classList.remove("unchecked");
+  } else {
+    if(qty) qty.value = "0";
+    if(stepper) stepper.classList.add("hidden");
+    if(offNote) offNote.classList.remove("hidden");
+    if(card) card.classList.add("unchecked");
+  }
+}
+
+function diaStepQty(idx, delta){
+  var qtyInputs = document.querySelectorAll(".dia-item-qty");
+  var el = qtyInputs[idx];
+  if(!el) return;
+  var v = parseInt(el.value, 10);
+  if(isNaN(v)) v = 1;
+  v = Math.max(0, v + delta);
+  el.value = String(v);
+  if(idx === 4) {
+    var chkAv = document.getElementById("dia-chk-av");
+    var cAv = document.getElementById("adj-card-av");
+    var avNote = document.getElementById("dia-av-note");
+    if(chkAv) chkAv.checked = (v > 0);
+    if(cAv) cAv.classList.toggle("unchecked", v === 0);
+    if(avNote) avNote.textContent = v > 0 ? "Default: 1 (untick if not needed)" : "Not included in order";
+  }
+  if(idx === 5) {
+    diaSetHepEligible(v > 0);
+  }
+}
+
+function diaToggleAdj(which){
+  if(which === "hep") { diaSetHepEligible(!!(document.getElementById("dia-chk-hep")||{}).checked); return; }
+  var chk = document.getElementById("dia-chk-" + which);
+  var qty = document.getElementById("dia-qty-" + which);
+  var card = document.getElementById("adj-card-" + which);
+  var avNote = document.getElementById("dia-av-note");
+  if(!chk || !qty) return;
+  if(chk.checked) {
+    if((parseInt(qty.value, 10) || 0) === 0) qty.value = "1";
+    if(card) card.classList.remove("unchecked");
+    if(avNote) avNote.textContent = "Default: 1 (untick if not needed)";
+  } else {
+    qty.value = "0";
+    if(card) card.classList.add("unchecked");
+    if(avNote) avNote.textContent = "Not included in order";
+  }
+}
+
+var _kitUnlocked = false;
+function diaToggleKitLock(){
+  _kitUnlocked = !_kitUnlocked;
+  document.querySelectorAll(".kit-qty").forEach(function(el){
+    if(_kitUnlocked) el.removeAttribute("readonly");
+    else el.setAttribute("readonly", "readonly");
+  });
+  var btn = document.getElementById("btn-kit-unlock");
+  if(btn) btn.innerHTML = _kitUnlocked
+    ? "<i class=\"fas fa-lock-open\"></i> Lock kit"
+    : "<i class=\"fas fa-lock\"></i> Edit kit";
+}
+
+function diaRenderPatientSummary(pat, used, reg){
+  var box = document.getElementById("dia-pat-summary");
+  if(!box) return;
+  if(!reg) {
+    box.className = "pat-summary-strip empty";
+    box.innerHTML = "<span><i class=\"fas fa-user-circle\" style=\"margin-right:6px;color:#94a3b8;\"></i>Pick a patient above to auto-load PMJAY ID, Admission Date, Age/Sex, and Cycle history.</span>";
+    return;
+  }
+  if(!pat) {
+    box.className = "pat-summary-strip empty";
+    box.innerHTML = "<span style=\"color:#b45309;\"><i class=\"fas fa-exclamation-triangle\" style=\"margin-right:6px;\"></i>Reg ID <b>"+escHtml(reg)+"</b> not found. Pick from the list or register in Add Patient / Settings &rarr; Bulk Import.</span>";
+    return;
+  }
+  var adm = pat.admDate ? fmtDateDMY(pat.admDate) : "—";
+  var ageSex = (pat.age || pat.sex) ? (escHtml(pat.age||"—") + " / " + escHtml(pat.sex||"—")) : "—";
+  var isDone = used >= 6;
+  box.className = "pat-summary-strip" + (isDone ? " exhausted" : "");
+  var badge = isDone
+    ? "<span class=\"badge br2\">6 / 6 Completed</span>"
+    : "<span class=\"badge bg2\">"+used+" / 6 Used</span>";
+  var histBtn = "<button type=\"button\" class=\"btn bp\" style=\"padding:3px 10px;min-height:unset;font-size:0.7rem;\" data-pmjay=\""+escHtml(pat.pmjay)+"\" onclick=\"openPmjayHistoryModal(this.getAttribute('data-pmjay'))\"><i class=\"fas fa-history\"></i> History</button>";
+  box.innerHTML = "<div class=\"pat-sum-main\">"
+    + "<span class=\"pat-sum-name\"><i class=\"fas fa-user\" style=\"color:"+(isDone?"#dc2626":"#16a34a")+";margin-right:6px;\"></i>"+escHtml(pat.name||"—")+"</span>"
+    + "<span class=\"pat-sum-sep\">&bull;</span><span class=\"pat-sum-chip\">PMJAY: <b>"+escHtml(pat.pmjay||"—")+"</b></span>"
+    + "<span class=\"pat-sum-sep\">&bull;</span><span class=\"pat-sum-chip\">Adm: <b>"+escHtml(adm)+"</b></span>"
+    + "<span class=\"pat-sum-sep\">&bull;</span><span class=\"pat-sum-chip\">Age/Sex: <b>"+ageSex+"</b></span>"
+    + "</div><div style=\"display:flex;align-items:center;gap:8px;flex-wrap:wrap;\">"+badge+histBtn+"</div>";
+}
+
 function diaInit(){
   document.getElementById("dia-date").value=today();
   if(!document.getElementById("dia-ono").value) document.getElementById("dia-ono").value=genOrderNo("DIA");
+  diaSyncOrderBadge();
+  var tmsVal = (document.getElementById("dia-tms")||{}).value || "yes";
+  diaSetTMS(tmsVal);
   patRenderTable();
 }
 
@@ -2520,11 +2993,14 @@ function diaAutoFill(){
   var info = document.getElementById("dia-cycle-info");
   var cycleEl = document.getElementById("dia-cycle");
   var btnSave = document.getElementById("btn-dia-save");
+  var btnSavePrint = document.getElementById("btn-dia-save-print");
 
   if(!reg) {
     pmjayEl.value=""; if(admEl)admEl.value=""; nameEl.value=""; ageEl.value=""; sexEl.value="";
     info.classList.add("hidden"); cycleEl.value=""; diaUpdateCycleDropdown([]);
+    diaRenderPatientSummary(null, 0, "");
     if(btnSave){btnSave.disabled=false; btnSave.style.opacity="1";}
+    if(btnSavePrint){btnSavePrint.disabled=false; btnSavePrint.style.opacity="1";}
     return;
   }
 
@@ -2542,25 +3018,29 @@ function diaAutoFill(){
     var used = data.length;
     var usedNums = data.map(x => parseInt(x.cycle, 10)).filter(n => !isNaN(n));
     diaUpdateCycleDropdown(usedNums);
+    diaRenderPatientSummary(pat, used, reg);
     var nextUnused = "";
     for(var c=1; c<=6; c++){ if(usedNums.indexOf(c) === -1){ nextUnused = c; break; } }
-    info.classList.remove("hidden");
     if(used >= 6 || nextUnused === "") {
+      info.classList.remove("hidden");
       info.innerHTML="<span style=\"color:#DC2626;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;\"><span><i class=\"fas fa-exclamation-circle\"></i> <b>6 cycles completed. Kindly proceed with new Reg ID.</b></span><button type=\"button\" class=\"btn bb\" style=\"padding:3px 10px;min-height:unset;font-size:0.7rem;\" data-reg=\""+escHtml(reg)+"\" onclick=\"diaTriggerCycleLimitByReg(this.getAttribute('data-reg'))\">Update Reg ID</button></span>";
       cycleEl.value = "";
       if(btnSave){btnSave.disabled=true; btnSave.style.opacity="0.5";}
+      if(btnSavePrint){btnSavePrint.disabled=true; btnSavePrint.style.opacity="0.5";}
     } else {
-      info.innerHTML="<i class=\"fas fa-check-circle\"></i> Used: "+used+" / 6 cycles &nbsp;|&nbsp; Next Suggested: Cycle "+nextUnused;
+      info.classList.add("hidden");
       cycleEl.value = String(nextUnused);
       if(btnSave){btnSave.disabled=false; btnSave.style.opacity="1";}
+      if(btnSavePrint){btnSavePrint.disabled=false; btnSavePrint.style.opacity="1";}
     }
   } else {
     pmjayEl.value = ""; if(admEl)admEl.value=""; nameEl.value = ""; ageEl.value = ""; sexEl.value = "";
     diaUpdateCycleDropdown([]);
-    info.classList.remove("hidden");
-    info.innerHTML="<span style=\"color:#D97706\"><i class=\"fas fa-exclamation-triangle\"></i> Reg ID not found. Please register in 'Add Patient' or Settings &rarr; Dialysis Bulk Import.</span>";
+    diaRenderPatientSummary(null, 0, reg);
+    info.classList.add("hidden");
     cycleEl.value = "";
     if(btnSave){btnSave.disabled=true; btnSave.style.opacity="0.5";}
+    if(btnSavePrint){btnSavePrint.disabled=true; btnSavePrint.style.opacity="0.5";}
   }
 }
 
@@ -2584,7 +3064,7 @@ function diaAddRow(){
   r.innerHTML="<td style='padding:4px;'>"+n+"</td><td><input name='dia-add-item' placeholder='Item name' style='min-height:30px;font-size:0.78rem;padding:3px 8px;'></td><td><input name='dia-add-qty' value='01' style='width:55px;min-height:30px;font-size:0.78rem;padding:3px 5px;'></td>";
 }
 
-function diaSubmit(){
+function diaSubmit(keepForPrint){
   var err=document.getElementById("dia-err");
   var pmjay=normPmjay(document.getElementById("dia-pmjay").value);
   var reg=document.getElementById("dia-reg").value.trim();
@@ -2601,8 +3081,8 @@ function diaSubmit(){
   var nepro=document.getElementById("dia-chk-nepro").checked;
   var fres=document.getElementById("dia-chk-fresenius").checked;
   var bagChecked = document.getElementById("dia-chk-bag").checked;
-  if(bagChecked && !nepro && !fres){err.textContent="[Warning] Please select a Bi-Bag Powder (Nepro or Fresenius).";return;}
-  if(!pmjay||!reg||!name||!cycle||!tms){err.textContent="[Warning] Please fill all required fields and ensure Reg ID is valid.";return;}
+  if(bagChecked && !nepro && !fres){err.textContent="[Warning] Please select a Bi-Bag Powder type (Nepro or Fresenius).";return false;}
+  if(!pmjay||!reg||!name||!cycle||!tms){err.textContent="[Warning] Please fill all required fields and ensure a valid patient is selected.";return false;}
   var data=getLS("dia_data");
   var activeForReg=data.filter(x=>isDiaActive(x) && String(x.reg)===String(reg));
   var used=activeForReg.length;
@@ -2610,11 +3090,11 @@ function diaSubmit(){
   if(cycle>6||used>=6){
     err.textContent="[Warning] 6 cycles completed. Kindly proceed with new Reg ID.";
     openCycleLimitModal(patObj, reg);
-    return;
+    return false;
   }
   if(activeForReg.some(x => parseInt(x.cycle, 10) === cycle)){
     err.textContent="[Warning] Cycle "+cycle+" is already issued for Reg ID "+reg+". Please select an unused cycle number.";
-    return;
+    return false;
   }
   var qtyInputs = document.querySelectorAll(".dia-item-qty");
   function qVal(i){ var v = qtyInputs[i] ? parseInt(qtyInputs[i].value, 10) : 1; return isNaN(v) ? 1 : Math.max(0, v); }
@@ -2636,37 +3116,59 @@ function diaSubmit(){
     });
   }
   var finalOno = genOrderNo("DIA");
+  var onoEl = document.getElementById("dia-ono");
+  if(onoEl) onoEl.value = finalOno;
+  diaSyncOrderBadge();
   var rec={ono:finalOno,date:date,pmjay:pmjay,reg:reg,admDate:patObj.admDate||admDate,name:name,age:age,sex:sex,cycle:cycle,tms:tms,av:av,hep:hep,nepro:nepro,fres:fres,qtys:qtys,extraItems:extraItems,status:"active",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("dia_data",data);
   commitOrderNo("DIA", finalOno);
   pspSaveCloud("psp_dialysis_orders", finalOno, rec);
   var usedAfter = used + 1;
-  err.textContent="";diaRenderTable();diaReset();patRenderTable();
-  if(usedAfter >= 6) {
-    openCycleLimitModal(patObj, reg);
-  } else {
-    alert("[Saved] Dialysis order "+finalOno+" saved!");
+  err.textContent="";diaRenderTable();patRenderTable();dashLoad();
+  if(!keepForPrint){
+    diaReset();
+    if(usedAfter >= 6) {
+      openCycleLimitModal(patObj, reg);
+    } else {
+      alert("[Saved] Dialysis order "+finalOno+" saved!");
+    }
   }
+  return { ok: true, usedAfter: usedAfter, patObj: patObj, reg: reg };
+}
+
+function diaSaveAndPrint(){
+  var res = diaSubmit(true);
+  if(!res || !res.ok) return;
+  diaPrint();
+  setTimeout(function(){
+    diaReset();
+    if(res.usedAfter >= 6) openCycleLimitModal(res.patObj, res.reg);
+  }, 150);
 }
 
 function diaReset(){
   ["dia-reg","dia-pmjay","dia-adm-date","dia-name","dia-age","dia-sex","dia-date"].forEach(x=>{var e=document.getElementById(x);if(e)e.value=x==="dia-date"?today():"";});
-  document.getElementById("dia-tms").value="yes";
+  diaSetTMS("yes");
   document.getElementById("dia-cycle").value="";
   diaUpdateCycleDropdown([]);
   document.querySelectorAll(".dia-item-qty").forEach(function(el){ el.value = "1"; });
+  if(_kitUnlocked) diaToggleKitLock();
+  diaSetBag("");
   document.getElementById("dia-chk-av").checked=true;
-  document.getElementById("dia-chk-hep").checked=true;
-  document.getElementById("dia-chk-nepro").checked=false;
-  document.getElementById("dia-chk-fresenius").checked=false;
-  document.getElementById("dia-tms-warn").classList.add("hidden");
+  var cAv=document.getElementById("adj-card-av"); if(cAv) cAv.classList.remove("unchecked");
+  var avNote=document.getElementById("dia-av-note"); if(avNote) avNote.textContent="Default: 1 (untick if not needed)";
+  diaSetHepEligible(true);
   document.getElementById("dia-cycle-info").classList.add("hidden");
   document.getElementById("dia-ono").value=genOrderNo("DIA");
+  diaSyncOrderBadge();
+  diaRenderPatientSummary(null, 0, "");
   document.getElementById("dia-err").textContent="";
   var supTbl = document.getElementById("dia-supply");
   if(supTbl){supTbl.querySelector("tbody").innerHTML=""; supTbl.style.display="none";}
   var btnSave = document.getElementById("btn-dia-save");
+  var btnSavePrint = document.getElementById("btn-dia-save-print");
   if(btnSave){btnSave.disabled=false; btnSave.style.opacity="1";}
+  if(btnSavePrint){btnSavePrint.disabled=false; btnSavePrint.style.opacity="1";}
 }
 
 function diaRenderTable(filter){
