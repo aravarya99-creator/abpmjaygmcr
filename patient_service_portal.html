@@ -976,8 +976,8 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   gap: 12px;
   align-items: end;
 }
-#dia-view-issue input:not(.pat-search-hi),
-#dia-view-issue select {
+#dia-view-issue input:not(.pat-search-hi), .dm-view input:not(.pat-search-hi),
+#dia-view-issue select , .dm-view select {
   border: 1.5px solid #cbd5e1;
   box-shadow: none;
   background: #f8fafc;
@@ -987,14 +987,14 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   border-radius: 9px;
   font-weight: 600;
 }
-#dia-view-issue input:focus,
-#dia-view-issue select:focus {
+#dia-view-issue input:focus, .dm-view input:focus,
+#dia-view-issue select:focus , .dm-view select:focus {
   border-color: #7f47b6;
   background: #fff;
   box-shadow: 0 0 0 3px rgba(127, 71, 182, 0.16);
 }
-#dia-view-issue .fg { min-width: 0; }
-#dia-view-issue .fg label { font-size: 0.72rem; color: #475569; margin-bottom: 5px; display: block; }
+#dia-view-issue .fg , .dm-view .fg { min-width: 0; }
+#dia-view-issue .fg label , .dm-view .fg label { font-size: 0.72rem; color: #475569; margin-bottom: 5px; display: block; }
 .seg-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1523,10 +1523,45 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
 @media (max-width: 680px) {
   .v2-sup-grid, .v2-date-cycle-row { grid-template-columns: 1fr; }
 }
+.dm-3col-mod {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+.dm-info-tile {
+  background: #F5F0FC;
+  border: 1px solid #DCCCF1;
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dm-info-tile span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.dm-info-tile strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #7029B5;
+  letter-spacing: 0.2px;
+}
+.dm-info-tile small {
+  font-size: 11.5px;
+  color: #475569;
+  font-weight: 500;
+}
+@media (max-width: 1100px) { .dm-3col-mod { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 720px) { .dm-3col-mod { grid-template-columns: 1fr; } }
 /* =========================================================
    V4 DIALYSIS MANAGEMENT DESIGN SYSTEM (SCOPED TO #dialysis)
    ========================================================= */
-#dialysis {
+#dialysis, #ct, #out, #in {
   --dm-font: 'Inter', sans-serif;
   --dm-primary: #7029B5;
   --dm-primary-light: #A34BEA;
@@ -1550,7 +1585,7 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
 }
 
 /* TOP HEADER BAR */
-#dialysis .dia-top-bar {
+#dialysis .dia-top-bar, #ct .dia-top-bar, #out .dia-top-bar, #in .dia-top-bar {
   min-height: 52px;
   background: linear-gradient(105deg, #FFFFFF 0%, #FFFFFF 52%, #F1E8FE 78%, #E7D8FD 100%);
   border: 1px solid var(--dm-border-purple);
@@ -1648,7 +1683,7 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   gap: 14px;
   align-items: stretch;
 }
-#dia-view-issue .v2-card {
+#dia-view-issue .v2-card , .dm-view .v2-card {
   background: var(--dm-card-bg);
   border: 1px solid var(--dm-border);
   border-radius: 14px;
@@ -1657,7 +1692,7 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   display: flex;
   flex-direction: column;
 }
-#dia-view-issue .v2-card-h {
+#dia-view-issue .v2-card-h , .dm-view .v2-card-h {
   background: linear-gradient(110deg, var(--dm-primary), var(--dm-primary-light));
   color: #FFFFFF;
   min-height: 44px;
@@ -1667,14 +1702,14 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   font-weight: 700;
   letter-spacing: -0.1px;
 }
-#dia-view-issue .v2-card-b {
+#dia-view-issue .v2-card-b , .dm-view .v2-card-b {
   padding: 12px 14px;
   gap: 10px;
   flex: 1;
   display: flex;
   flex-direction: column;
 }
-#dia-view-issue .v2-hdr-btn {
+#dia-view-issue .v2-hdr-btn , .dm-view .v2-hdr-btn {
   background: #FFFFFF;
   color: var(--dm-text);
   border: 1px solid rgba(255, 255, 255, 0.7);
@@ -1689,9 +1724,9 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   gap: 5px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
-#dia-view-issue .v2-hdr-btn:hover { background: var(--dm-lavender); color: var(--dm-primary); }
-#dia-view-issue .v2-hdr-btn.editing { background: var(--dm-success-light); color: var(--dm-success-dark); border-color: #86EFAC; }
-#dia-view-issue .v2-hdr-pill {
+#dia-view-issue .v2-hdr-btn:hover , .dm-view .v2-hdr-btn:hover { background: var(--dm-lavender); color: var(--dm-primary); }
+#dia-view-issue .v2-hdr-btn.editing , .dm-view .v2-hdr-btn.editing { background: var(--dm-success-light); color: var(--dm-success-dark); border-color: #86EFAC; }
+#dia-view-issue .v2-hdr-pill , .dm-view .v2-hdr-pill {
   background: var(--dm-success-light);
   color: var(--dm-success-dark);
   border: 1px solid #86EFAC;
@@ -1701,10 +1736,10 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   font-weight: 800;
   letter-spacing: 0.25px;
 }
-#dia-view-issue .v2-hdr-pill.done { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+#dia-view-issue .v2-hdr-pill.done , .dm-view .v2-hdr-pill.done { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
 
 /* LABELS & INPUTS */
-#dia-view-issue .fg label {
+#dia-view-issue .fg label , .dm-view .fg label {
   display: block;
   font-size: 12px;
   font-weight: 700;
@@ -1713,9 +1748,9 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   text-transform: none;
   letter-spacing: 0;
 }
-#dia-view-issue .v2-date-cycle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#dia-view-issue input:not(.pat-search-hi):not(.dia-item-qty),
-#dia-view-issue select {
+#dia-view-issue .v2-date-cycle-row , .dm-view .v2-date-cycle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#dia-view-issue input:not(.pat-search-hi):not(.dia-item-qty), .dm-view input:not(.pat-search-hi):not(.dia-item-qty),
+#dia-view-issue select , .dm-view select {
   width: 100%;
   height: 38px;
   min-height: 38px;
@@ -1728,7 +1763,7 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   font-weight: 600;
   color: var(--dm-text);
 }
-#dia-view-issue input.pat-search-hi {
+#dia-view-issue input.pat-search-hi , .dm-view input.pat-search-hi {
   height: 38px !important;
   min-height: 38px !important;
   border: 1.5px solid var(--dm-success) !important;
@@ -1740,8 +1775,8 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   font-weight: 700 !important;
   box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.08);
 }
-#dia-view-issue input:focus,
-#dia-view-issue select:focus {
+#dia-view-issue input:focus, .dm-view input:focus,
+#dia-view-issue select:focus , .dm-view select:focus {
   border-color: var(--dm-success) !important;
   box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12) !important;
 }
@@ -1840,33 +1875,33 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
 }
 
 /* COLUMN 2: PATIENT DETAIL, DIALYSIS INFO & TMS */
-#dia-view-issue .v2-pat-banner {
+#dia-view-issue .v2-pat-banner , .dm-view .v2-pat-banner {
   background: var(--dm-success-light);
   border: 1px solid #B7EACB;
   border-radius: 12px;
   padding: 10px 12px;
   gap: 10px;
 }
-#dia-view-issue .v2-pat-banner.empty {
+#dia-view-issue .v2-pat-banner.empty , .dm-view .v2-pat-banner.empty {
   background: #F8FAFC;
   border: 1px dashed #CBD5E1;
   color: var(--dm-text-sec);
   font-size: 12.5px;
 }
-#dia-view-issue .v2-pat-banner.done {
+#dia-view-issue .v2-pat-banner.done , .dm-view .v2-pat-banner.done {
   background: #FEF2F2;
   border-color: #FECACA;
 }
-#dia-view-issue .v2-pat-av {
+#dia-view-issue .v2-pat-av , .dm-view .v2-pat-av {
   width: 38px;
   height: 38px;
   background: #D1FADF;
   color: var(--dm-success);
   font-size: 16px;
 }
-#dia-view-issue .v2-pat-name { font-size: 15px; font-weight: 800; color: var(--dm-text); }
-#dia-view-issue .v2-pat-pmjay { font-size: 12px; font-weight: 600; color: #334155; }
-#dia-view-issue .v2-pat-adm-pill {
+#dia-view-issue .v2-pat-name , .dm-view .v2-pat-name { font-size: 15px; font-weight: 800; color: var(--dm-text); }
+#dia-view-issue .v2-pat-pmjay , .dm-view .v2-pat-pmjay { font-size: 12px; font-weight: 600; color: #334155; }
+#dia-view-issue .v2-pat-adm-pill , .dm-view .v2-pat-adm-pill {
   background: #FFFFFF;
   border: 1px solid #C7EBD5;
   border-radius: 7px;
@@ -1878,24 +1913,24 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   align-items: center;
   gap: 5px;
 }
-#dia-view-issue .v2-dia-info-box {
+#dia-view-issue .v2-dia-info-box , .dm-view .v2-dia-info-box {
   background: var(--dm-lavender);
   border: 1px solid var(--dm-border-purple);
   border-radius: 12px;
   padding: 10px 12px;
 }
-#dia-view-issue .v2-dia-info-title {
+#dia-view-issue .v2-dia-info-title , .dm-view .v2-dia-info-title {
   font-size: 13.5px;
   font-weight: 700;
   color: var(--dm-primary);
   margin-bottom: 8px;
 }
-#dia-view-issue .v2-dia-info-title > span:first-child {
+#dia-view-issue .v2-dia-info-title > span:first-child , .dm-view .v2-dia-info-title > span:first-child {
   display: inline-flex;
   align-items: center;
   gap: 7px;
 }
-#dia-view-issue .v2-elig-pill {
+#dia-view-issue .v2-elig-pill , .dm-view .v2-elig-pill {
   background: var(--dm-success-light);
   color: var(--dm-success-dark);
   border: 1px solid #86EFAC;
@@ -1904,19 +1939,19 @@ tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decora
   font-size: 11.5px;
   font-weight: 700;
 }
-#dia-view-issue .v2-elig-pill.done { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
-#dia-view-issue .v2-ring {
+#dia-view-issue .v2-elig-pill.done , .dm-view .v2-elig-pill.done { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+#dia-view-issue .v2-ring , .dm-view .v2-ring {
   width: 58px;
   height: 58px;
   background: conic-gradient(var(--dm-success) 0deg, #E2E8F0 0deg);
 }
-#dia-view-issue .v2-ring::after {
+#dia-view-issue .v2-ring::after , .dm-view .v2-ring::after {
   width: 44px;
   height: 44px;
   background: #FFFFFF;
 }
-#dia-view-issue .v2-ring span { font-size: 13px; font-weight: 800; color: var(--dm-text); }
-#dia-view-issue .v2-tms-box {
+#dia-view-issue .v2-ring span , .dm-view .v2-ring span { font-size: 13px; font-weight: 800; color: var(--dm-text); }
+#dia-view-issue .v2-tms-box , .dm-view .v2-tms-box {
   background: #F8F7FC;
   border: 1px solid var(--dm-border);
   border-radius: 12px;
@@ -2601,73 +2636,75 @@ document.addEventListener('DOMContentLoaded', function() {
 
   <!-- CT SCAN -->
   <div id="ct" class="card hidden" style="border:none; box-shadow:none; background:transparent; padding:0;">
-    <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
-      <button class="btn bb" style="height:36px; padding:0 15px; border-radius:10px; background:#dc2626; display:flex; align-items:center; gap:10px; color:#fff; border:none; box-shadow: 0 4px 10px rgba(220,38,38,0.25);">
-        <i class="fas fa-x-ray" style="font-size:1rem;"></i> <span style="font-weight:700; letter-spacing:0.5px; font-size:0.8rem;">CT SCAN MANAGEMENT</span>
-      </button>
-      <div style="display:flex; gap:10px;">
-        <button id="btn-ct-issue" class="btn bg" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showCtView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
-        <button id="btn-ct-tracking" class="btn bp" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showCtView('tracking')"><i class="fas fa-route"></i> Report Tracking</button>
-        <button id="btn-ct-records" class="btn bp" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showCtView('records')"><i class="fas fa-book"></i> Records</button>
+    <div class="dia-top-bar">
+      <div class="dm-brand-group">
+        <div class="dm-brand" title="CT Scan">
+          <i class="fas fa-x-ray" style="color:#7029B5;font-size:21px;"></i>
+        </div>
+        <button id="btn-ct-issue" class="dm-nav-btn dia-nav-active" onclick="showCtView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
+        <div class="dm-order-pill" title="Auto-generated on Save"><i class="far fa-calendar-alt" style="color:#64748B;"></i> Order No: <strong id="ct-ono-badge">—</strong></div>
+      </div>
+      <div class="dm-nav-tabs">
+        <button id="btn-ct-tracking" class="dm-nav-btn" onclick="showCtView('tracking')"><i class="fas fa-route"></i> Report Tracking</button>
+        <button id="btn-ct-records" class="dm-nav-btn" onclick="showCtView('records')"><i class="fas fa-save"></i> Records</button>
       </div>
     </div>
 
     <!-- ISSUE ORDER VIEW -->
-    <div id="ct-view-issue">
-      <div class="form-grid">
-        <!-- PATIENT SELECTION -->
-        <div class="dia-card">
-          <div class="dia-card-h blue" onclick="diaToggleCard(this)"><i class="fas fa-user"></i> <span>Patient Details</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px"><label for="ct-reg" class="req">Reg ID</label><input type="number" id="ct-reg" name="ct-reg" placeholder="Registration ID" style="height:36px;"></div>
-            <div class="fg" style="margin-bottom:10px"><label for="ct-name" class="req">Patient Name</label><input id="ct-name" name="ct-name" placeholder="Patient Name" style="height:36px;"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-              <div class="fg"><label for="ct-age" class="req">Age</label><input type="number" id="ct-age" name="ct-age" placeholder="Age" style="height:36px;"></div>
-              <div class="fg"><label for="ct-sex" class="req">Sex</label><select id="ct-sex" name="ct-sex" style="height:36px;"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+    <div id="ct-view-issue" class="dm-view">
+      <input type="hidden" id="ct-ono" name="ct-ono">
+      <div class="dm-3col-mod">
+        <div class="v2-card">
+          <div class="v2-card-h"><span class="v2-card-h-left"><i class="fas fa-user"></i> Patient Details</span></div>
+          <div class="v2-card-b">
+            <div class="fg"><label for="ct-reg" class="req">Registration ID</label><input type="text" id="ct-reg" name="ct-reg" placeholder="Enter Registration ID"></div>
+            <div class="fg"><label for="ct-name" class="req">Patient Name</label><input id="ct-name" name="ct-name" placeholder="Enter Patient Name"></div>
+            <div class="v2-date-cycle-row">
+              <div class="fg"><label for="ct-age" class="req">Age</label><input type="number" id="ct-age" name="ct-age" placeholder="Age" min="0"></div>
+              <div class="fg"><label for="ct-sex" class="req">Sex</label><select id="ct-sex" name="ct-sex"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
             </div>
-            <div style="flex:1"></div>
           </div>
         </div>
-
-        <!-- ORDER DETAILS -->
-        <div class="dia-card">
-          <div class="dia-card-h green" onclick="diaToggleCard(this)"><i class="fas fa-clipboard-list"></i> <span>Order Details</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px"><label for="ct-ono">Order No</label><input id="ct-ono" name="ct-ono" readonly placeholder="Auto-generated" style="height:36px;"></div>
-            <div class="fg" style="margin-bottom:10px"><label for="ct-date" class="req">Order Date</label><input type="date" id="ct-date" name="ct-date" style="height:36px;"></div>
-            <div style="flex:1"></div>
+        <div class="v2-card">
+          <div class="v2-card-h"><span class="v2-card-h-left"><i class="far fa-clipboard"></i> Order Details</span></div>
+          <div class="v2-card-b">
+            <div class="fg"><label for="ct-date" class="req">Order Date</label><input type="date" id="ct-date" name="ct-date" onchange="var e=document.getElementById('ct-ono');if(e){e.value=genOrderNo('CT',this.value);ctSyncOrderBadge();}"></div>
+            <div class="dm-info-tile">
+              <span>Order Preview</span>
+              <strong id="ct-ono-preview">—</strong>
+              <small>Issued To: <b>CT Scan Unit</b> &bull; AB-PMJAY Cashless</small>
+            </div>
           </div>
         </div>
-
-        <!-- CT DETAILS -->
-        <div class="dia-card">
-          <div class="dia-card-h purple" onclick="diaToggleCard(this)"><i class="fas fa-x-ray"></i> <span>CT Scan Details</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px"><label for="ct-type" class="req">Type</label><select id="ct-type" name="ct-type" onchange="ctUpdateType()" style="height:36px;"><option value="">Select</option><option value="NCCT">NCCT</option><option value="CECT">CECT</option><option value="HRCT">HRCT</option><option value="CT Angiography">CT Angiography</option><option value="CT Urography">CT Urography</option></select></div>
-            <div class="fg" style="margin-bottom:10px"><label for="ct-region" class="req">Region</label><select id="ct-region" name="ct-region" onchange="ctUpdateRegion()" style="height:36px;"><option value="">Select</option></select></div>
-            <div class="fg" style="margin-bottom:10px"><label for="ct-study" class="req">Study</label><select id="ct-study" name="ct-study" onchange="ctUpdateStudy()" style="height:36px;"><option value="">Select</option></select></div>
-            <div id="ct-other-div" class="fg hidden" style="margin-bottom:10px"><label for="ct-other">Other / Specify</label><input id="ct-other" name="ct-other" placeholder="Specify scan details" style="height:36px;"></div>
-            <div style="flex:1"></div>
+        <div class="v2-card">
+          <div class="v2-card-h"><span class="v2-card-h-left"><i class="fas fa-x-ray"></i> CT Scan Details</span></div>
+          <div class="v2-card-b">
+            <div class="fg"><label for="ct-type" class="req">Type</label><select id="ct-type" name="ct-type" onchange="ctUpdateType()"><option value="">Select</option><option value="NCCT">NCCT</option><option value="CECT">CECT</option><option value="HRCT">HRCT</option><option value="CT Angiography">CT Angiography</option><option value="CT Urography">CT Urography</option></select></div>
+            <div class="fg"><label for="ct-region" class="req">Region</label><select id="ct-region" name="ct-region" onchange="ctUpdateRegion()"><option value="">Select</option></select></div>
+            <div class="fg"><label for="ct-study" class="req">Study</label><select id="ct-study" name="ct-study" onchange="ctUpdateStudy()"><option value="">Select</option></select></div>
+            <div id="ct-other-div" class="fg hidden"><label for="ct-other">Other / Specify</label><input id="ct-other" name="ct-other" placeholder="Specify scan details"></div>
           </div>
         </div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding:14px 18px; background:#fff; border-radius:12px; border:1px solid #e1e8f2; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-        <div style="font-size:0.75rem; color:#64748b; font-weight:500; font-style:italic;">
-          <i class="fas fa-info-circle" style="color:#3b82f6; margin-right:5px;"></i>
-          Cashless service authorized by GMC &amp; AH Rajouri.<br>No GR should be collected from the patient.
+
+      <div class="dm-action-bar">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div class="dm-action-btns">
+            <button type="button" class="dm-btn-clear" onclick="ctReset()"><i class="far fa-trash-alt"></i> Clear</button>
+            <button type="button" class="dm-btn-save" onclick="ctSubmit()" title="Save without printing"><i class="far fa-save"></i> Save Only</button>
+            <button type="button" class="dm-btn-print" onclick="ctSaveAndPrint()"><i class="fas fa-print"></i> Save &amp; Print</button>
+          </div>
+          <div id="ct-err" class="err" style="text-align:left;margin:0;font-size:12px;"></div>
         </div>
-        <div style="display:flex; gap:10px;">
-          <button class="f-btn red" onclick="ctReset()"><i class="fas fa-undo"></i> <span>Clear</span></button>
-          <button class="f-btn orange" onclick="ctSubmit()"><i class="fas fa-save"></i> <span>Save</span></button>
-          <button class="f-btn green" onclick="ctPrint()"><i class="fas fa-print"></i> <span>Print</span></button>
+        <div class="dm-footer-note" style="justify-content:flex-end;text-align:right;line-height:1.35;">
+          <span class="dm-info-dot"><i class="fas fa-info"></i></span>
+          <span>Cashless service authorized by GMC &amp; AH Rajouri.<br>No GR should be collected from the patient.</span>
         </div>
       </div>
-      <div id="ct-err" class="err"></div>
     </div>
 
-    <!-- REPORT TRACKING VIEW -->
     <div id="ct-view-tracking" class="hidden">
-      <div class="st no-print" style="color:#7029B5">Report Tracking</div>
+      <div class="st no-print">Report Tracking</div>
       <div class="sr no-print">
         <input id="ct-track-search" name="ct-track-search" placeholder="Search Reg ID / Name" oninput="ctFilterTracking()">
         <select id="ct-track-filt" name="ct-track-filt" onchange="ctFilterTracking()">
@@ -2683,9 +2720,8 @@ document.addEventListener('DOMContentLoaded', function() {
       </table>
     </div>
 
-    <!-- RECORDS VIEW -->
     <div id="ct-view-records" class="hidden">
-      <div class="st no-print" style="color:#7029B5">Daily &amp; Monthly Records</div>
+      <div class="st no-print">Daily &amp; Monthly Records</div>
       <div class="sr no-print" style="flex-wrap:wrap;">
         <div style="display:flex; gap:10px; align-items:center;">
           <label for="ct-rec-date" style="font-weight:600; font-size:0.85rem;">Date:</label><input type="date" id="ct-rec-date" name="ct-rec-date" onchange="ctFilterRecords()">
@@ -2693,7 +2729,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div style="display:flex; gap:10px; flex:1;">
           <input type="text" id="ct-rec-search" name="ct-rec-search" placeholder="Reg ID / Patient Name" oninput="ctFilterRecords()">
-          <button class="btn" style="background-color:#7029B5; color:white; flex-shrink:0;" onclick="ctPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
+          <button class="btn bb" style="flex-shrink:0;" onclick="ctPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
         </div>
       </div>
       <table class="no-print">
@@ -2705,65 +2741,73 @@ document.addEventListener('DOMContentLoaded', function() {
 
   <!-- OUTSOURCE -->
   <div id="out" class="card hidden" style="border:none; box-shadow:none; background:transparent; padding:0;">
-    <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
-      <button class="btn bb" style="height:36px; padding:0 15px; border-radius:10px; background:#dc2626; display:flex; align-items:center; gap:10px; color:#fff; border:none; box-shadow: 0 4px 10px rgba(220,38,38,0.25);">
-        <i class="fas fa-file-export" style="font-size:1rem;"></i> <span style="font-weight:700; letter-spacing:0.5px; font-size:0.8rem;">OUTSOURCE MANAGEMENT</span>
-      </button>
-      <div style="display:flex; gap:10px;">
-        <button id="btn-out-issue" class="btn bg" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showOutView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
-        <button id="btn-out-tracking" class="btn bp" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showOutView('tracking')"><i class="fas fa-route"></i> Tracking</button>
-        <button id="btn-out-records" class="btn bp" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showOutView('records')"><i class="fas fa-book"></i> Records</button>
+    <div class="dia-top-bar">
+      <div class="dm-brand-group">
+        <div class="dm-brand" title="Outsource">
+          <i class="fas fa-flask" style="color:#7029B5;font-size:20px;"></i>
+        </div>
+        <button id="btn-out-issue" class="dm-nav-btn dia-nav-active" onclick="showOutView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
+        <div class="dm-order-pill" title="Auto-generated on Save"><i class="far fa-calendar-alt" style="color:#64748B;"></i> Order No: <strong id="out-ono-badge">—</strong></div>
+      </div>
+      <div class="dm-nav-tabs">
+        <button id="btn-out-tracking" class="dm-nav-btn" onclick="showOutView('tracking')"><i class="fas fa-route"></i> Tracking</button>
+        <button id="btn-out-records" class="dm-nav-btn" onclick="showOutView('records')"><i class="fas fa-save"></i> Records</button>
       </div>
     </div>
 
     <!-- ISSUE ORDER VIEW -->
-    <div id="out-view-issue">
-      <div class="form-grid">
-        <div class="dia-card">
-          <div class="dia-card-h blue" onclick="diaToggleCard(this)"><i class="fas fa-user"></i> <span>Patient Details</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px"><label for="out-reg" class="req">Reg ID</label><input type="number" id="out-reg" name="out-reg" placeholder="Registration ID" style="height:36px;"></div>
-            <div class="fg" style="margin-bottom:10px"><label for="out-name" class="req">Patient Name</label><input id="out-name" name="out-name" placeholder="Patient Name" style="height:36px;"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-              <div class="fg"><label for="out-age" class="req">Age</label><input type="number" id="out-age" name="out-age" placeholder="Age" style="height:36px;"></div>
-              <div class="fg"><label for="out-sex" class="req">Sex</label><select id="out-sex" name="out-sex" style="height:36px;"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+    <div id="out-view-issue" class="dm-view">
+      <input type="hidden" id="out-ono" name="out-ono">
+      <div class="dm-3col-mod">
+        <div class="v2-card">
+          <div class="v2-card-h"><span class="v2-card-h-left"><i class="fas fa-user"></i> Patient Details</span></div>
+          <div class="v2-card-b">
+            <div class="fg"><label for="out-reg" class="req">Registration ID</label><input type="text" id="out-reg" name="out-reg" placeholder="Enter Registration ID"></div>
+            <div class="fg"><label for="out-name" class="req">Patient Name</label><input id="out-name" name="out-name" placeholder="Enter Patient Name"></div>
+            <div class="v2-date-cycle-row">
+              <div class="fg"><label for="out-age" class="req">Age</label><input type="number" id="out-age" name="out-age" placeholder="Age" min="0"></div>
+              <div class="fg"><label for="out-sex" class="req">Sex</label><select id="out-sex" name="out-sex"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
             </div>
-            <div style="flex:1"></div>
           </div>
         </div>
-        <div class="dia-card">
-          <div class="dia-card-h green" onclick="diaToggleCard(this)"><i class="fas fa-clipboard-list"></i> <span>Order Details</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px"><label for="out-ono">Order No</label><input id="out-ono" name="out-ono" readonly placeholder="Auto-generated" style="height:36px;"></div>
-            <div class="fg" style="margin-bottom:10px"><label for="out-date" class="req">Order Date</label><input type="date" id="out-date" name="out-date" style="height:36px;"></div>
-            <div style="flex:1"></div>
+        <div class="v2-card">
+          <div class="v2-card-h"><span class="v2-card-h-left"><i class="far fa-clipboard"></i> Order Details</span></div>
+          <div class="v2-card-b">
+            <div class="fg"><label for="out-date" class="req">Order Date</label><input type="date" id="out-date" name="out-date" onchange="var e=document.getElementById('out-ono');if(e){e.value=genOrderNo('OUT',this.value);outSyncOrderBadge();}"></div>
+            <div class="dm-info-tile">
+              <span>Order Preview</span>
+              <strong id="out-ono-preview">—</strong>
+              <small>Issued To: <b>Dr Lal Path Lab Rajouri</b></small>
+            </div>
           </div>
         </div>
-        <div class="dia-card">
-          <div class="dia-card-h purple" onclick="diaToggleCard(this)"><i class="fas fa-flask"></i> <span>Investigation</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px"><label for="out-test" class="req">Test Name</label><input id="out-test" name="out-test" placeholder="Enter test name" style="height:36px;"></div>
-            <div class="fg"><label for="out-vendor">Lab Name</label><input id="out-vendor" name="out-vendor" readonly value="Hillmax Lab Rajouri" style="height:36px;"></div>
+        <div class="v2-card">
+          <div class="v2-card-h"><span class="v2-card-h-left"><i class="fas fa-flask"></i> Investigation</span></div>
+          <div class="v2-card-b">
+            <div class="fg"><label for="out-test" class="req">Test Name</label><input id="out-test" name="out-test" placeholder="Enter test name"></div>
+            <div class="fg"><label for="out-vendor">Lab Name</label><input id="out-vendor" name="out-vendor" readonly value="Dr Lal Path Lab Rajouri"></div>
           </div>
         </div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding:14px 18px; background:#fff; border-radius:12px; border:1px solid #e1e8f2; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-        <div style="font-size:0.75rem; color:#64748b; font-weight:500; font-style:italic;">
-          <i class="fas fa-info-circle" style="color:#3b82f6; margin-right:5px;"></i>
-          Cashless service authorized by GMC &amp; AH Rajouri.<br>No payment should be collected from the patient.
+
+      <div class="dm-action-bar">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div class="dm-action-btns">
+            <button type="button" class="dm-btn-clear" onclick="outReset()"><i class="far fa-trash-alt"></i> Clear</button>
+            <button type="button" class="dm-btn-save" onclick="outSubmit()" title="Save without printing"><i class="far fa-save"></i> Save Only</button>
+            <button type="button" class="dm-btn-print" onclick="outSaveAndPrint()"><i class="fas fa-print"></i> Save &amp; Print</button>
+          </div>
+          <div id="out-err" class="err" style="text-align:left;margin:0;font-size:12px;"></div>
         </div>
-        <div style="display:flex; gap:10px;">
-          <button class="f-btn red" onclick="outReset()"><i class="fas fa-undo"></i> <span>Clear</span></button>
-          <button class="f-btn orange" onclick="outSubmit()"><i class="fas fa-save"></i> <span>Save</span></button>
-          <button class="f-btn green" onclick="outPrint()"><i class="fas fa-print"></i> <span>Print</span></button>
+        <div class="dm-footer-note" style="justify-content:flex-end;text-align:right;line-height:1.35;">
+          <span class="dm-info-dot"><i class="fas fa-info"></i></span>
+          <span>Cashless service authorized by GMC &amp; AH Rajouri.<br>No payment should be collected from the patient.</span>
         </div>
       </div>
-      <div id="out-err" class="err"></div>
     </div>
 
-    <!-- REPORT TRACKING VIEW -->
     <div id="out-view-tracking" class="hidden">
-      <div class="st no-print" style="color:#7029B5">Report Tracking</div>
+      <div class="st no-print">Report Tracking</div>
       <div class="sr no-print">
         <input id="out-track-search" name="out-track-search" placeholder="Search Reg ID / Name" oninput="outFilterTracking()">
         <select id="out-track-filt" name="out-track-filt" onchange="outFilterTracking()">
@@ -2778,9 +2822,8 @@ document.addEventListener('DOMContentLoaded', function() {
       </table>
     </div>
 
-    <!-- RECORDS VIEW -->
     <div id="out-view-records" class="hidden">
-      <div class="st no-print" style="color:#7029B5">Daily &amp; Monthly Records</div>
+      <div class="st no-print">Daily &amp; Monthly Records</div>
       <div class="sr no-print" style="flex-wrap:wrap;">
         <div style="display:flex; gap:10px; align-items:center;">
           <label for="out-rec-date" style="font-weight:600; font-size:0.85rem;">Date:</label><input type="date" id="out-rec-date" name="out-rec-date" onchange="outFilterRecords()">
@@ -2788,7 +2831,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div style="display:flex; gap:10px; flex:1;">
           <input type="text" id="out-rec-search" name="out-rec-search" placeholder="Reg ID / Patient Name" oninput="outFilterRecords()">
-          <button class="btn" style="background-color:#7029B5; color:white; flex-shrink:0;" onclick="outPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
+          <button class="btn bb" style="flex-shrink:0;" onclick="outPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
         </div>
       </div>
       <table class="no-print">
@@ -2800,66 +2843,73 @@ document.addEventListener('DOMContentLoaded', function() {
 
   <!-- IN-HOUSE -->
   <div id="in" class="card hidden" style="border:none; box-shadow:none; background:transparent; padding:0;">
-    <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
-      <button class="btn bb" style="height:36px; padding:0 15px; border-radius:10px; background:#dc2626; display:flex; align-items:center; gap:10px; color:#fff; border:none; box-shadow: 0 4px 10px rgba(220,38,38,0.25);">
-        <i class="fas fa-hospital" style="font-size:1rem;"></i> <span style="font-weight:700; letter-spacing:0.5px; font-size:0.8rem;">IN-HOUSE MANAGEMENT</span>
-      </button>
-      <div style="display:flex; gap:10px;">
-        <button id="btn-in-issue" class="btn bg" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showInView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
-        <button id="btn-in-tracking" class="btn bp" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showInView('tracking')"><i class="fas fa-route"></i> Tracking</button>
-        <button id="btn-in-records" class="btn bp" style="height:38px; padding:0 15px; border-radius:8px; border:none; font-weight:700; font-size:0.75rem; display:flex; align-items:center; gap:8px;" onclick="showInView('records')"><i class="fas fa-book"></i> Records</button>
+    <div class="dia-top-bar">
+      <div class="dm-brand-group">
+        <div class="dm-brand" title="In-House">
+          <i class="fas fa-hospital" style="color:#7029B5;font-size:20px;"></i>
+        </div>
+        <button id="btn-in-issue" class="dm-nav-btn dia-nav-active" onclick="showInView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
+        <div class="dm-order-pill" title="Auto-generated on Save"><i class="far fa-calendar-alt" style="color:#64748B;"></i> Order No: <strong id="in-ono-badge">—</strong></div>
+      </div>
+      <div class="dm-nav-tabs">
+        <button id="btn-in-tracking" class="dm-nav-btn" onclick="showInView('tracking')"><i class="fas fa-route"></i> Tracking</button>
+        <button id="btn-in-records" class="dm-nav-btn" onclick="showInView('records')"><i class="fas fa-save"></i> Records</button>
       </div>
     </div>
 
     <!-- ISSUE ORDER VIEW -->
-    <div id="in-view-issue">
-      <div class="form-grid">
-        <div class="dia-card">
-          <div class="dia-card-h blue" onclick="diaToggleCard(this)"><i class="fas fa-user"></i> <span>Patient Details</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px"><label for="in-reg" class="req">Reg ID</label><input type="number" id="in-reg" name="in-reg" placeholder="Registration ID" style="height:36px;"></div>
-            <div class="fg" style="margin-bottom:10px"><label for="in-name" class="req">Patient Name</label><input id="in-name" name="in-name" placeholder="Patient Name" style="height:36px;"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-              <div class="fg"><label for="in-age" class="req">Age</label><input type="number" id="in-age" name="in-age" placeholder="Age" style="height:36px;"></div>
-              <div class="fg"><label for="in-sex" class="req">Sex</label><select id="in-sex" name="in-sex" style="height:36px;"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+    <div id="in-view-issue" class="dm-view">
+      <input type="hidden" id="in-ono" name="in-ono">
+      <div class="dm-3col-mod">
+        <div class="v2-card">
+          <div class="v2-card-h"><span class="v2-card-h-left"><i class="fas fa-user"></i> Patient Details</span></div>
+          <div class="v2-card-b">
+            <div class="fg"><label for="in-reg" class="req">Registration ID</label><input type="text" id="in-reg" name="in-reg" placeholder="Enter Registration ID"></div>
+            <div class="fg"><label for="in-name" class="req">Patient Name</label><input id="in-name" name="in-name" placeholder="Enter Patient Name"></div>
+            <div class="v2-date-cycle-row">
+              <div class="fg"><label for="in-age" class="req">Age</label><input type="number" id="in-age" name="in-age" placeholder="Age" min="0"></div>
+              <div class="fg"><label for="in-sex" class="req">Sex</label><select id="in-sex" name="in-sex"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
             </div>
-            <div style="flex:1"></div>
           </div>
         </div>
-        <div class="dia-card">
-          <div class="dia-card-h green" onclick="diaToggleCard(this)"><i class="fas fa-clipboard-list"></i> <span>Order Details</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px"><label for="in-ono">Order No</label><input id="in-ono" name="in-ono" readonly placeholder="Auto-generated" style="height:36px;"></div>
-            <div class="fg" style="margin-bottom:10px"><label for="in-date" class="req">Order Date</label><input type="date" id="in-date" name="in-date" style="height:36px;"></div>
-            <div style="flex:1"></div>
+        <div class="v2-card">
+          <div class="v2-card-h"><span class="v2-card-h-left"><i class="far fa-clipboard"></i> Order Details</span></div>
+          <div class="v2-card-b">
+            <div class="fg"><label for="in-date" class="req">Order Date</label><input type="date" id="in-date" name="in-date" onchange="var e=document.getElementById('in-ono');if(e){e.value=genOrderNo('IN',this.value);inSyncOrderBadge();}"></div>
+            <div class="dm-info-tile">
+              <span>Order Preview</span>
+              <strong id="in-ono-preview">—</strong>
+              <small>In-House Dept Investigation &bull; AB-PMJAY</small>
+            </div>
           </div>
         </div>
-        <div class="dia-card">
-          <div class="dia-card-h purple" onclick="diaToggleCard(this)"><i class="fas fa-microscope"></i> <span>Investigation</span></div>
-          <div class="dia-card-b" style="background: #fdf2f8;">
-            <div class="fg" style="margin-bottom:10px"><label for="in-test" class="req">Test Name</label><input id="in-test" name="in-test" placeholder="Enter test name" style="height:36px;"></div>
-            <div class="fg"><label for="in-dept" class="req">Department</label><select id="in-dept" name="in-dept" style="height:36px;"><option value="">Select</option><option>Pathology</option><option>Biochemistry</option><option>Microbiology</option><option>Radiology</option></select></div>
-            <div style="flex:1"></div>
+        <div class="v2-card">
+          <div class="v2-card-h"><span class="v2-card-h-left"><i class="fas fa-microscope"></i> Investigation</span></div>
+          <div class="v2-card-b">
+            <div class="fg"><label for="in-test" class="req">Test Name</label><input id="in-test" name="in-test" placeholder="Enter test name"></div>
+            <div class="fg"><label for="in-dept" class="req">Department</label><select id="in-dept" name="in-dept"><option value="">Select</option><option>Pathology</option><option>Biochemistry</option><option>Microbiology</option><option>Radiology</option></select></div>
           </div>
         </div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding:14px 18px; background:#fff; border-radius:12px; border:1px solid #e1e8f2; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
-        <div style="font-size:0.75rem; color:#64748b; font-weight:500; font-style:italic;">
-          <i class="fas fa-info-circle" style="color:#3b82f6; margin-right:5px;"></i>
-          Cashless service authorized by GMC &amp; AH Rajouri.<br>No payment should be collected from the patient.
+
+      <div class="dm-action-bar">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div class="dm-action-btns">
+            <button type="button" class="dm-btn-clear" onclick="inReset()"><i class="far fa-trash-alt"></i> Clear</button>
+            <button type="button" class="dm-btn-save" onclick="inSubmit()" title="Save without printing"><i class="far fa-save"></i> Save Only</button>
+            <button type="button" class="dm-btn-print" onclick="inSaveAndPrint()"><i class="fas fa-print"></i> Save &amp; Print</button>
+          </div>
+          <div id="in-err" class="err" style="text-align:left;margin:0;font-size:12px;"></div>
         </div>
-        <div style="display:flex; gap:10px;">
-          <button class="f-btn red" onclick="inReset()"><i class="fas fa-undo"></i> <span>Clear</span></button>
-          <button class="f-btn orange" onclick="inSubmit()"><i class="fas fa-save"></i> <span>Save</span></button>
-          <button class="f-btn green" onclick="inPrint()"><i class="fas fa-print"></i> <span>Print</span></button>
+        <div class="dm-footer-note" style="justify-content:flex-end;text-align:right;line-height:1.35;">
+          <span class="dm-info-dot"><i class="fas fa-info"></i></span>
+          <span>Cashless service authorized by GMC &amp; AH Rajouri.<br>No payment should be collected from the patient.</span>
         </div>
       </div>
-      <div id="in-err" class="err"></div>
     </div>
 
-    <!-- REPORT TRACKING VIEW -->
     <div id="in-view-tracking" class="hidden">
-      <div class="st no-print" style="color:#7029B5">Report Tracking</div>
+      <div class="st no-print">Report Tracking</div>
       <div class="sr no-print">
         <input id="in-track-search" name="in-track-search" placeholder="Search Reg ID / Name" oninput="inFilterTracking()">
         <select id="in-track-filt" name="in-track-filt" onchange="inFilterTracking()">
@@ -2874,9 +2924,8 @@ document.addEventListener('DOMContentLoaded', function() {
       </table>
     </div>
 
-    <!-- RECORDS VIEW -->
     <div id="in-view-records" class="hidden">
-      <div class="st no-print" style="color:#7029B5">Daily &amp; Monthly Records</div>
+      <div class="st no-print">Daily &amp; Monthly Records</div>
       <div class="sr no-print" style="flex-wrap:wrap;">
         <div style="display:flex; gap:10px; align-items:center;">
           <label for="in-rec-date" style="font-weight:600; font-size:0.85rem;">Date:</label><input type="date" id="in-rec-date" name="in-rec-date" onchange="inFilterRecords()">
@@ -2884,7 +2933,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div style="display:flex; gap:10px; flex:1;">
           <input type="text" id="in-rec-search" name="in-rec-search" placeholder="Reg ID / Patient Name" oninput="inFilterRecords()">
-          <button class="btn" style="background-color:#7029B5; color:white; flex-shrink:0;" onclick="inPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
+          <button class="btn bb" style="flex-shrink:0;" onclick="inPrintRecords()"><i class="fas fa-print"></i> Print Report</button>
         </div>
       </div>
       <table class="no-print">
@@ -5065,6 +5114,34 @@ function selectOptions(sel, values) {
   });
 }
 
+function _syncModOno(prefix){
+  var ono = (document.getElementById(prefix + "-ono")||{}).value || "—";
+  var b = document.getElementById(prefix + "-ono-badge");
+  var p = document.getElementById(prefix + "-ono-preview");
+  if(b) b.textContent = ono;
+  if(p) p.textContent = ono;
+}
+function ctSyncOrderBadge(){ _syncModOno("ct"); }
+function outSyncOrderBadge(){ _syncModOno("out"); }
+function inSyncOrderBadge(){ _syncModOno("in"); }
+function ctSaveAndPrint(){
+  if(ctSubmit(true)){
+    ctPrint();
+    setTimeout(function(){ ctReset(); }, 150);
+  }
+}
+function outSaveAndPrint(){
+  if(outSubmit(true)){
+    outPrint();
+    setTimeout(function(){ outReset(); }, 150);
+  }
+}
+function inSaveAndPrint(){
+  if(inSubmit(true)){
+    inPrint();
+    setTimeout(function(){ inReset(); }, 150);
+  }
+}
 function showCtView(v) {
   ["issue", "tracking", "records"].forEach(x => {
     var view = document.getElementById("ct-view-" + x);
@@ -5073,10 +5150,7 @@ function showCtView(v) {
       if(x === v) view.classList.remove("hidden");
       else view.classList.add("hidden");
     }
-    if(btn) {
-      if(x === v) { btn.classList.remove("bp"); btn.classList.add("bg"); }
-      else { btn.classList.remove("bg"); btn.classList.add("bp"); }
-    }
+    if(btn) { btn.classList.toggle("dia-nav-active", x === v); }
   });
   if(v === "tracking") ctFilterTracking();
   if(v === "records") ctFilterRecords();
@@ -5084,7 +5158,8 @@ function showCtView(v) {
 
 function ctInit(){
   document.getElementById("ct-date").value=today();
-  if(!document.getElementById("ct-ono").value) document.getElementById("ct-ono").value=genOrderNo("CT");
+  if(!document.getElementById("ct-ono").value) document.getElementById("ct-ono").value=genOrderNo("CT"); ctSyncOrderBadge();
+  ctSyncOrderBadge();
   ctPopulateRegions(Object.keys(ctHierarchy));
   showCtView("issue");
 }
@@ -5178,7 +5253,7 @@ function ctUpdateStudy() {
   }
 }
 
-function ctSubmit(){
+function ctSubmit(keepForPrint){
   var err=document.getElementById("ct-err");
   var reg=document.getElementById("ct-reg").value.trim();
   var name=document.getElementById("ct-name").value.trim();
@@ -5193,7 +5268,7 @@ function ctSubmit(){
   
   if(!reg||!name||!sex||!type||!region||!study){
     err.textContent="[Warning] Please fill all required fields.";
-    return;
+    return false;
   }
   var data=getLS("ct_data");
   var finalOno=genOrderNo("CT", date);
@@ -5201,9 +5276,10 @@ function ctSubmit(){
   data.push(rec);setLS("ct_data",data);
   commitOrderNo("CT", finalOno);
   pspSaveCloud("psp_ct_orders", finalOno, rec);
+  var onoEl = document.getElementById("ct-ono"); if(onoEl) onoEl.value = finalOno; ctSyncOrderBadge();
   err.textContent="";
-  ctReset();
-  alert("[Saved] CT order "+finalOno+" saved!");
+  if(!keepForPrint){ ctReset(); alert("[Saved] CT order "+finalOno+" saved!"); }
+  return true;
 }
 
 function ctReset(){
@@ -5213,7 +5289,7 @@ function ctReset(){
   document.getElementById("ct-type").value="";
   document.getElementById("ct-region").innerHTML="<option value=\"\">-- Select --</option>";
   document.getElementById("ct-study").innerHTML="<option value=\"\">-- Select --</option>";
-  document.getElementById("ct-ono").value=genOrderNo("CT");
+  document.getElementById("ct-ono").value=genOrderNo("CT"); ctSyncOrderBadge();
   document.getElementById("ct-err").textContent="";
   document.getElementById("ct-other-div").classList.add("hidden");
   ctPopulateRegions(Object.keys(ctHierarchy));
@@ -5411,10 +5487,7 @@ function showOutView(v) {
       if(x === v) view.classList.remove("hidden");
       else view.classList.add("hidden");
     }
-    if(btn) {
-      if(x === v) { btn.classList.remove("bp"); btn.classList.add("bg"); }
-      else { btn.classList.remove("bg"); btn.classList.add("bp"); }
-    }
+    if(btn) { btn.classList.toggle("dia-nav-active", x === v); }
   });
   if(v === "tracking") outFilterTracking();
   if(v === "records") outFilterRecords();
@@ -5422,14 +5495,15 @@ function showOutView(v) {
 
 function outInit(){
   document.getElementById("out-date").value=today();
-  if(!document.getElementById("out-ono").value) document.getElementById("out-ono").value=genOrderNo("OUT");
-  document.getElementById("out-vendor").value="Hillmax Lab Rajouri";
+  if(!document.getElementById("out-ono").value) document.getElementById("out-ono").value=genOrderNo("OUT"); outSyncOrderBadge();
+  outSyncOrderBadge();
+  document.getElementById("out-vendor").value="Dr Lal Path Lab Rajouri";
   showOutView("issue");
 }
 
 function outSetVendor(){}
 
-function outSubmit(){
+function outSubmit(keepForPrint){
   var err=document.getElementById("out-err");
   var reg=document.getElementById("out-reg").value.trim();
   var name=document.getElementById("out-name").value.trim();
@@ -5439,23 +5513,24 @@ function outSubmit(){
   var vendor=document.getElementById("out-vendor").value.trim();
   var ono=document.getElementById("out-ono").value;
   var date=document.getElementById("out-date").value;
-  if(!reg||!name||!sex||!test){err.textContent="[Warning] Please fill all required fields.";return;}
+  if(!reg||!name||!sex||!test){err.textContent="[Warning] Please fill all required fields.";return false;}
   var data=getLS("out_data");
   var finalOno=genOrderNo("OUT", date);
   var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,test:test,vendor:vendor,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("out_data",data);
   commitOrderNo("OUT", finalOno);
   pspSaveCloud("psp_out_orders", finalOno, rec);
+  var onoEl = document.getElementById("out-ono"); if(onoEl) onoEl.value = finalOno; outSyncOrderBadge();
   err.textContent="";
-  outReset();
-  alert("[Saved] Outsource order "+finalOno+" saved!");
+  if(!keepForPrint){ outReset(); alert("[Saved] Outsource order "+finalOno+" saved!"); }
+  return true;
 }
 
 function outReset(){
   ["out-reg","out-name","out-age","out-test"].forEach(x=>{var e=document.getElementById(x);if(e)e.value="";});
   document.getElementById("out-date").value=today();
   document.getElementById("out-sex").value="";
-  document.getElementById("out-ono").value=genOrderNo("OUT");
+  document.getElementById("out-ono").value=genOrderNo("OUT"); outSyncOrderBadge();
   document.getElementById("out-err").textContent="";
 }
 
@@ -5515,7 +5590,7 @@ function outPrint(){
   var age=document.getElementById("out-age").value.trim();
   var sex=document.getElementById("out-sex").value.trim();
   var test=document.getElementById("out-test").value;
-  var vendor=document.getElementById("out-vendor").value || "Hillmax Lab Rajouri";
+  var vendor=document.getElementById("out-vendor").value || "Dr Lal Path Lab Rajouri";
   var ono=document.getElementById("out-ono").value;
   var date=document.getElementById("out-date").value;
   if(!reg||!name||!sex||!test){alert("[Warning] Please fill all required fields before printing.");return;}
@@ -5608,10 +5683,7 @@ function showInView(v) {
       if(x === v) view.classList.remove("hidden");
       else view.classList.add("hidden");
     }
-    if(btn) {
-      if(x === v) { btn.classList.remove("bp"); btn.classList.add("bg"); }
-      else { btn.classList.remove("bg"); btn.classList.add("bp"); }
-    }
+    if(btn) { btn.classList.toggle("dia-nav-active", x === v); }
   });
   if(v === "tracking") inFilterTracking();
   if(v === "records") inFilterRecords();
@@ -5619,13 +5691,14 @@ function showInView(v) {
 
 function inInit(){
   document.getElementById("in-date").value=today();
-  if(!document.getElementById("in-ono").value) document.getElementById("in-ono").value=genOrderNo("IN");
+  if(!document.getElementById("in-ono").value) document.getElementById("in-ono").value=genOrderNo("IN"); inSyncOrderBadge();
+  inSyncOrderBadge();
   showInView("issue");
 }
 
 function inAddDept(){}
 
-function inSubmit(){
+function inSubmit(keepForPrint){
   var err=document.getElementById("in-err");
   var reg=document.getElementById("in-reg").value.trim();
   var name=document.getElementById("in-name").value.trim();
@@ -5635,16 +5708,17 @@ function inSubmit(){
   var dept=document.getElementById("in-dept").value;
   var ono=document.getElementById("in-ono").value;
   var date=document.getElementById("in-date").value;
-  if(!reg||!name||!sex||!test||!dept){err.textContent="[Warning] Please fill all required fields.";return;}
+  if(!reg||!name||!sex||!test||!dept){err.textContent="[Warning] Please fill all required fields.";return false;}
   var data=getLS("in_data");
   var finalOno=genOrderNo("IN", date);
   var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,test:test,dept:dept,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("in_data",data);
   commitOrderNo("IN", finalOno);
   pspSaveCloud("psp_in_orders", finalOno, rec);
+  var onoEl = document.getElementById("in-ono"); if(onoEl) onoEl.value = finalOno; inSyncOrderBadge();
   err.textContent="";
-  inReset();
-  alert("[Saved] In-House order "+finalOno+" saved!");
+  if(!keepForPrint){ inReset(); alert("[Saved] In-House order "+finalOno+" saved!"); }
+  return true;
 }
 
 function inReset(){
@@ -5652,7 +5726,7 @@ function inReset(){
   document.getElementById("in-date").value=today();
   document.getElementById("in-sex").value="";
   document.getElementById("in-dept").value="";
-  document.getElementById("in-ono").value=genOrderNo("IN");
+  document.getElementById("in-ono").value=genOrderNo("IN"); inSyncOrderBadge();
   document.getElementById("in-err").textContent="";
 }
 
