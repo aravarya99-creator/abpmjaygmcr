@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Verification | GMC &amp; AH Rajouri — AB-PMJAY</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="js/config/firebase.config.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', Arial, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; padding: 16px; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; }
+  .card { width: 100%; max-width: 560px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); border: 1.5px solid #e2e8f0; overflow: hidden; margin-top: 12px; }
+  .hdr { background: linear-gradient(90deg, #1e3a8a, #7f47b6); color: #fff; padding: 18px 20px; text-align: center; }
+  .hdr h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.4px; }
+  .hdr p { font-size: 0.78rem; opacity: 0.9; margin-top: 3px; }
+  .body { padding: 20px; }
+  .status-box { border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; border: 1.5px solid; }
+  .status-box.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .status-box.bad { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+  .status-box.warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+  .status-box.loading { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+  .s-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .s-title { font-size: 1rem; font-weight: 800; }
+  .s-sub { font-size: 0.78rem; margin-top: 2px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+  .grid div span { display: block; font-size: 0.68rem; color: #64748b; text-transform: uppercase; font-weight: 700; }
+  .grid div strong { font-size: 0.86rem; color: #0f172a; word-break: break-word; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
+  th { background: #1e3a8a; color: #fff; padding: 8px 10px; text-align: left; font-size: 0.74rem; text-transform: uppercase; }
+  td { padding: 8px 10px; border-top: 1px solid #e2e8f0; }
+  .note { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 0.75rem; font-weight: 600; border-radius: 8px; padding: 10px 12px; margin-top: 14px; text-align: center; }
+  .ftr { padding: 12px 20px; border-top: 1px solid #e2e8f0; font-size: 0.72rem; color: #64748b; text-align: center; background: #f8fafc; }
+  .search-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search-row input { flex: 1; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; }
+  .search-row button { padding: 10px 16px; border: none; border-radius: 8px; background: #1e3a8a; color: #fff; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="hdr">
+    <h1>GOVERNMENT MEDICAL COLLEGE &amp; AH RAJOURI</h1>
+    <p>AB-PMJAY Unit &bull; Official Order Verification</p>
+  </div>
+  <div class="body">
+    <form class="search-row" onsubmit="event.preventDefault(); var v=document.getElementById('qOrder').value.trim(); if(v){ location.search='?order='+encodeURIComponent(v); }">
+      <input id="qOrder" placeholder="Enter Order No (e.g. DIA/2026/12/001)">
+      <button type="submit">Verify</button>
+    </form>
+    <div id="result">
+      <div class="status-box loading">
+        <div class="s-icon">&#8987;</div>
+        <div>
+          <div class="s-title">Verifying order...</div>
+          <div class="s-sub">Please wait while we check official records.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr">
+    Computer Generated Verification &bull; Patient Services Portal MIS &bull; AB-PMJAY GMC Rajouri
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtDMY(v){
+    var s = String(v || '').trim();
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? (m[3]+'-'+m[2]+'-'+m[1]) : (s || '—');
+  }
+  function docIdOf(ono){
+    return String(ono || '').trim().replace(/[\/\\#?\[\]]/g, '_');
+  }
+  function setBox(cls, icon, title, sub, extra){
+    document.getElementById('result').innerHTML =
+      '<div class="status-box '+cls+'"><div class="s-icon">'+icon+'</div><div><div class="s-title">'+esc(title)+'</div><div class="s-sub">'+esc(sub)+'</div></div></div>' + (extra || '');
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var orderNo = (params.get('order') || '').trim();
+  if (orderNo) document.getElementById('qOrder').value = orderNo;
+
+  if (!orderNo) {
+    setBox('warn', '&#9888;', 'Enter an Order Number', 'Scan a printed order QR code or type the Order No above to verify.');
+    return;
+  }
+
+  var SOURCES = [
+    { prefix: 'DIA/', mod: 'Dialysis Medicine Supply Order', col: 'psp_dialysis_orders', ls: 'dia_data' },
+    { prefix: 'CT/',  mod: 'CT Scan Authorization Order',    col: 'psp_ct_orders',       ls: 'ct_data' },
+    { prefix: 'OUT/', mod: 'Outsource Investigation Order',  col: 'psp_out_orders',      ls: 'out_data' },
+    { prefix: 'IN/',  mod: 'In-House Investigation Order',   col: 'psp_in_orders',       ls: 'in_data' }
+  ];
+
+  function renderOrder(rec, modName, sourceLabel){
+    var cancelled = rec.status === 'cancelled';
+    var q = (rec.qtys && typeof rec.qtys === 'object') ? rec.qtys : {};
+    var rows = [];
+    if (modName.indexOf('Dialysis') === 0) {
+      rows.push(['Dialyzer FX8', q.fx8 != null ? q.fx8 : 1]);
+      rows.push(['Tubing Set', q.tubing != null ? q.tubing : 1]);
+      rows.push(['Bi Carb HD Solution', q.bicarb != null ? q.bicarb : 1]);
+      if (rec.nepro) rows.push(['Bi-Bag Powder (Nepro)', q.bag != null ? q.bag : 1]);
+      if (rec.fres) rows.push(['Bi-Bag Powder (Fresenius)', q.bag != null ? q.bag : 1]);
+      if (rec.av) rows.push(['AV Fistula Needle', q.av != null ? q.av : 1]);
+      if (rec.hep) rows.push(['Inj Heparin', q.hep != null ? q.hep : 1]);
+      if (Array.isArray(rec.extraItems)) {
+        rec.extraItems.forEach(function(it){ if (it && it.name) rows.push([it.name, it.qty || 1]); });
+      }
+    } else if (modName.indexOf('CT Scan') === 0) {
+      rows.push(['CT Type', rec.type || '—']);
+      rows.push(['Region', rec.region || '—']);
+      rows.push(['Study', rec.study || '—']);
+      if (rec.other) rows.push(['Specify', rec.other]);
+    } else if (modName.indexOf('Outsource') === 0) {
+      rows.push(['Investigation', rec.test || '—']);
+      rows.push(['Lab / Vendor', rec.vendor || 'Hillmax Lab Rajouri']);
+    } else {
+      rows.push(['Investigation', rec.test || '—']);
+      rows.push(['Department', rec.dept || '—']);
+    }
+
+    var tableHtml = '<table><thead><tr><th>Particulars</th><th>Details / Qty</th></tr></thead><tbody>'
+      + rows.map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td><b>'+esc(r[1])+'</b></td></tr>'; }).join('')
+      + '</tbody></table>';
+
+    var gridHtml = '<div class="grid">'
+      + '<div><span>Order No</span><strong>'+esc(rec.ono)+'</strong></div>'
+      + '<div><span>Order Date</span><strong>'+esc(fmtDMY(rec.date))+'</strong></div>'
+      + '<div><span>Patient Name</span><strong>'+esc(rec.name || '—')+'</strong></div>'
+      + '<div><span>Age / Sex</span><strong>'+esc((rec.age||'—')+' / '+(rec.sex||'—'))+'</strong></div>'
+      + '<div><span>Reg ID</span><strong>'+esc(rec.reg || '—')+'</strong></div>'
+      + (rec.pmjay ? '<div><span>PMJAY ID</span><strong>'+esc(rec.pmjay)+'</strong></div>' : '')
+      + (rec.admDate ? '<div><span>Admission Date</span><strong>'+esc(fmtDMY(rec.admDate))+'</strong></div>' : '')
+      + (rec.cycle ? '<div><span>Cycle No</span><strong>'+esc(rec.cycle)+' / 6</strong></div>' : '')
+      + (rec.tms ? '<div><span>TMS Check In</span><strong>'+(rec.tms==='yes'?'Yes':'No')+'</strong></div>' : '')
+      + '<div><span>Verified Via</span><strong>'+esc(sourceLabel)+'</strong></div>'
+      + '</div>';
+
+    var noteHtml = cancelled
+      ? ''
+      : '<div class="note">&#10004; Cashless service authorized under AB-PMJAY &bull; No payment should be collected from the patient.</div>';
+
+    if (cancelled) {
+      setBox('bad', '&#10006;', 'ORDER CANCELLED', 'This order ('+rec.ono+') was cancelled'+(rec.cancelReason?' — Reason: '+rec.cancelReason:'')+'.', gridHtml + tableHtml);
+    } else {
+      setBox('ok', '&#10004;', 'VERIFIED — VALID ORDER', modName, gridHtml + tableHtml + noteHtml);
+    }
+  }
+
+  function findLocal(){
+    for (var i = 0; i < SOURCES.length; i++) {
+      try {
+        var arr = JSON.parse(localStorage.getItem(SOURCES[i].ls) || '[]');
+        var hit = arr.find(function(x){ return x && String(x.ono || '').toUpperCase() === orderNo.toUpperCase(); });
+        if (hit) return { rec: hit, mod: SOURCES[i].mod };
+      } catch(e){}
+    }
+    return null;
+  }
+
+  var db = window.db || (window.GMCFirebase ? window.GMCFirebase.db : null);
+  var idKey = docIdOf(orderNo);
+  var candidates = SOURCES.filter(function(s){ return orderNo.toUpperCase().indexOf(s.prefix) === 0; });
+  if (!candidates.length) candidates = SOURCES;
+
+  if (db && typeof db.collection === 'function') {
+    var checks = candidates.map(function(s){
+      return db.collection(s.col).doc(idKey).get()
+        .then(function(doc){ return (doc && doc.exists) ? { rec: doc.data(), mod: s.mod } : null; })
+        .catch(function(){ return null; });
+    });
+    Promise.all(checks).then(function(results){
+      var found = results.find(Boolean);
+      if (found) {
+        renderOrder(found.rec, found.mod, 'Cloud Database');
+      } else {
+        var local = findLocal();
+        if (local) renderOrder(local.rec, local.mod, 'Local Browser Cache');
+        else setBox('bad', '&#10006;', 'Order Not Found', 'Order No "'+orderNo+'" was not found in the cloud database. Please ensure the order was saved and synced online.');
+      }
+    });
+  } else {
+    var localOnly = findLocal();
+    if (localOnly) renderOrder(localOnly.rec, localOnly.mod, 'Local Browser Cache');
+    else setBox('warn', '&#9888;', 'Cloud Database Unavailable', 'Could not reach Firestore to verify "'+orderNo+'". Please check your internet connection and try again.');
+  }
+})();
+</script>
+</body>
+</html>

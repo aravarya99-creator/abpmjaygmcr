@@ -855,6 +855,39 @@ table tr {
 .sum-box span { font-size: 0.68rem; color: #64748b; font-weight: 700; text-transform: uppercase; }
 tr.row-cancelled td { background: #fef2f2 !important; color: #991b1b; }
 tr.row-cancelled td:nth-child(1), tr.row-cancelled td:nth-child(3) { text-decoration: line-through; }
+/* SEARCHABLE COMBINED PATIENT PICKER */
+.dia-card.picker-card { overflow: visible; }
+.dia-card.picker-card .dia-card-h { border-radius: 10px 10px 0 0; }
+.dia-card.picker-card .dia-card-b { border-radius: 0 0 10px 10px; }
+.pat-picker-wrap { position: relative; }
+.pat-picker-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #fff;
+  border: 2px solid #16a34a;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+  z-index: 9999;
+}
+.pat-picker-item {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background 0.12s;
+}
+.pat-picker-item:last-child { border-bottom: none; }
+.pat-picker-item:hover { background: #f0fdf4; }
+.pat-picker-main { font-size: 0.8rem; font-weight: 700; color: #0f172a; line-height: 1.25; }
+.pat-picker-sub { font-size: 0.68rem; color: #64748b; font-weight: 600; margin-top: 2px; }
+.pat-picker-empty { padding: 12px; text-align: center; font-size: 0.78rem; color: #94a3b8; }
 </style>
 </head>
 <body>
@@ -943,14 +976,16 @@ document.addEventListener('DOMContentLoaded', function() {
     <div id="dia-view-issue">
       <div class="form-grid">
         <!-- PATIENT SELECTION -->
-        <div class="dia-card">
+        <div class="dia-card picker-card">
           <div class="dia-card-h blue" onclick="diaToggleCard(this)"><i class="fas fa-user"></i> <span>Patient Selection</span></div>
           <div class="dia-card-b" style="background: #fdf2f8;">
             <div class="fg" style="margin-bottom:10px">
-              <label for="dia-reg" class="req" style="color:#16a34a; font-weight:700;">Search Reg ID</label>
-              <div style="position:relative;">
-                <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:0.8rem;"></i>
-                <input type="text" inputmode="numeric" id="dia-reg" name="dia-reg" placeholder="Enter Reg ID" style="padding-left:35px; border:2px solid #16a34a; background-color:#F0FDF4; color:#166534; font-weight:bold; height:38px;" oninput="diaAutoFill()">
+              <label for="dia-reg" class="req" style="color:#16a34a; font-weight:700;">Select Patient (Name &mdash; Reg ID)</label>
+              <div class="pat-picker-wrap">
+                <i class="fas fa-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:0.8rem; pointer-events:none;"></i>
+                <input type="text" id="dia-reg" name="dia-reg" autocomplete="off" placeholder="Pick from list or search Name / Reg ID" style="padding-left:35px; padding-right:32px; border:2px solid #16a34a; background-color:#F0FDF4; color:#166534; font-weight:bold; height:38px;" onfocus="diaOpenPatPicker()" oninput="diaFilterPatPicker(); diaAutoFill();">
+                <i class="fas fa-chevron-down" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#16a34a; font-size:0.78rem; cursor:pointer;" onclick="diaTogglePatPicker()"></i>
+                <div id="dia-pat-picker" class="pat-picker-list hidden"></div>
               </div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px;">
@@ -1551,6 +1586,65 @@ document.addEventListener('DOMContentLoaded', function() {
   </div>
 </div>
 
+<!-- EDIT DIALYSIS ORDER MODAL -->
+<div id="edit-order-modal" class="psp-modal-ov hidden" onclick="if(event.target===this)closeEditOrderModal()">
+  <div class="psp-modal-card" style="max-width:600px;">
+    <div class="psp-modal-h">
+      <span><i class="fas fa-edit" style="margin-right:8px;"></i>Edit Dialysis Order</span>
+      <button class="psp-modal-close" type="button" onclick="closeEditOrderModal()">&times;</button>
+    </div>
+    <div class="psp-modal-b">
+      <div class="psp-info-grid">
+        <div><span>Order No</span><strong id="eom-ono">-</strong></div>
+        <div><span>Patient</span><strong id="eom-name">-</strong></div>
+        <div><span>Reg ID</span><strong id="eom-reg">-</strong></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:14px;">
+        <div class="fg" style="min-width:0;"><label for="eom-date" class="req">Order Date</label><input type="date" id="eom-date"></div>
+        <div class="fg" style="min-width:0;">
+          <label for="eom-cycle" class="req">Cycle No</label>
+          <select id="eom-cycle">
+            <option value="1">Cycle 1</option><option value="2">Cycle 2</option><option value="3">Cycle 3</option>
+            <option value="4">Cycle 4</option><option value="5">Cycle 5</option><option value="6">Cycle 6</option>
+          </select>
+        </div>
+        <div class="fg" style="min-width:0;">
+          <label for="eom-tms" class="req">TMS Check In</label>
+          <select id="eom-tms"><option value="yes">Yes</option><option value="no">No</option></select>
+        </div>
+      </div>
+      <div style="border:1px solid #e2e8f0; border-radius:10px; padding:12px; background:#f8fafc;">
+        <div style="font-size:0.75rem; font-weight:800; color:#7f47b6; text-transform:uppercase; margin-bottom:8px;">Supply Quantities</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="fg" style="min-width:0;"><label for="eom-fx8">Dialyzer FX8</label><input type="number" id="eom-fx8" min="0"></div>
+          <div class="fg" style="min-width:0;"><label for="eom-tubing">Tubing Set</label><input type="number" id="eom-tubing" min="0"></div>
+          <div class="fg" style="min-width:0;"><label for="eom-bicarb">Bi-Carb Solution</label><input type="number" id="eom-bicarb" min="0"></div>
+          <div class="fg" style="min-width:0;">
+            <label for="eom-bag-type">Bi-Bag Type &amp; Qty</label>
+            <div style="display:flex; gap:6px;">
+              <select id="eom-bag-type" style="flex:1;"><option value="nepro">Nepro</option><option value="fres">Fresenius</option></select>
+              <input type="number" id="eom-bag-qty" min="0" style="width:70px;">
+            </div>
+          </div>
+          <div class="fg" style="min-width:0;">
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="eom-av-chk" class="chk-c"> AV Fistula Needle</label>
+            <input type="number" id="eom-av-qty" min="0">
+          </div>
+          <div class="fg" style="min-width:0;">
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="eom-hep-chk" class="chk-c"> Inj Heparin</label>
+            <input type="number" id="eom-hep-qty" min="0">
+          </div>
+        </div>
+      </div>
+      <div id="eom-err" class="err" style="text-align:left; margin-top:8px;"></div>
+      <div class="brow" style="margin-top:14px; padding-top:12px;">
+        <button class="btn br" type="button" onclick="closeEditOrderModal()">Cancel</button>
+        <button class="btn bg" type="button" onclick="saveEditOrderModal()"><i class="fas fa-save"></i> Update Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 // ===== UTILS =====
 
@@ -1668,6 +1762,27 @@ function pspSaveCloud(col, idVal, record){
       console.warn("[PSP Sync] Write failed:", col, docId, err && err.message);
     });
   }catch(e){}
+}
+
+function pspDeleteCloud(col, idVal){
+  var fdb = pspGetDB();
+  var docId = pspDocId(idVal);
+  if(!fdb || !docId) return;
+  try{
+    fdb.collection(col).doc(docId).delete().catch(function(err){
+      console.warn("[PSP Sync] Delete failed:", col, docId, err && err.message);
+    });
+  }catch(e){}
+}
+
+function getVerifyQrData(ono, fallbackLabel){
+  if(window.location && (window.location.protocol === "http:" || window.location.protocol === "https:")){
+    var base = window.location.href.split("?")[0].split("#")[0];
+    base = base.substring(0, base.lastIndexOf("/") + 1);
+    var url = base + "verify.html?order=" + encodeURIComponent(ono);
+    return { qrText: url, displayText: "Scan to verify: " + ono };
+  }
+  return { qrText: fallbackLabel || ("Order: " + ono), displayText: "Order: " + ono + " (Deploy to web for online QR verify)" };
 }
 
 function pspBatchSaveCloud(col, idField, records){
@@ -2002,11 +2117,205 @@ function patRenderTable() {
     var ageSex = (r.age || r.sex) ? (escHtml(r.age||"—")+" / "+escHtml(r.sex||"—")) : "—";
     var admTxt = r.admDate ? fmtDateDMY(r.admDate) : "—";
     var prevInfo = prevCount > 0 ? "<span class=\"badge badge-info\" style=\"margin-right:6px;\">"+prevCount+" Prev Reg</span>" : "";
-    var editBtn = "<button class=\"btn br\" style=\"padding:4px 8px;min-height:unset;font-size:0.72rem;margin-right:6px;\" data-reg=\""+escHtml(r.reg)+"\" onclick=\"openEditPatModal(this.getAttribute('data-reg'))\"><i class=\"fas fa-edit\"></i> Edit</button>";
-    var histBtn = "<button class=\"btn bp\" style=\"padding:4px 8px;min-height:unset;font-size:0.72rem;margin-right:6px;\" data-pmjay=\""+escHtml(g.pmjay)+"\" onclick=\"openPmjayHistoryModal(this.getAttribute('data-pmjay'))\"><i class=\"fas fa-history\"></i> History</button>";
-    var updBtn = "<button class=\"btn bb\" style=\"padding:4px 8px;min-height:unset;font-size:0.72rem;\" data-pmjay=\""+escHtml(g.pmjay)+"\" onclick=\"patSetupUpdate(this.getAttribute('data-pmjay'))\">Update Reg ID</button>";
-    return "<tr><td><b>"+escHtml(g.pmjay)+"</b></td><td>"+escHtml(r.name)+"</td><td>"+ageSex+"</td><td>"+escHtml(r.reg)+"</td><td>"+escHtml(admTxt)+"</td><td>"+badge+"</td><td>"+prevInfo+editBtn+histBtn+updBtn+"</td></tr>";
+    var editBtn = "<button class=\"btn br\" style=\"padding:4px 8px;min-height:unset;font-size:0.72rem;margin-right:5px;\" data-reg=\""+escHtml(r.reg)+"\" onclick=\"openEditPatModal(this.getAttribute('data-reg'))\"><i class=\"fas fa-edit\"></i> Edit</button>";
+    var histBtn = "<button class=\"btn bp\" style=\"padding:4px 8px;min-height:unset;font-size:0.72rem;margin-right:5px;\" data-pmjay=\""+escHtml(g.pmjay)+"\" onclick=\"openPmjayHistoryModal(this.getAttribute('data-pmjay'))\"><i class=\"fas fa-history\"></i> History</button>";
+    var updBtn = "<button class=\"btn bb\" style=\"padding:4px 8px;min-height:unset;font-size:0.72rem;margin-right:5px;\" data-pmjay=\""+escHtml(g.pmjay)+"\" onclick=\"patSetupUpdate(this.getAttribute('data-pmjay'))\">Update Reg ID</button>";
+    var delBtn = "<button class=\"btn\" style=\"background:#ef4444;color:#fff;padding:4px 8px;min-height:unset;font-size:0.72rem;\" title=\"Delete Patient\" data-pmjay=\""+escHtml(g.pmjay)+"\" onclick=\"patDeletePatient(this.getAttribute('data-pmjay'))\"><i class=\"fas fa-trash\"></i></button>";
+    return "<tr><td><b>"+escHtml(g.pmjay)+"</b></td><td>"+escHtml(r.name)+"</td><td>"+ageSex+"</td><td>"+escHtml(r.reg)+"</td><td>"+escHtml(admTxt)+"</td><td>"+badge+"</td><td style=\"white-space:nowrap;\">"+prevInfo+editBtn+histBtn+updBtn+delBtn+"</td></tr>";
   }).join("");
+}
+
+function patDeletePatient(pmjay) {
+  var key = normPmjay(pmjay);
+  var regs = diaGetRegsByPmjay(key);
+  if(!regs.length) return;
+  var name = regs[regs.length - 1].name || key;
+  var orders = diaGetOrdersByPmjay(key);
+  if(orders.length > 0) {
+    var typed = prompt(
+      "WARNING: Patient " + name + " (" + key + ") has " + orders.length + " dialysis order(s) in history.\n\n"
+      + "Deleting will remove ALL " + regs.length + " registration record(s) from the Patient List (issued orders stay safe in History for audit).\n\n"
+      + "Type DELETE to confirm:"
+    );
+    if(typed !== "DELETE") {
+      if(typed !== null) alert("Deletion cancelled. You must type DELETE in capital letters to confirm.");
+      return;
+    }
+  } else {
+    if(!confirm("Delete patient " + name + " (" + key + ") from the Dialysis Patient List?")) return;
+  }
+  var pats = getLS("patients_data");
+  var removedRegs = [];
+  var kept = pats.filter(function(p){
+    if(normPmjay(p.pmjay) === key) { removedRegs.push(String(p.reg)); return false; }
+    return true;
+  });
+  setLS("patients_data", kept);
+  removedRegs.forEach(function(r){ pspDeleteCloud("psp_patients", r); });
+  patRenderTable();
+  if(typeof diaFilterPatPicker === "function") diaFilterPatPicker();
+  var curDiaReg = (document.getElementById("dia-reg")||{}).value || "";
+  if(removedRegs.indexOf(String(curDiaReg).trim()) !== -1) diaReset();
+  alert("[Deleted] Patient " + name + " (" + key + ") removed from Patient List.");
+}
+
+// ===== COMBINED SEARCHABLE PATIENT PICKER (Name + Reg ID) =====
+function diaBuildGroupedPatients() {
+  var pats = getLS("patients_data");
+  var orders = getLS("dia_data");
+  var groups = {};
+  var order = [];
+  pats.forEach(function(p){
+    var key = normPmjay(p.pmjay) || ("__REG_" + String(p.reg));
+    if(!groups[key]) { groups[key] = { pmjay: p.pmjay || "", regs: [], latest: p }; order.push(key); }
+    groups[key].regs.push(p);
+    groups[key].latest = p;
+  });
+  return order.reverse().map(function(k){
+    var g = groups[k];
+    var r = g.latest;
+    var used = orders.filter(function(o){ return isDiaActive(o) && String(o.reg) === String(r.reg); }).length;
+    return { pmjay: g.pmjay, reg: String(r.reg || ""), name: String(r.name || ""), admDate: r.admDate || "", used: used, allRegs: g.regs.map(function(x){ return String(x.reg||""); }) };
+  });
+}
+
+function diaOpenPatPicker() {
+  var list = document.getElementById("dia-pat-picker");
+  if(!list) return;
+  diaFilterPatPicker(true);
+  list.classList.remove("hidden");
+}
+
+function diaTogglePatPicker() {
+  var list = document.getElementById("dia-pat-picker");
+  if(!list) return;
+  if(list.classList.contains("hidden")) {
+    diaFilterPatPicker(true);
+    list.classList.remove("hidden");
+    var inp = document.getElementById("dia-reg");
+    if(inp) inp.focus();
+  } else {
+    list.classList.add("hidden");
+  }
+}
+
+function diaFilterPatPicker(showAll) {
+  var list = document.getElementById("dia-pat-picker");
+  if(!list) return;
+  var q = showAll ? "" : String((document.getElementById("dia-reg")||{}).value || "").trim().toLowerCase();
+  var items = diaBuildGroupedPatients().filter(function(p){
+    if(!q) return true;
+    return p.name.toLowerCase().includes(q)
+      || p.reg.toLowerCase().includes(q)
+      || p.pmjay.toLowerCase().includes(q)
+      || p.allRegs.some(function(r){ return r.toLowerCase().includes(q); });
+  });
+  if(!items.length) {
+    list.innerHTML = "<div class=\"pat-picker-empty\">No matching patient found.</div>";
+  } else {
+    list.innerHTML = items.slice(0, 60).map(function(p){
+      var bCls = p.used >= 6 ? "br2" : "bg2";
+      var bTxt = p.used >= 6 ? "6/6 Done" : (p.used + "/6");
+      var adm = p.admDate ? (" &bull; Adm: " + escHtml(fmtDateDMY(p.admDate))) : "";
+      return "<div class=\"pat-picker-item\" data-reg=\""+escHtml(p.reg)+"\" onmousedown=\"event.preventDefault(); diaPickPatient(this.getAttribute('data-reg'))\">"
+        + "<div><div class=\"pat-picker-main\">"+escHtml(p.name)+" &mdash; "+escHtml(p.reg)+"</div>"
+        + "<div class=\"pat-picker-sub\">PMJAY: "+escHtml(p.pmjay)+adm+"</div></div>"
+        + "<span class=\"badge "+bCls+"\" style=\"flex-shrink:0;\">"+bTxt+"</span></div>";
+    }).join("");
+  }
+  if(!showAll) list.classList.remove("hidden");
+}
+
+function diaPickPatient(reg) {
+  var inp = document.getElementById("dia-reg");
+  if(inp) inp.value = String(reg || "");
+  var list = document.getElementById("dia-pat-picker");
+  if(list) list.classList.add("hidden");
+  diaAutoFill();
+}
+
+document.addEventListener("click", function(e){
+  var wrap = document.querySelector(".pat-picker-wrap");
+  var list = document.getElementById("dia-pat-picker");
+  if(list && wrap && !wrap.contains(e.target)) list.classList.add("hidden");
+});
+
+// ===== EDIT DIALYSIS ORDER MODAL =====
+var _eomOno = "";
+function openEditOrderModal(ono) {
+  var rec = getLS("dia_data").find(function(x){ return x.ono === ono; });
+  if(!rec) return;
+  if(!isDiaActive(rec)) { alert("[Warning] Cancelled orders cannot be edited."); return; }
+  _eomOno = rec.ono;
+  var q = getDiaQtys(rec);
+  document.getElementById("eom-ono").textContent = rec.ono;
+  document.getElementById("eom-name").textContent = rec.name || "-";
+  document.getElementById("eom-reg").textContent = rec.reg || "-";
+  document.getElementById("eom-date").value = normDateISO(rec.date || "") || today();
+  document.getElementById("eom-cycle").value = String(rec.cycle || 1);
+  document.getElementById("eom-tms").value = rec.tms === "no" ? "no" : "yes";
+  document.getElementById("eom-fx8").value = q.fx8;
+  document.getElementById("eom-tubing").value = q.tubing;
+  document.getElementById("eom-bicarb").value = q.bicarb;
+  document.getElementById("eom-bag-type").value = rec.fres ? "fres" : "nepro";
+  document.getElementById("eom-bag-qty").value = (rec.nepro || rec.fres) ? q.bag : 1;
+  document.getElementById("eom-av-chk").checked = !!rec.av;
+  document.getElementById("eom-av-qty").value = rec.av ? q.av : 0;
+  document.getElementById("eom-hep-chk").checked = !!rec.hep;
+  document.getElementById("eom-hep-qty").value = rec.hep ? q.hep : 0;
+  document.getElementById("eom-err").textContent = "";
+  document.getElementById("edit-order-modal").classList.remove("hidden");
+}
+function closeEditOrderModal() {
+  var m = document.getElementById("edit-order-modal");
+  if(m) m.classList.add("hidden");
+}
+function saveEditOrderModal() {
+  var err = document.getElementById("eom-err");
+  var data = getLS("dia_data");
+  var idx = data.findIndex(function(x){ return x.ono === _eomOno; });
+  if(idx === -1) { err.textContent = "[Warning] Order not found."; return; }
+  var rec = data[idx];
+  var newDate = document.getElementById("eom-date").value;
+  var newCycle = parseInt(document.getElementById("eom-cycle").value, 10);
+  var newTms = document.getElementById("eom-tms").value;
+  if(!newDate || !newCycle) { err.textContent = "[Warning] Date and Cycle No are required."; return; }
+  var dupCycle = data.some(function(x){
+    return x.ono !== _eomOno && isDiaActive(x) && String(x.reg) === String(rec.reg) && parseInt(x.cycle, 10) === newCycle;
+  });
+  if(dupCycle) {
+    err.textContent = "[Warning] Cycle " + newCycle + " is already used by another active order for Reg ID " + rec.reg + ".";
+    return;
+  }
+  function nVal(id){ var v = parseInt(document.getElementById(id).value, 10); return isNaN(v) ? 0 : Math.max(0, v); }
+  var bagType = document.getElementById("eom-bag-type").value;
+  var avChk = document.getElementById("eom-av-chk").checked;
+  var hepChk = document.getElementById("eom-hep-chk").checked;
+  rec.date = newDate;
+  rec.cycle = newCycle;
+  rec.tms = newTms;
+  rec.nepro = (bagType === "nepro");
+  rec.fres = (bagType === "fres");
+  rec.av = avChk;
+  rec.hep = hepChk;
+  rec.qtys = {
+    fx8: nVal("eom-fx8"),
+    tubing: nVal("eom-tubing"),
+    bicarb: nVal("eom-bicarb"),
+    bag: nVal("eom-bag-qty"),
+    av: avChk ? nVal("eom-av-qty") : 0,
+    hep: hepChk ? nVal("eom-hep-qty") : 0
+  };
+  rec.updatedAt = ts();
+  rec.updatedBy = getCurrentUserLabel();
+  setLS("dia_data", data);
+  pspSaveCloud("psp_dialysis_orders", rec.ono, rec);
+  closeEditOrderModal();
+  diaRenderTable();
+  diaFilterRecords();
+  patRenderTable();
+  dashLoad();
+  alert("[Updated] Order " + rec.ono + " updated successfully!");
 }
 
 function patSetupUpdate(pmjay) {
@@ -2376,14 +2685,15 @@ function diaRenderTable(filter){
     var fd = fmtDateDMY(r.date);
     var active = isDiaActive(r);
     var actionHtml = active
-      ? "<button class=\"btn\" style=\"background-color:#ef4444;color:#fff;padding:4px 8px;min-height:unset;font-size:0.75rem;\" data-ono=\""+escHtml(r.ono)+"\" onclick=\"diaDeleteOrder(this.getAttribute('data-ono'))\"><i class=\"fas fa-ban\"></i> Cancel</button>"
+      ? "<button class=\"btn br\" style=\"padding:4px 8px;min-height:unset;font-size:0.74rem;margin-right:5px;\" data-ono=\""+escHtml(r.ono)+"\" onclick=\"openEditOrderModal(this.getAttribute('data-ono'))\"><i class=\"fas fa-edit\"></i> Edit</button>"
+        + "<button class=\"btn\" style=\"background-color:#ef4444;color:#fff;padding:4px 8px;min-height:unset;font-size:0.74rem;\" data-ono=\""+escHtml(r.ono)+"\" onclick=\"diaDeleteOrder(this.getAttribute('data-ono'))\"><i class=\"fas fa-ban\"></i> Cancel</button>"
       : "<span class=\"badge br2\">Cancelled</span>"+(r.cancelReason?"<br><small style=\"color:#991b1b;\">"+escHtml(r.cancelReason)+"</small>":"")+(r.cancelledBy?"<br><small style=\"color:#64748b;\">by "+escHtml(r.cancelledBy)+"</small>":"");
     return "<tr"+(active?"":" class=\"row-cancelled\"")+"><td>"+escHtml(r.ono)+"</td><td>"+escHtml(fd)+"</td><td>"+escHtml(r.name)+"</td>"
     +"<td><a href=\"javascript:void(0)\" style=\"color:#7f47b6;font-weight:700;text-decoration:underline;\" data-pmjay=\""+escHtml(r.pmjay)+"\" onclick=\"openPmjayHistoryModal(this.getAttribute('data-pmjay'))\">"+escHtml(r.pmjay)+"</a></td>"
     +"<td>"+escHtml(r.reg)+"</td>"
     +"<td>"+(r.cycle==6?"<span class=\"badge br2\">6 (Last)</span>":escHtml(r.cycle))+"</td>"
     +"<td>"+(r.tms==="yes"?"<span class=\"badge bg2\">Yes</span>":"<span class=\"badge br2\">No</span>")+"</td>"
-    +"<td>"+actionHtml+"</td></tr>";
+    +"<td style=\"white-space:nowrap;\">"+actionHtml+"</td></tr>";
   }).join("");
 }
 
@@ -2466,6 +2776,7 @@ function diaPrint(){
     });
   }
 
+  var qrData = getVerifyQrData(ono, "Dialysis Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | PMJAY: " + pmjay + " | Cycle: " + cycle + "/6");
   var w = window.open("","_blank");
   if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write(`<!DOCTYPE html>
@@ -2589,7 +2900,13 @@ body {
 
 #qrcode {
     margin: 4px auto;
-    display: flex; justify-content: center;
+    display: inline-block;
+    background: #fff;
+    padding: 6px;
+}
+#qrcode img, #qrcode canvas {
+    display: block;
+    image-rendering: pixelated;
 }
 
 /* TABLE */
@@ -2686,7 +3003,7 @@ Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short',
 <div class="qr">
 <div class="box-header">SCAN TO VERIFY</div>
 <div id="qrcode"></div>
-<div style="font-size:8px; padding-bottom: 4px; word-wrap: break-word;">https://www.abpmjaygmcj.com/verify?order=${ono}</div>
+<div style="font-size:8px; padding: 0 4px 4px; word-break: break-all;">${escHtml(qrData.displayText)}</div>
 </div>
 </div>
 
@@ -2739,20 +3056,34 @@ COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", function(){
-  try{
-    if(typeof QRCode!=="undefined"){
-      new QRCode(document.getElementById("qrcode"), {
-          text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
-          width: 60,
-          height: 60
-      });
-    }
-  }catch(e){}
-});
 (function(){
   var closed = false;
   var printCalled = false;
+  var qrDone = false;
+  function renderQR(){
+    if(qrDone) return;
+    try{
+      if(typeof QRCode !== "undefined"){
+        var el = document.getElementById("qrcode");
+        if(el){
+          el.innerHTML = "";
+          new QRCode(el, {
+              text: ${JSON.stringify(qrData.qrText)},
+              width: 96,
+              height: 96,
+              correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+        qrDone = true;
+      }
+    }catch(e){}
+  }
+  function triggerPrint(){
+    if(printCalled) return;
+    renderQR();
+    printCalled = true;
+    setTimeout(function(){ try{ window.print(); }catch(e){} }, 120);
+  }
   function returnAndClose(){
     if(closed) return; closed = true;
     if(window.opener && !window.opener.closed){
@@ -2760,19 +3091,17 @@ document.addEventListener("DOMContentLoaded", function(){
     }
     setTimeout(function(){ try{ window.close(); }catch(e){} }, 100);
   }
-  // Fires reliably when user closes the print dialog (physical print or save-as-PDF)
   window.addEventListener("afterprint", returnAndClose);
-  // Fallback: focus returns after user dismisses print dialog -
-  // but only count it AFTER print was actually triggered, not on initial tab open
   window.addEventListener("focus", function(){
     if(!printCalled) return;
     setTimeout(returnAndClose, 300);
   });
-  // Trigger print after content has rendered. User can then print or cancel;
-  // we do NOT auto-close on a timer because PDF preview/save flows can take many seconds.
-  setTimeout(function(){
-    try{ window.print(); printCalled = true; }catch(e){ printCalled = true; }
-  }, 600);
+  window.addEventListener("load", function(){
+    renderQR();
+    setTimeout(triggerPrint, 250);
+  });
+  document.addEventListener("DOMContentLoaded", renderQR);
+  setTimeout(triggerPrint, 1800);
 })();
 \x3C/script>
 
@@ -3240,6 +3569,7 @@ function ctPrint(){
   tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Study</td><td style='padding:5px 8px'>"+study+"</td></tr>";
   if(other && other.trim()!=="") tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Other / Specify</td><td style='padding:5px 8px'>"+other+"</td></tr>";
 
+  var qrData = getVerifyQrData(ono, "CT Scan Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | " + type + " - " + region + " - " + study);
   var w = window.open("","_blank");
   if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write(`<!DOCTYPE html>
@@ -3363,7 +3693,13 @@ body {
 
 #qrcode {
     margin: 4px auto;
-    display: flex; justify-content: center;
+    display: inline-block;
+    background: #fff;
+    padding: 6px;
+}
+#qrcode img, #qrcode canvas {
+    display: block;
+    image-rendering: pixelated;
 }
 
 /* TABLE */
@@ -3460,7 +3796,7 @@ Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short',
 <div class="qr">
 <div class="box-header">SCAN TO VERIFY</div>
 <div id="qrcode"></div>
-<div style="font-size:8px; padding-bottom: 4px; word-wrap: break-word;">https://www.abpmjaygmcj.com/verify?order=${ono}</div>
+<div style="font-size:8px; padding: 0 4px 4px; word-break: break-all;">${escHtml(qrData.displayText)}</div>
 </div>
 </div>
 
@@ -3513,20 +3849,34 @@ COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", function(){
-  try{
-    if(typeof QRCode!=="undefined"){
-      new QRCode(document.getElementById("qrcode"), {
-          text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
-          width: 60,
-          height: 60
-      });
-    }
-  }catch(e){}
-});
 (function(){
   var closed = false;
   var printCalled = false;
+  var qrDone = false;
+  function renderQR(){
+    if(qrDone) return;
+    try{
+      if(typeof QRCode !== "undefined"){
+        var el = document.getElementById("qrcode");
+        if(el){
+          el.innerHTML = "";
+          new QRCode(el, {
+              text: ${JSON.stringify(qrData.qrText)},
+              width: 96,
+              height: 96,
+              correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+        qrDone = true;
+      }
+    }catch(e){}
+  }
+  function triggerPrint(){
+    if(printCalled) return;
+    renderQR();
+    printCalled = true;
+    setTimeout(function(){ try{ window.print(); }catch(e){} }, 120);
+  }
   function returnAndClose(){
     if(closed) return; closed = true;
     if(window.opener && !window.opener.closed){
@@ -3534,19 +3884,17 @@ document.addEventListener("DOMContentLoaded", function(){
     }
     setTimeout(function(){ try{ window.close(); }catch(e){} }, 100);
   }
-  // Fires reliably when user closes the print dialog (physical print or save-as-PDF)
   window.addEventListener("afterprint", returnAndClose);
-  // Fallback: focus returns after user dismisses print dialog -
-  // but only count it AFTER print was actually triggered, not on initial tab open
   window.addEventListener("focus", function(){
     if(!printCalled) return;
     setTimeout(returnAndClose, 300);
   });
-  // Trigger print after content has rendered. User can then print or cancel;
-  // we do NOT auto-close on a timer because PDF preview/save flows can take many seconds.
-  setTimeout(function(){
-    try{ window.print(); printCalled = true; }catch(e){ printCalled = true; }
-  }, 600);
+  window.addEventListener("load", function(){
+    renderQR();
+    setTimeout(triggerPrint, 250);
+  });
+  document.addEventListener("DOMContentLoaded", renderQR);
+  setTimeout(triggerPrint, 1800);
 })();
 \x3C/script>
 
@@ -3752,6 +4100,7 @@ function outPrint(){
 
   var tbody = "<tr><td style='padding:5px 8px'>1</td><td style='padding:5px 8px'>"+test+"</td><td style='padding:5px 8px'>01</td></tr>";
 
+  var qrData = getVerifyQrData(ono, "Outsource Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | Test: " + test + " | Lab: " + vendor);
   var w = window.open("","_blank");
   if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write(`<!DOCTYPE html>
@@ -3875,7 +4224,13 @@ body {
 
 #qrcode {
     margin: 4px auto;
-    display: flex; justify-content: center;
+    display: inline-block;
+    background: #fff;
+    padding: 6px;
+}
+#qrcode img, #qrcode canvas {
+    display: block;
+    image-rendering: pixelated;
 }
 
 /* TABLE */
@@ -3972,7 +4327,7 @@ Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short',
 <div class="qr">
 <div class="box-header">SCAN TO VERIFY</div>
 <div id="qrcode"></div>
-<div style="font-size:8px; padding-bottom: 4px; word-wrap: break-word;">https://www.abpmjaygmcj.com/verify?order=${ono}</div>
+<div style="font-size:8px; padding: 0 4px 4px; word-break: break-all;">${escHtml(qrData.displayText)}</div>
 </div>
 </div>
 
@@ -4025,20 +4380,34 @@ COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", function(){
-  try{
-    if(typeof QRCode!=="undefined"){
-      new QRCode(document.getElementById("qrcode"), {
-          text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
-          width: 60,
-          height: 60
-      });
-    }
-  }catch(e){}
-});
 (function(){
   var closed = false;
   var printCalled = false;
+  var qrDone = false;
+  function renderQR(){
+    if(qrDone) return;
+    try{
+      if(typeof QRCode !== "undefined"){
+        var el = document.getElementById("qrcode");
+        if(el){
+          el.innerHTML = "";
+          new QRCode(el, {
+              text: ${JSON.stringify(qrData.qrText)},
+              width: 96,
+              height: 96,
+              correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+        qrDone = true;
+      }
+    }catch(e){}
+  }
+  function triggerPrint(){
+    if(printCalled) return;
+    renderQR();
+    printCalled = true;
+    setTimeout(function(){ try{ window.print(); }catch(e){} }, 120);
+  }
   function returnAndClose(){
     if(closed) return; closed = true;
     if(window.opener && !window.opener.closed){
@@ -4046,19 +4415,17 @@ document.addEventListener("DOMContentLoaded", function(){
     }
     setTimeout(function(){ try{ window.close(); }catch(e){} }, 100);
   }
-  // Fires reliably when user closes the print dialog (physical print or save-as-PDF)
   window.addEventListener("afterprint", returnAndClose);
-  // Fallback: focus returns after user dismisses print dialog -
-  // but only count it AFTER print was actually triggered, not on initial tab open
   window.addEventListener("focus", function(){
     if(!printCalled) return;
     setTimeout(returnAndClose, 300);
   });
-  // Trigger print after content has rendered. User can then print or cancel;
-  // we do NOT auto-close on a timer because PDF preview/save flows can take many seconds.
-  setTimeout(function(){
-    try{ window.print(); printCalled = true; }catch(e){ printCalled = true; }
-  }, 600);
+  window.addEventListener("load", function(){
+    renderQR();
+    setTimeout(triggerPrint, 250);
+  });
+  document.addEventListener("DOMContentLoaded", renderQR);
+  setTimeout(triggerPrint, 1800);
 })();
 \x3C/script>
 
@@ -4259,6 +4626,7 @@ function inPrint(){
 
   var tbody = "<tr><td style='padding:5px 8px'>1</td><td style='padding:5px 8px'>"+test+"</td><td style='padding:5px 8px'>01</td></tr>";
 
+  var qrData = getVerifyQrData(ono, "In-House Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | Test: " + test + " | Dept: " + dept);
   var w = window.open("","_blank");
   if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   w.document.write(`<!DOCTYPE html>
@@ -4382,7 +4750,13 @@ body {
 
 #qrcode {
     margin: 4px auto;
-    display: flex; justify-content: center;
+    display: inline-block;
+    background: #fff;
+    padding: 6px;
+}
+#qrcode img, #qrcode canvas {
+    display: block;
+    image-rendering: pixelated;
 }
 
 /* TABLE */
@@ -4479,7 +4853,7 @@ Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short',
 <div class="qr">
 <div class="box-header">SCAN TO VERIFY</div>
 <div id="qrcode"></div>
-<div style="font-size:8px; padding-bottom: 4px; word-wrap: break-word;">https://www.abpmjaygmcj.com/verify?order=${ono}</div>
+<div style="font-size:8px; padding: 0 4px 4px; word-break: break-all;">${escHtml(qrData.displayText)}</div>
 </div>
 </div>
 
@@ -4532,20 +4906,34 @@ COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", function(){
-  try{
-    if(typeof QRCode!=="undefined"){
-      new QRCode(document.getElementById("qrcode"), {
-          text: "https://www.abpmjaygmcj.com/verify?order=${ono}",
-          width: 60,
-          height: 60
-      });
-    }
-  }catch(e){}
-});
 (function(){
   var closed = false;
   var printCalled = false;
+  var qrDone = false;
+  function renderQR(){
+    if(qrDone) return;
+    try{
+      if(typeof QRCode !== "undefined"){
+        var el = document.getElementById("qrcode");
+        if(el){
+          el.innerHTML = "";
+          new QRCode(el, {
+              text: ${JSON.stringify(qrData.qrText)},
+              width: 96,
+              height: 96,
+              correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+        qrDone = true;
+      }
+    }catch(e){}
+  }
+  function triggerPrint(){
+    if(printCalled) return;
+    renderQR();
+    printCalled = true;
+    setTimeout(function(){ try{ window.print(); }catch(e){} }, 120);
+  }
   function returnAndClose(){
     if(closed) return; closed = true;
     if(window.opener && !window.opener.closed){
@@ -4553,19 +4941,17 @@ document.addEventListener("DOMContentLoaded", function(){
     }
     setTimeout(function(){ try{ window.close(); }catch(e){} }, 100);
   }
-  // Fires reliably when user closes the print dialog (physical print or save-as-PDF)
   window.addEventListener("afterprint", returnAndClose);
-  // Fallback: focus returns after user dismisses print dialog -
-  // but only count it AFTER print was actually triggered, not on initial tab open
   window.addEventListener("focus", function(){
     if(!printCalled) return;
     setTimeout(returnAndClose, 300);
   });
-  // Trigger print after content has rendered. User can then print or cancel;
-  // we do NOT auto-close on a timer because PDF preview/save flows can take many seconds.
-  setTimeout(function(){
-    try{ window.print(); printCalled = true; }catch(e){ printCalled = true; }
-  }, 600);
+  window.addEventListener("load", function(){
+    renderQR();
+    setTimeout(triggerPrint, 250);
+  });
+  document.addEventListener("DOMContentLoaded", renderQR);
+  setTimeout(triggerPrint, 1800);
 })();
 \x3C/script>
 
