@@ -941,16 +941,17 @@
     var isUserIc = userRoles.some(function(r){
       var s = String(r).toLowerCase().trim();
       var norm = s.replace(/[^a-z0-9]/g, '');
-      return s.indexOf('ic') !== -1 || s.indexOf('i/c') !== -1 || s.indexOf('incharge') !== -1 || s.indexOf('icnarge') !== -1 || s.indexOf('incherage') !== -1 || s.indexOf('inchrage') !== -1 || norm.indexOf('ic') !== -1 || norm.indexOf('inc') !== -1;
+      return /(^|[^a-z0-9])(i\s*\/?\s*c|in\s*-?\s*charge|icnarge|incherage|inchrage)([^a-z0-9]|$)/.test(s) || norm === 'ic' || norm.indexOf('incharge') !== -1 || norm.indexOf('icnarge') !== -1 || norm.indexOf('incherage') !== -1 || norm.indexOf('inchrage') !== -1 || norm.indexOf('icabpmjay') !== -1;
     });
     var isUserFinance = userRoles.some(function(r){ var s=String(r).toLowerCase().trim(); return s.indexOf('finance')!==-1 || s.indexOf('accountant')!==-1; });
     var isUserPatient = userRoles.some(function(r){ var s=String(r).toLowerCase().trim(); return s.indexOf('deo')!==-1 || s.indexOf('patient')!==-1 || s.indexOf('mts')!==-1; });
 
-    var isPageAdmin = path.indexOf('admin') !== -1 || curTitle.indexOf('ADMIN') !== -1;
-    var isPagePmam = path.indexOf('pmam') !== -1 || curTitle.indexOf('PMAM') !== -1;
-    var isPageIc = path.indexOf('ic') !== -1 || path.indexOf('incharge') !== -1 || curTitle.indexOf('I/C') !== -1 || curTitle.indexOf('INCHARGE') !== -1;
-    var isPageFinance = path.indexOf('finance') !== -1 || curTitle.indexOf('FINANCE') !== -1 || curTitle.indexOf('ACCOUNTANT') !== -1;
-    var isPagePatient = path.indexOf('patient') !== -1 || curTitle.indexOf('PATIENT') !== -1 || curTitle.indexOf('DEO') !== -1;
+    var fileName = path.split('/').pop() || '';
+    var isPageAdmin = fileName.indexOf('admin') !== -1 || curTitle.indexOf('ADMIN') !== -1;
+    var isPagePmam = fileName.indexOf('pmam') !== -1 || curTitle.indexOf('PMAM') !== -1;
+    var isPageIc = fileName.indexOf('ic_portal') !== -1 || fileName.indexOf('incharge') !== -1 || curTitle.indexOf('I/C') !== -1 || curTitle.indexOf('INCHARGE') !== -1;
+    var isPageFinance = fileName.indexOf('finance') !== -1 || curTitle.indexOf('FINANCE') !== -1 || curTitle.indexOf('ACCOUNTANT') !== -1;
+    var isPagePatient = fileName.indexOf('patient') !== -1 || curTitle.indexOf('PATIENT') !== -1 || curTitle.indexOf('DEO') !== -1;
 
     var allowed = true;
     if (isPageAdmin && !isUserAdmin) allowed = false;
@@ -976,11 +977,12 @@
 
     var curTitle = (currentTitle || (document.querySelector('.ph-portal-name') ? document.querySelector('.ph-portal-name').textContent : '') || '').toUpperCase();
     var path = window.location.pathname.toLowerCase();
-    var isCurrentAdmin = path.indexOf('admin') !== -1 || curTitle.indexOf('ADMIN') !== -1;
-    var isCurrentPmam = path.indexOf('pmam') !== -1 || curTitle.indexOf('PMAM') !== -1;
-    var isCurrentIc = path.indexOf('ic') !== -1 || path.indexOf('incharge') !== -1 || curTitle.indexOf('I/C') !== -1 || curTitle.indexOf('INCHARGE') !== -1;
-    var isCurrentFinance = path.indexOf('finance') !== -1 || curTitle.indexOf('FINANCE') !== -1 || curTitle.indexOf('ACCOUNTANT') !== -1;
-    var isCurrentPatient = path.indexOf('patient') !== -1 || curTitle.indexOf('PATIENT') !== -1 || curTitle.indexOf('DEO') !== -1;
+    var fileNameCur = path.split('/').pop() || '';
+    var isCurrentAdmin = fileNameCur.indexOf('admin') !== -1 || curTitle.indexOf('ADMIN') !== -1;
+    var isCurrentPmam = fileNameCur.indexOf('pmam') !== -1 || curTitle.indexOf('PMAM') !== -1;
+    var isCurrentIc = fileNameCur.indexOf('ic_portal') !== -1 || fileNameCur.indexOf('incharge') !== -1 || curTitle.indexOf('I/C') !== -1 || curTitle.indexOf('INCHARGE') !== -1;
+    var isCurrentFinance = fileNameCur.indexOf('finance') !== -1 || curTitle.indexOf('FINANCE') !== -1 || curTitle.indexOf('ACCOUNTANT') !== -1;
+    var isCurrentPatient = fileNameCur.indexOf('patient') !== -1 || curTitle.indexOf('PATIENT') !== -1 || curTitle.indexOf('DEO') !== -1;
 
     // Fallback: If userObj not provided, try reading from storage
     if (!userObj) {
@@ -1018,7 +1020,8 @@
 
     var isUserIc = isUserAdmin || userRoles.some(function(r){
       var s = String(r).toLowerCase().trim();
-      return s.indexOf('ic') !== -1 || s.indexOf('i/c') !== -1 || s.indexOf('incharge') !== -1 || s.replace(/[^a-z0-9]/g,'').indexOf('ic') !== -1;
+      var norm = s.replace(/[^a-z0-9]/g, '');
+      return /(^|[^a-z0-9])(i\s*\/?\s*c|in\s*-?\s*charge|icnarge|incherage|inchrage)([^a-z0-9]|$)/.test(s) || norm === 'ic' || norm.indexOf('incharge') !== -1 || norm.indexOf('icnarge') !== -1 || norm.indexOf('incherage') !== -1 || norm.indexOf('inchrage') !== -1 || norm.indexOf('icabpmjay') !== -1;
     });
 
     var isUserFinance = isUserAdmin || userRoles.some(function(r){
