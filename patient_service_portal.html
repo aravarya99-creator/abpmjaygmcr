@@ -2271,16 +2271,14 @@ document.addEventListener('DOMContentLoaded', function() {
   <div id="dialysis" class="card hidden" style="border:none; box-shadow:none; background:transparent; padding:0;">
     <div class="dia-top-bar">
       <div class="dm-brand-group">
-        <div class="dm-brand">
+        <div class="dm-brand" title="Dialysis">
           <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
             <path d="M12.2 6.5C8.5 6.5 6 9.8 6 14.5C6 19.6 8.8 24.5 12.1 24.5C14 24.5 14.9 22.9 14.5 21C14.1 19 12.9 18.2 12.9 15.8C12.9 13.7 14.4 12.8 14.4 10.2C14.4 8.1 13.6 6.5 12.2 6.5Z" stroke="#7029B5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M19.8 6.5C23.5 6.5 26 9.8 26 14.5C26 19.6 23.2 24.5 19.9 24.5C18 24.5 17.1 22.9 17.5 21C17.9 19 19.1 18.2 19.1 15.8C19.1 13.7 17.6 12.8 17.6 10.2C17.6 8.1 18.4 6.5 19.8 6.5Z" stroke="#7029B5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M13.5 16.5C14.8 18.5 14.8 23.5 14.8 26" stroke="#7029B5" stroke-width="1.8" stroke-linecap="round"/>
             <path d="M18.5 16.5C17.2 18.5 17.2 23.5 17.2 26" stroke="#7029B5" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
-          <span>Dialysis Management</span>
         </div>
-        <span class="dm-divider"></span>
         <button id="btn-dia-issue" class="dm-nav-btn dia-nav-active" onclick="showDiaView('issue')"><i class="fas fa-file-medical"></i> Issue Order</button>
         <div class="dm-order-pill" title="Auto-generated on Save"><i class="far fa-calendar-alt" style="color:#64748B;"></i> Order No: <strong id="dia-ono-badge">—</strong></div>
       </div>
@@ -2537,9 +2535,9 @@ document.addEventListener('DOMContentLoaded', function() {
       <div class="dm-action-bar">
         <div style="display:flex;flex-direction:column;gap:4px;">
           <div class="dm-action-btns">
-            <button type="button" id="btn-dia-save-print" class="dm-btn-print" onclick="diaSaveAndPrint()"><i class="fas fa-print"></i> Save &amp; Print</button>
-            <button type="button" id="btn-dia-save" class="dm-btn-save" onclick="diaSubmit()" title="Save without printing"><i class="far fa-save"></i> Save Only</button>
             <button type="button" class="dm-btn-clear" onclick="diaReset()"><i class="far fa-trash-alt"></i> Clear</button>
+            <button type="button" id="btn-dia-save" class="dm-btn-save" onclick="diaSubmit()" title="Save without printing"><i class="far fa-save"></i> Save Only</button>
+            <button type="button" id="btn-dia-save-print" class="dm-btn-print" onclick="diaSaveAndPrint()"><i class="fas fa-print"></i> Save &amp; Print</button>
           </div>
           <div id="dia-err" class="err" style="text-align:left;margin:0;font-size:12px;"></div>
         </div>
@@ -3630,7 +3628,14 @@ function diaRenderPatientSummary(pat, used, reg){
     return;
   }
   var adm = pat.admDate ? fmtDateDMY(pat.admDate) : "—";
+  var missingAge = !String(pat.age||"").trim();
+  var missingSex = !String(pat.sex||"").trim();
   var ageSex = (pat.age || pat.sex) ? (escHtml(pat.age||"—") + " / " + escHtml(pat.sex||"—")) : "—";
+  var ageSexWarnHtml = (missingAge || missingSex)
+    ? "<div style=\"margin-top:7px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:#92400E;\"><span><i class=\"fas fa-exclamation-triangle\" style=\"color:#D97706;margin-right:5px;\"></i>"
+      + (missingAge && missingSex ? "Age &amp; Sex not added" : (missingAge ? "Age not added" : "Sex not added"))
+      + "</span><button type=\"button\" style=\"background:#7029B5;color:#fff;border:none;border-radius:7px;padding:3px 9px;min-height:unset;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;\" data-reg=\""+escHtml(pat.reg||reg)+"\" onclick=\"openEditPatModal(this.getAttribute('data-reg'))\"><i class=\"fas fa-user-edit\"></i> Add Now</button></div>"
+    : "";
   var isDone = used >= 6;
   var deg = Math.min(360, Math.round((Math.min(used, 6) / 6) * 360));
   var ringColor = isDone ? "#dc2626" : "#16a34a";
@@ -3648,6 +3653,7 @@ function diaRenderPatientSummary(pat, used, reg){
       + "</div>"
       + "<div style=\"text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px;\"><div class=\"v2-pat-adm-pill\"><i class=\"far fa-calendar-alt\" style=\"color:#475569;\"></i> Adm: "+escHtml(adm)+"</div><div style=\"font-size:11.5px;color:#334155;font-weight:600;display:inline-flex;align-items:center;gap:4px;\"><i class=\"far fa-user\" style=\"color:#475569;\"></i> Age/Sex: "+ageSex+"</div></div>"
     + "</div>"
+    + ageSexWarnHtml
     + "<div class=\"v2-dia-info-box\" style=\"margin-top:8px;\">"
       + "<div class=\"v2-dia-info-title\"><span>"+kidneySvg+" Dialysis Information</span>"+eligHtml+"</div>"
       + "<div class=\"v2-cycle-stats\">"
@@ -4275,11 +4281,10 @@ function diaAutoFill(){
     ageEl.value = pat.age || "";
     sexEl.value = pat.sex || "";
 
-    var data = getLS("dia_data").filter(x => isDiaActive(x) && String(x.reg) === String(reg));
+    var data = getLS("dia_data").filter(x => isDiaActive(x) && String(x.reg||"").trim() === String(reg).trim());
     var used = data.length;
     var usedNums = data.map(x => parseInt(x.cycle, 10)).filter(n => !isNaN(n));
     diaUpdateCycleDropdown(usedNums);
-    diaRenderPatientSummary(pat, used, reg);
     var nextUnused = "";
     for(var c=1; c<=6; c++){ if(usedNums.indexOf(c) === -1){ nextUnused = c; break; } }
     if(used >= 6 || nextUnused === "") {
@@ -4292,6 +4297,7 @@ function diaAutoFill(){
     } else {
       cycleEl.value = String(nextUnused);
       diaRenderPatientSummary(pat, used, reg);
+      diaUpdateCycleCardVisual();
       info.classList.add("hidden");
       if(btnSave){btnSave.disabled=false; btnSave.style.opacity="1";}
       if(btnSavePrint){btnSavePrint.disabled=false; btnSavePrint.style.opacity="1";}
@@ -4361,6 +4367,13 @@ function diaSubmit(keepForPrint){
   var bagChecked = document.getElementById("dia-chk-bag").checked;
   if(bagChecked && !nepro && !fres){err.textContent="[Warning] Please select a Bi-Bag Powder type (Nepro or Fresenius).";return false;}
   if(!pmjay||!reg||!name||!cycle||(tmsOn && !tms)){err.textContent="[Warning] Please fill all required fields and ensure a valid patient is selected.";return false;}
+  if(!age || !sex){
+    var missingLbl = (!age && !sex) ? "Age & Sex" : (!age ? "Age" : "Sex");
+    if(!confirm("[Warning] " + missingLbl + " is not added for this patient.\n\nClick Cancel to add " + missingLbl + " first, or OK to continue saving.")){
+      err.textContent = "[Warning] " + missingLbl + " not added for this patient. Click \"Add Now\" in Patient Detail.";
+      return false;
+    }
+  }
   var data=getLS("dia_data");
   var activeForReg=data.filter(x=>isDiaActive(x) && String(x.reg)===String(reg));
   var used=activeForReg.length;
@@ -4790,7 +4803,7 @@ Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short',
 <div class="box-body">
 <div style="display: grid; grid-template-columns: 80px 10px 1fr; row-gap: 4px;">
 <div>Patient Name</div><div>:</div><div>${name}</div>
-<div>Age/Sex</div><div>:</div><div>${age} / ${sex}</div>
+<div>Age/Sex</div><div>:</div><div>${(age || sex) ? (escHtml(age || "—") + " / " + escHtml(sex || "—")) : "Not Provided"}</div>
 <div>Reg ID</div><div>:</div><div>${reg}</div>
 ${extraPatientRows}
 </div>
@@ -5583,7 +5596,7 @@ Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short',
 <div class="box-body">
 <div style="display: grid; grid-template-columns: 80px 10px 1fr; row-gap: 4px;">
 <div>Patient Name</div><div>:</div><div>${name}</div>
-<div>Age/Sex</div><div>:</div><div>${age} / ${sex}</div>
+<div>Age/Sex</div><div>:</div><div>${(age || sex) ? (escHtml(age || "—") + " / " + escHtml(sex || "—")) : "Not Provided"}</div>
 <div>Reg ID</div><div>:</div><div>${reg}</div>
 ${extraPatientRows}
 </div>
@@ -6114,7 +6127,7 @@ Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short',
 <div class="box-body">
 <div style="display: grid; grid-template-columns: 80px 10px 1fr; row-gap: 4px;">
 <div>Patient Name</div><div>:</div><div>${name}</div>
-<div>Age/Sex</div><div>:</div><div>${age} / ${sex}</div>
+<div>Age/Sex</div><div>:</div><div>${(age || sex) ? (escHtml(age || "—") + " / " + escHtml(sex || "—")) : "Not Provided"}</div>
 <div>Reg ID</div><div>:</div><div>${reg}</div>
 ${extraPatientRows}
 </div>
@@ -6640,7 +6653,7 @@ Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short',
 <div class="box-body">
 <div style="display: grid; grid-template-columns: 80px 10px 1fr; row-gap: 4px;">
 <div>Patient Name</div><div>:</div><div>${name}</div>
-<div>Age/Sex</div><div>:</div><div>${age} / ${sex}</div>
+<div>Age/Sex</div><div>:</div><div>${(age || sex) ? (escHtml(age || "—") + " / " + escHtml(sex || "—")) : "Not Provided"}</div>
 <div>Reg ID</div><div>:</div><div>${reg}</div>
 ${extraPatientRows}
 </div>
