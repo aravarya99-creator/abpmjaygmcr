@@ -45,7 +45,7 @@
   </div>
   <div class="body">
     <form class="search-row" onsubmit="event.preventDefault(); var v=document.getElementById('qOrder').value.trim(); if(v){ location.search='?order='+encodeURIComponent(v); }">
-      <input id="qOrder" placeholder="Enter Order No (e.g. DIA/2026/12/001)">
+      <input id="qOrder" placeholder="Enter Order No (e.g. D221226/01 or DIA/2026/12/001)">
       <button type="submit">Verify</button>
     </form>
     <div id="result">
@@ -94,10 +94,10 @@
   }
 
   var SOURCES = [
-    { prefix: 'DIA/', mod: 'Dialysis Medicine Supply Order', col: 'psp_dialysis_orders', ls: 'dia_data' },
-    { prefix: 'CT/',  mod: 'CT Scan Authorization Order',    col: 'psp_ct_orders',       ls: 'ct_data' },
-    { prefix: 'OUT/', mod: 'Outsource Investigation Order',  col: 'psp_out_orders',      ls: 'out_data' },
-    { prefix: 'IN/',  mod: 'In-House Investigation Order',   col: 'psp_in_orders',       ls: 'in_data' }
+    { prefix: 'DIA/', rx: /^D\d{6}\/\d+$/i, mod: 'Dialysis Medicine Supply Order', col: 'psp_dialysis_orders', ls: 'dia_data' },
+    { prefix: 'CT/',  rx: /^C\d{6}\/\d+$/i, mod: 'CT Scan Authorization Order',    col: 'psp_ct_orders',       ls: 'ct_data' },
+    { prefix: 'OUT/', rx: /^O\d{6}\/\d+$/i, mod: 'Outsource Investigation Order',  col: 'psp_out_orders',      ls: 'out_data' },
+    { prefix: 'IN/',  rx: /^I\d{6}\/\d+$/i, mod: 'In-House Investigation Order',   col: 'psp_in_orders',       ls: 'in_data' }
   ];
 
   function renderOrder(rec, modName, sourceLabel){
@@ -169,7 +169,7 @@
 
   var db = window.db || (window.GMCFirebase ? window.GMCFirebase.db : null);
   var idKey = docIdOf(orderNo);
-  var candidates = SOURCES.filter(function(s){ return orderNo.toUpperCase().indexOf(s.prefix) === 0; });
+  var candidates = SOURCES.filter(function(s){ return orderNo.toUpperCase().indexOf(s.prefix) === 0 || (s.rx && s.rx.test(orderNo)); });
   if (!candidates.length) candidates = SOURCES;
 
   if (db && typeof db.collection === 'function') {

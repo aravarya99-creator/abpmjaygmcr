@@ -2323,7 +2323,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="v2-date-cycle-row">
               <div class="fg">
                 <label for="dia-date" class="req">Order Date</label>
-                <input type="date" id="dia-date" name="dia-date">
+                <input type="date" id="dia-date" name="dia-date" onchange="var e=document.getElementById('dia-ono');if(e){e.value=genOrderNo('DIA',this.value);diaSyncOrderBadge();}">
               </div>
               <div class="fg">
                 <label for="dia-cycle" class="req">Cycle No (1&ndash;6)</label>
@@ -3131,39 +3131,61 @@ function setLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){cons
 
 // show() defined in bottom script block with null-safety checks
 
-// Non-incrementing order number generator (commits counter only on Save!)
-function _getOrderSeqBase(prefix, y, mo) {
+// Non-incrementing daily order number generator (format: D221226/01, commits counter only on Save!)
+var _ORDER_CODE_MAP = { DIA: "D", CT: "C", OUT: "O", IN: "I" };
+
+function _orderDateCode(dateISO){
+  var m = String(dateISO || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m) return m[3] + m[2] + m[1].slice(-2);
+  var d = new Date();
+  return String(d.getDate()).padStart(2,"0") + String(d.getMonth()+1).padStart(2,"0") + String(d.getFullYear()).slice(-2);
+}
+
+function _getOrderSeqBase(prefix, dateCode) {
   var lsKeyMap = { DIA: "dia_data", CT: "ct_data", OUT: "out_data", IN: "in_data" };
+  var code = _ORDER_CODE_MAP[prefix] || prefix.charAt(0);
   var data = getLS(lsKeyMap[prefix] || "");
-  var tag = prefix + "/" + y + "/" + mo + "/";
+  var tag = code + dateCode + "/";
   var maxN = 0;
   data.forEach(function(r){
-    var ono = String((r && r.ono) || "");
-    if(ono.indexOf(tag) === 0) {
+    var ono = String((r && r.ono) || "").toUpperCase();
+    if(ono.indexOf(tag.toUpperCase()) === 0) {
       var num = parseInt(ono.slice(tag.length), 10);
       if(!isNaN(num) && num > maxN) maxN = num;
     }
   });
-  var stored = parseInt(localStorage.getItem(prefix+"_ctr_"+y+"_"+mo)||"0", 10) || 0;
+  var stored = parseInt(localStorage.getItem(prefix+"_ctr_"+dateCode)||"0", 10) || 0;
   return Math.max(maxN, stored);
 }
 
-function genOrderNo(prefix){
-  var d=new Date();
-  var y=d.getFullYear();
-  var mo=String(d.getMonth()+1).padStart(2,"0");
-  var n=_getOrderSeqBase(prefix, y, mo)+1;
-  return prefix+"/"+y+"/"+mo+"/"+String(n).padStart(3,"0");
+function genOrderNo(prefix, dateISO){
+  var code = _ORDER_CODE_MAP[prefix] || prefix.charAt(0);
+  var dateCode = _orderDateCode(dateISO);
+  var n = _getOrderSeqBase(prefix, dateCode) + 1;
+  return code + dateCode + "/" + String(n).padStart(2,"0");
 }
 
 function commitOrderNo(prefix, ono){
-  var parts = String(ono||"").split("/");
-  if(parts.length === 4) {
-    var key = prefix+"_ctr_"+parts[1]+"_"+parts[2];
-    var num = parseInt(parts[3], 10) || 0;
+  var s = String(ono || "").trim().toUpperCase();
+  var code = (_ORDER_CODE_MAP[prefix] || prefix.charAt(0)).toUpperCase();
+  var m = s.match(new RegExp("^" + code + "(\\d{6})\\/(\\d+)$"));
+  if(m) {
+    var key = prefix + "_ctr_" + m[1];
+    var num = parseInt(m[2], 10) || 0;
     var cur = parseInt(localStorage.getItem(key)||"0", 10) || 0;
     if(num > cur) {
       try{ localStorage.setItem(key, String(num)); }catch(e){}
+    }
+    return;
+  }
+  // Legacy fallback (DIA/YYYY/MM/NNN)
+  var parts = s.split("/");
+  if(parts.length === 4) {
+    var lkey = prefix+"_ctr_"+parts[1]+"_"+parts[2];
+    var lnum = parseInt(parts[3], 10) || 0;
+    var lcur = parseInt(localStorage.getItem(lkey)||"0", 10) || 0;
+    if(lnum > lcur) {
+      try{ localStorage.setItem(lkey, String(lnum)); }catch(e){}
     }
   }
 }
@@ -4405,7 +4427,7 @@ function diaSubmit(keepForPrint){
       if(itemName) extraItems.push({name: itemName, qty: itemQty});
     });
   }
-  var finalOno = genOrderNo("DIA");
+  var finalOno = genOrderNo("DIA", date);
   var onoEl = document.getElementById("dia-ono");
   if(onoEl) onoEl.value = finalOno;
   diaSyncOrderBadge();
@@ -4520,75 +4542,30 @@ function diaToggleCard(headerEl) {
   if (card) card.classList.toggle('collapsed');
 }
 
-function diaPrint(){
-  var pmjay=document.getElementById("dia-pmjay").value;
-  var reg=document.getElementById("dia-reg").value;
-  var name=document.getElementById("dia-name").value;
-  var age=document.getElementById("dia-age").value.trim();
-  var sex=document.getElementById("dia-sex").value.trim();
-  var cycle=document.getElementById("dia-cycle").value;
-  var tms=document.getElementById("dia-tms").value;
-  var ono=document.getElementById("dia-ono").value;
-  var date=document.getElementById("dia-date").value;
-  var av=document.getElementById("dia-chk-av").checked;
-  var hep=document.getElementById("dia-chk-hep").checked;
-  var nepro=document.getElementById("dia-chk-nepro").checked;
-  var fres=document.getElementById("dia-chk-fresenius").checked;
-  var bagChecked = document.getElementById("dia-chk-bag").checked;
-  if(bagChecked && !nepro && !fres){alert("[Warning] Please select a Bi-Bag Powder type (Nepro or Fresenius) before printing.");return;}
-  var p=date.split("-");
-  var fd=p.length===3?p[2]+"-"+p[1]+"-"+p[0]:date;
-  var tmsOn = diaIsTMSEnabled();
-  var tmsWarn=(tmsOn && tms==="no")?"<div class=\"tms-warn\">&#9888; Kindly CHECK IN first on TMS Portal.</div>":"";
-  var admDate=(document.getElementById("dia-adm-date")||{}).value || "";
-  var ageSexTxt = (age || sex) ? (escHtml(age || "—") + " / " + escHtml(sex || "—")) : "—";
-  var tmsPillHtml = (tms === "yes")
-    ? "<span class=\"pill-yes\">Yes</span>"
-    : "<span class=\"pill-no\">No</span>";
-
-  var patRowsHtml = ""
-    + "<tr><td class=\"lbl\">Patient Name</td><td class=\"sep\">:</td><td class=\"val val-hi\">"+escHtml(name||"—")+"</td></tr>"
-    + "<tr><td class=\"lbl\">Age / Sex</td><td class=\"sep\">:</td><td class=\"val\">"+ageSexTxt+"</td></tr>"
-    + "<tr><td class=\"lbl\">Registration ID</td><td class=\"sep\">:</td><td class=\"val\">"+escHtml(reg||"—")+"</td></tr>"
-    + "<tr><td class=\"lbl\">PMJAY ID</td><td class=\"sep\">:</td><td class=\"val\">"+escHtml(pmjay||"—")+"</td></tr>"
-    + (admDate ? "<tr><td class=\"lbl\">Admission Date</td><td class=\"sep\">:</td><td class=\"val\">"+escHtml(admDate)+"</td></tr>" : "")
-    + "<tr><td class=\"lbl\">Cycle No.</td><td class=\"sep\">:</td><td class=\"val\">"+escHtml(cycle||"—")+" of 6</td></tr>"
-    + (tmsOn ? "<tr><td class=\"lbl\">TMS Check In</td><td class=\"sep\">:</td><td class=\"val\">"+tmsPillHtml+"</td></tr>" : "");
-
-  function getQty(id){ var el = document.getElementById(id); return (el && el.value) ? String(el.value).padStart(2,"0") : "01"; }
-
-  var tbody = ""; var sn = 1;
-  tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Dialyzer FX8</td><td class=\"c-qt\">"+getQty("dia-qty-fx8")+"</td></tr>";
-  tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Tubing Set</td><td class=\"c-qt\">"+getQty("dia-qty-tubing")+"</td></tr>";
-  tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Bi-Carb HD Solution</td><td class=\"c-qt\">"+getQty("dia-qty-bicarb")+"</td></tr>";
-  if(fres) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Bi-Bag Powder (Fresenius)</td><td class=\"c-qt\">"+getQty("dia-qty-bag")+"</td></tr>";
-  if(nepro) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Bi-Bag Powder (Nepro)</td><td class=\"c-qt\">"+getQty("dia-qty-bag")+"</td></tr>";
-  if(av) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">AV Fistula Needle</td><td class=\"c-qt\">"+getQty("dia-qty-av")+"</td></tr>";
-  if(hep) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Inj Heparin</td><td class=\"c-qt\">"+getQty("dia-qty-hep")+"</td></tr>";
-
-  // Include any extra items added via Edit Kit -> Add Item
-  var supTbl = document.getElementById("dia-supply");
-  if(supTbl && supTbl.querySelector("tbody")) {
-    Array.from(supTbl.querySelector("tbody").rows).forEach(function(row){
-      var itemName = (row.cells[1] && row.cells[1].querySelector("input")) ? row.cells[1].querySelector("input").value.trim() : "";
-      var itemQty  = (row.cells[2] && row.cells[2].querySelector("input")) ? row.cells[2].querySelector("input").value.trim() : "01";
-      var qPad = /^\d+$/.test(itemQty) ? String(itemQty).padStart(2,"0") : (itemQty || "01");
-      if(itemName) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">"+escHtml(itemName)+"</td><td class=\"c-qt\">"+escHtml(qPad)+"</td></tr>";
-    });
-  }
-  var totalItemsPad = String(sn - 1).padStart(2, "0");
-
+function openOfficialOrderPrint(cfg){
+  var qrData = getVerifyQrData(cfg.ono, cfg.qrFallback);
+  var w = window.open("","_blank");
+  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
   var genNow = new Date();
   var genDateStr = String(genNow.getDate()).padStart(2,"0")+"-"+String(genNow.getMonth()+1).padStart(2,"0")+"-"+genNow.getFullYear();
   var genTimeStr = genNow.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:true });
-  var qrData = getVerifyQrData(ono, "Dialysis Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | PMJAY: " + pmjay + " | Cycle: " + cycle + "/6");
-  var w = window.open("","_blank");
-  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
+  var ageSexTxt = (cfg.age || cfg.sex) ? (escHtml(cfg.age || "—") + " / " + escHtml(cfg.sex || "—")) : "—";
+  var patRowsHtml = ""
+    + "<tr><td class=\"lbl\">Patient Name</td><td class=\"sep\">:</td><td class=\"val val-hi\">"+escHtml(cfg.name||"—")+"</td></tr>"
+    + "<tr><td class=\"lbl\">Age / Sex</td><td class=\"sep\">:</td><td class=\"val\">"+ageSexTxt+"</td></tr>"
+    + "<tr><td class=\"lbl\">Registration ID</td><td class=\"sep\">:</td><td class=\"val\">"+escHtml(cfg.reg||"—")+"</td></tr>"
+    + (cfg.extraPatRows || "");
+  var col3Cls = cfg.col3Wide ? " style=\"width:28%;\"" : " style=\"width:18%;\"";
+  var totValStyle = cfg.col3Wide ? " style=\"min-width:28%;\"" : "";
+  var totalRowHtml = (cfg.totalLabel && cfg.totalValue)
+    ? "<div class=\"sup-total-row\"><span>"+escHtml(cfg.totalLabel)+"</span><span class=\"sup-total-val\""+totValStyle+">"+escHtml(cfg.totalValue)+"</span></div>"
+    : "";
+
   w.document.write(`<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Dialysis Supply Order</title>
+<title>${escHtml(cfg.docTitle || "Order Slip")}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer>\x3C/script>
 <style>
@@ -4611,8 +4588,6 @@ html, body { margin: 0; padding: 0; background: #fff; color: #0F172A; }
   break-inside: avoid;
   overflow: hidden;
 }
-
-/* HEADER */
 .hdr {
   display: grid;
   grid-template-columns: 58px 1fr 58px;
@@ -4621,377 +4596,64 @@ html, body { margin: 0; padding: 0; background: #fff; color: #0F172A; }
   padding-bottom: 5px;
   border-bottom: 1.2px solid #E2E8F0;
 }
-.hdr-logo-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 54px;
-}
+.hdr-logo-wrap { display: flex; align-items: center; justify-content: center; height: 54px; }
 .hdr-logo-wrap.left { border-right: 1px solid #CBD5E1; padding-right: 5px; }
 .hdr-logo-wrap.right { border-left: 1px solid #CBD5E1; padding-left: 5px; }
-.hdr-logo-wrap img {
-  max-width: 50px;
-  max-height: 50px;
-  object-fit: contain;
-  display: block;
-}
-.hdr-logo-wrap.right img {
-  border-radius: 50%;
-}
-.hdr-mid {
-  text-align: center;
-  line-height: 1.18;
-}
-.hdr-title {
-  font-size: 12.2px;
-  font-weight: 800;
-  color: #0B2259;
-  letter-spacing: 0.1px;
-  text-transform: uppercase;
-}
-.hdr-sub {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 2px 10px;
-  border-radius: 5px;
-  background: #E8E4F8;
-  color: #0B2259;
-  font-size: 8.6px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-}
-
-/* ORDER TITLE BAR */
-.title-bar {
-  background: #0D2561;
-  color: #fff;
-  border-radius: 7px;
-  padding: 5.5px 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.title-bar-left {
-  font-size: 12.4px;
-  font-weight: 800;
-  letter-spacing: 0.35px;
-  text-transform: uppercase;
-}
-.title-bar-pill {
-  background: #FFFFFF;
-  color: #0D2561;
-  border-radius: 6px;
-  padding: 2px 10px;
-  font-size: 9.2px;
-  font-weight: 800;
-  letter-spacing: 0.35px;
-  white-space: nowrap;
-}
-
-/* META STRIP */
-.meta-strip {
-  border: 1px solid #BFCBE0;
-  border-radius: 7px;
-  padding: 4.5px 8px;
-  display: grid;
-  grid-template-columns: 1.18fr 0.95fr 1.07fr;
-  align-items: center;
-  background: #FAFBFD;
-  font-size: 8.6px;
-}
-.meta-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 0 4px;
-  white-space: nowrap;
-  color: #334155;
-  font-weight: 600;
-}
-.meta-cell + .meta-cell {
-  border-left: 1px solid #CBD5E1;
-}
-.meta-cell b {
-  color: #1E1B4B;
-  font-weight: 800;
-}
-
-/* 2-COL PATIENT + QR */
-.mid-grid {
-  display: grid;
-  grid-template-columns: 1.62fr 0.98fr;
-  gap: 7px;
-  align-items: stretch;
-}
-.card {
-  border: 1px solid #94A3B8;
-  border-radius: 8px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: #fff;
-}
-.card-h {
-  background: #0D2561;
-  color: #fff;
-  padding: 4px 9px;
-  font-size: 9.8px;
-  font-weight: 800;
-  letter-spacing: 0.35px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  text-transform: uppercase;
-}
-.pat-tbl {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 9.5px;
-}
-.pat-tbl tr + tr td {
-  border-top: 1px solid #E2E8F0;
-}
-.pat-tbl td {
-  padding: 4.3px 7px;
-  vertical-align: middle;
-}
-.pat-tbl td.lbl {
-  width: 39%;
-  color: #334155;
-  font-weight: 600;
-  background: #F4F7FC;
-  white-space: nowrap;
-}
-.pat-tbl td.sep {
-  width: 4%;
-  text-align: center;
-  color: #475569;
-  font-weight: 700;
-  padding-left: 2px;
-  padding-right: 2px;
-}
-.pat-tbl td.val {
-  color: #0F172A;
-  font-weight: 700;
-  word-break: break-word;
-}
-.pat-tbl td.val-hi {
-  color: #2E1065;
-  font-weight: 800;
-  font-size: 10.2px;
-}
-.pill-yes {
-  display: inline-block;
-  background: #166534;
-  color: #fff;
-  padding: 1px 10px;
-  border-radius: 999px;
-  font-size: 8.6px;
-  font-weight: 700;
-}
-.pill-no {
-  display: inline-block;
-  background: #DC2626;
-  color: #fff;
-  padding: 1px 10px;
-  border-radius: 999px;
-  font-size: 8.6px;
-  font-weight: 700;
-}
-
-/* QR CARD */
-.qr-card {
-  border: 1px solid #94A3B8;
-  border-radius: 8px;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: #fff;
-}
-#qrcode {
-  background: #fff;
-  padding: 3px;
-  display: inline-block;
-}
-#qrcode img, #qrcode canvas {
-  display: block;
-  image-rendering: pixelated;
-}
-.qr-tag {
-  background: #E8E4F8;
-  color: #0D2561;
-  font-size: 9.2px;
-  font-weight: 800;
-  letter-spacing: 0.45px;
-  padding: 2.5px 12px;
-  border-radius: 6px;
-  text-transform: uppercase;
-  width: 100%;
-  text-align: center;
-}
-.qr-ono {
-  font-size: 7.9px;
-  color: #334155;
-  font-weight: 600;
-  text-align: center;
-}
+.hdr-logo-wrap img { max-width: 50px; max-height: 50px; object-fit: contain; display: block; }
+.hdr-logo-wrap.right img { border-radius: 50%; }
+.hdr-mid { text-align: center; line-height: 1.18; }
+.hdr-title { font-size: 12.2px; font-weight: 800; color: #0B2259; letter-spacing: 0.1px; text-transform: uppercase; }
+.hdr-sub { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 5px; background: #E8E4F8; color: #0B2259; font-size: 8.6px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+.title-bar { background: #0D2561; color: #fff; border-radius: 7px; padding: 5.5px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.title-bar-left { font-size: 12.2px; font-weight: 800; letter-spacing: 0.35px; text-transform: uppercase; }
+.title-bar-pill { background: #FFFFFF; color: #0D2561; border-radius: 6px; padding: 2px 10px; font-size: 9.2px; font-weight: 800; letter-spacing: 0.35px; white-space: nowrap; }
+.meta-strip { border: 1px solid #BFCBE0; border-radius: 7px; padding: 4.5px 8px; display: grid; grid-template-columns: 1.08fr 0.96fr 1.16fr; align-items: center; background: #FAFBFD; font-size: 8.5px; }
+.meta-cell { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #334155; font-weight: 600; }
+.meta-cell + .meta-cell { border-left: 1px solid #CBD5E1; }
+.meta-cell b { color: #1E1B4B; font-weight: 800; }
+.mid-grid { display: grid; grid-template-columns: 1.62fr 0.98fr; gap: 7px; align-items: stretch; }
+.card { border: 1px solid #94A3B8; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
+.card-h { background: #0D2561; color: #fff; padding: 4px 9px; font-size: 9.8px; font-weight: 800; letter-spacing: 0.35px; display: flex; align-items: center; gap: 5px; text-transform: uppercase; }
+.pat-tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+.pat-tbl tr + tr td { border-top: 1px solid #E2E8F0; }
+.pat-tbl td { padding: 4.5px 7px; vertical-align: middle; }
+.pat-tbl td.lbl { width: 39%; color: #334155; font-weight: 600; background: #F4F7FC; white-space: nowrap; }
+.pat-tbl td.sep { width: 4%; text-align: center; color: #475569; font-weight: 700; padding-left: 2px; padding-right: 2px; }
+.pat-tbl td.val { color: #0F172A; font-weight: 700; word-break: break-word; }
+.pat-tbl td.val-hi { color: #2E1065; font-weight: 800; font-size: 10.2px; }
+.pill-yes { display: inline-block; background: #166534; color: #fff; padding: 1px 10px; border-radius: 999px; font-size: 8.6px; font-weight: 700; }
+.pill-no { display: inline-block; background: #DC2626; color: #fff; padding: 1px 10px; border-radius: 999px; font-size: 8.6px; font-weight: 700; }
+.qr-card { border: 1px solid #94A3B8; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: #fff; }
+#qrcode { background: #fff; padding: 3px; display: inline-block; }
+#qrcode img, #qrcode canvas { display: block; image-rendering: pixelated; }
+.qr-tag { background: #E8E4F8; color: #0D2561; font-size: 9.2px; font-weight: 800; letter-spacing: 0.45px; padding: 2.5px 12px; border-radius: 6px; text-transform: uppercase; width: 100%; text-align: center; }
+.qr-ono { font-size: 8px; color: #334155; font-weight: 600; text-align: center; }
 .qr-ono b { color: #2E1065; font-weight: 800; }
-
-/* TMS WARN */
-.tms-warn {
-  background: #FEF2F2;
-  border: 1px solid #FCA5A5;
-  color: #B91C1C;
-  font-size: 8.5px;
-  font-weight: 700;
-  text-align: center;
-  padding: 3px 6px;
-  border-radius: 5px;
-}
-
-/* SUPPLY TABLE */
-.sup-tbl {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 9.6px;
-}
-.sup-tbl th {
-  background: #ECEEF7;
-  color: #0F172A;
-  font-weight: 700;
-  padding: 4.5px 8px;
-  border-bottom: 1px solid #CBD5E1;
-  font-size: 9.3px;
-}
-.sup-tbl th + th, .sup-tbl td + td {
-  border-left: 1px solid #CBD5E1;
-}
-.sup-tbl td {
-  padding: 4.4px 8px;
-  border-bottom: 1px solid #E2E8F0;
-  color: #0F172A;
-}
+.tms-warn { background: #FEF2F2; border: 1px solid #FCA5A5; color: #B91C1C; font-size: 8.5px; font-weight: 700; text-align: center; padding: 3px 6px; border-radius: 5px; }
+.sup-tbl { width: 100%; border-collapse: collapse; font-size: 9.6px; }
+.sup-tbl th { background: #ECEEF7; color: #0F172A; font-weight: 700; padding: 4.5px 8px; border-bottom: 1px solid #CBD5E1; font-size: 9.3px; }
+.sup-tbl th + th, .sup-tbl td + td { border-left: 1px solid #CBD5E1; }
+.sup-tbl td { padding: 4.6px 8px; border-bottom: 1px solid #E2E8F0; color: #0F172A; }
 .sup-tbl tbody tr:nth-child(even) td { background: #FAFBFD; }
 .sup-tbl td.c-sn { width: 13%; text-align: center; font-weight: 700; }
 .sup-tbl td.c-nm { text-align: left; font-weight: 700; padding-left: 10px; }
-.sup-tbl td.c-qt { width: 18%; text-align: center; font-weight: 800; }
-.sup-total-row {
-  background: #ECE7FA;
-  border-top: 1px solid #C4B5FD;
-  padding: 5px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 10.6px;
-  font-weight: 800;
-  color: #2E1065;
-}
-.sup-total-val {
-  min-width: 18%;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 800;
-  color: #2E1065;
-}
-
-/* AUTHORIZATION */
-.auth-box {
-  border: 1.2px solid #64748B;
-  border-radius: 7px;
-  padding: 6px 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 9.2px;
-  color: #0F172A;
-  line-height: 1.35;
-}
+.sup-tbl td.c-qt { text-align: center; font-weight: 800; }
+.sup-total-row { background: #ECE7FA; border-top: 1px solid #C4B5FD; padding: 5px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 10.6px; font-weight: 800; color: #2E1065; }
+.sup-total-val { min-width: 18%; text-align: center; font-size: 12px; font-weight: 800; color: #2E1065; }
+.auth-box { border: 1.2px solid #64748B; border-radius: 7px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 9.2px; color: #0F172A; line-height: 1.35; }
 .auth-box b { color: #2E1065; font-weight: 800; }
-
-/* SIGNATURE */
-.sig-wrap {
-  margin-top: auto;
-  padding-top: 26px;
-  padding-bottom: 4px;
-  text-align: center;
-}
-.sig-line {
-  width: 52%;
-  margin: 0 auto 4px;
-  border-top: 1.3px solid #0F172A;
-}
-.sig-label {
-  font-size: 9.8px;
-  font-weight: 800;
-  color: #0F172A;
-  letter-spacing: 0.25px;
-}
-
-/* CASHLESS NOTICE */
-.cashless-box {
-  border: 1.3px solid #16A34A;
-  border-radius: 7px;
-  background: #F4FBF6;
-  padding: 5px 9px;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  align-items: center;
-  gap: 6px;
-  font-size: 8.6px;
-}
-.cash-left {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: #166534;
-  font-weight: 800;
-  letter-spacing: 0.15px;
-  border-right: 1px solid #BBF7D0;
-  padding-right: 6px;
-}
-.cash-right {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: #DC2626;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-/* FOOTER */
-.ftr {
-  border: 1px solid #CBD5E1;
-  border-radius: 6px;
-  padding: 4px 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 7.4px;
-  font-weight: 700;
-  color: #1E293B;
-  background: #FAFBFD;
-  white-space: nowrap;
-}
-.ftr-left, .ftr-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
+.sig-wrap { margin-top: auto; padding-top: 26px; padding-bottom: 4px; text-align: center; }
+.sig-line { width: 52%; margin: 0 auto 4px; border-top: 1.3px solid #0F172A; }
+.sig-label { font-size: 9.8px; font-weight: 800; color: #0F172A; letter-spacing: 0.25px; }
+.cashless-box { border: 1.3px solid #16A34A; border-radius: 7px; background: #F4FBF6; padding: 5px 9px; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 6px; font-size: 8.6px; }
+.cash-left { display: flex; align-items: center; justify-content: center; gap: 6px; color: #166534; font-weight: 800; letter-spacing: 0.15px; border-right: 1px solid #BBF7D0; padding-right: 6px; }
+.cash-right { display: flex; align-items: center; justify-content: center; gap: 6px; color: #DC2626; font-weight: 800; line-height: 1.25; }
+.ftr { border: 1px solid #CBD5E1; border-radius: 6px; padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 7.4px; font-weight: 700; color: #1E293B; background: #FAFBFD; white-space: nowrap; }
+.ftr-left, .ftr-right { display: inline-flex; align-items: center; gap: 4px; }
 </style>
 </head>
 <body>
 <div class="sheet">
-
-  <!-- HEADER -->
   <div class="hdr">
     <div class="hdr-logo-wrap left"><img src="${LOGO_AYUSHMAN}" alt="AB-PMJAY"></div>
     <div class="hdr-mid">
@@ -5000,30 +4662,24 @@ html, body { margin: 0; padding: 0; background: #fff; color: #0F172A; }
     </div>
     <div class="hdr-logo-wrap right"><img src="${LOGO_HOSPITAL}" alt="GMC Rajouri"></div>
   </div>
-
-  <!-- TITLE BANNER -->
   <div class="title-bar">
-    <div class="title-bar-left">DIALYSIS MEDICINE SUPPLY ORDER</div>
+    <div class="title-bar-left">${escHtml(cfg.bannerTitle)}</div>
     <div class="title-bar-pill">AB-PMJAY</div>
   </div>
-
-  <!-- META STRIP -->
   <div class="meta-strip">
     <div class="meta-cell">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0D2561" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/></svg>
-      <span>Order No.: <b>${escHtml(ono)}</b></span>
+      <span>Order No.: <b>${escHtml(cfg.ono)}</b></span>
     </div>
     <div class="meta-cell">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0D2561" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      <span>Order Date: <b>${escHtml(fd)}</b></span>
+      <span>Order Date: <b>${escHtml(cfg.fd)}</b></span>
     </div>
     <div class="meta-cell">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0D2561" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>
-      <span>Issued To: <b>Amrit Pharmacy</b></span>
+      <span>Issued To: <b>${escHtml(cfg.issuedTo)}</b></span>
     </div>
   </div>
-
-  <!-- PATIENT DETAILS & QR -->
   <div class="mid-grid">
     <div class="card">
       <div class="card-h">
@@ -5035,40 +4691,29 @@ html, body { margin: 0; padding: 0; background: #fff; color: #0F172A; }
     <div class="qr-card">
       <div id="qrcode"></div>
       <div class="qr-tag">SCAN TO VERIFY</div>
-      <div class="qr-ono">Order No.: <b>${escHtml(ono)}</b></div>
+      <div class="qr-ono">Order No.: <b>${escHtml(cfg.ono)}</b></div>
     </div>
   </div>
-  ${tmsWarn}
-
-  <!-- SUPPLY DETAILS -->
+  ${cfg.tmsWarn || ""}
   <div class="card">
     <div class="card-h">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-      <span>Supply Details</span>
+      <span>${escHtml(cfg.tableTitle || "Supply Details")}</span>
     </div>
     <table class="sup-tbl">
-      <thead><tr><th style="width:13%;">S. No.</th><th style="text-align:left;padding-left:10px;">Item Description</th><th style="width:18%;">Qty.</th></tr></thead>
-      <tbody>${tbody}</tbody>
+      <thead><tr><th style="width:13%;">S. No.</th><th style="text-align:left;padding-left:10px;">${escHtml(cfg.col2Header || "Item Description")}</th><th${col3Cls}>${escHtml(cfg.col3Header || "Qty.")}</th></tr></thead>
+      <tbody>${cfg.tbody}</tbody>
     </table>
-    <div class="sup-total-row">
-      <span>Total Supply Items :</span>
-      <span class="sup-total-val">${totalItemsPad}</span>
-    </div>
+    ${totalRowHtml}
   </div>
-
-  <!-- AUTHORIZATION -->
   <div class="auth-box">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D2561" stroke-width="2" style="flex-shrink:0;"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
-    <div><b>AUTHORIZATION:</b> You are hereby authorized to supply the above medicines to the patient under ABPMJAY scheme.</div>
+    <div><b>AUTHORIZATION:</b> ${escHtml(cfg.authText)}</div>
   </div>
-
-  <!-- SIGNATURE -->
   <div class="sig-wrap">
     <div class="sig-line"></div>
     <div class="sig-label">I/C ABPMJAY GMC &amp; AH RAJOURI</div>
   </div>
-
-  <!-- CASHLESS NOTICE -->
   <div class="cashless-box">
     <div class="cash-left">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="#166534" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 5-5.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -5079,8 +4724,6 @@ html, body { margin: 0; padding: 0; background: #fff; color: #0F172A; }
       <span>No payment shall be collected<br>from the patient.</span>
     </div>
   </div>
-
-  <!-- FOOTER -->
   <div class="ftr">
     <div class="ftr-left">
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 20h8M12 17v3"/></svg>
@@ -5091,14 +4734,10 @@ html, body { margin: 0; padding: 0; background: #fff; color: #0F172A; }
       <span>${genDateStr} ${genTimeStr}</span>
     </div>
   </div>
-
 </div>
-
 <script>
 (function(){
-  var closed = false;
-  var printCalled = false;
-  var qrDone = false;
+  var closed = false, printCalled = false, qrDone = false;
   function renderQR(){
     if(qrDone) return;
     try{
@@ -5106,12 +4745,7 @@ html, body { margin: 0; padding: 0; background: #fff; color: #0F172A; }
         var el = document.getElementById("qrcode");
         if(el){
           el.innerHTML = "";
-          new QRCode(el, {
-              text: ${JSON.stringify(qrData.qrText)},
-              width: 100,
-              height: 100,
-              correctLevel: QRCode.CorrectLevel.M
-          });
+          new QRCode(el, { text: ${JSON.stringify(qrData.qrText)}, width: 100, height: 100, correctLevel: QRCode.CorrectLevel.M });
         }
         qrDone = true;
       }
@@ -5128,7 +4762,7 @@ html, body { margin: 0; padding: 0; background: #fff; color: #0F172A; }
     if(window.opener && !window.opener.closed){
       try{ window.opener.focus(); }catch(e){}
     }
-    setTimeout(function(){ try{ window.close(); }catch(e){} }, 100);
+    setTimeout(function(){ try{ window.close(); }catch(e){} }, 250);
   }
   window.addEventListener("afterprint", returnAndClose);
   window.addEventListener("focus", function(){
@@ -5143,15 +4777,70 @@ html, body { margin: 0; padding: 0; background: #fff; color: #0F172A; }
   setTimeout(triggerPrint, 1800);
 })();
 \x3C/script>
-
-
-
-
 </body>
 </html>`);
   w.document.close();
 }
-// ===== DIALYSIS RECORDS =====
+
+function diaPrint(){
+  var pmjay=document.getElementById("dia-pmjay").value;
+  var reg=document.getElementById("dia-reg").value;
+  var name=document.getElementById("dia-name").value;
+  var age=document.getElementById("dia-age").value.trim();
+  var sex=document.getElementById("dia-sex").value.trim();
+  var cycle=document.getElementById("dia-cycle").value;
+  var tms=document.getElementById("dia-tms").value;
+  var ono=document.getElementById("dia-ono").value;
+  var date=document.getElementById("dia-date").value;
+  var av=document.getElementById("dia-chk-av").checked;
+  var hep=document.getElementById("dia-chk-hep").checked;
+  var nepro=document.getElementById("dia-chk-nepro").checked;
+  var fres=document.getElementById("dia-chk-fresenius").checked;
+  var bagChecked = document.getElementById("dia-chk-bag").checked;
+  if(bagChecked && !nepro && !fres){alert("[Warning] Please select a Bi-Bag Powder type (Nepro or Fresenius) before printing.");return;}
+  var p=date.split("-");
+  var fd=p.length===3?p[2]+"-"+p[1]+"-"+p[0]:date;
+  var tmsOn = diaIsTMSEnabled();
+  var tmsWarn=(tmsOn && tms==="no")?"<div class=\"tms-warn\">&#9888; Kindly CHECK IN first on TMS Portal.</div>":"";
+  var admDate=(document.getElementById("dia-adm-date")||{}).value || "";
+  var tmsPillHtml = (tms === "yes") ? "<span class=\"pill-yes\">Yes</span>" : "<span class=\"pill-no\">No</span>";
+  var extraPatRows = ""
+    + "<tr><td class=\"lbl\">PMJAY ID</td><td class=\"sep\">:</td><td class=\"val\">"+escHtml(pmjay||"—")+"</td></tr>"
+    + (admDate ? "<tr><td class=\"lbl\">Admission Date</td><td class=\"sep\">:</td><td class=\"val\">"+escHtml(admDate)+"</td></tr>" : "")
+    + "<tr><td class=\"lbl\">Cycle No.</td><td class=\"sep\">:</td><td class=\"val\">"+escHtml(cycle||"—")+" of 6</td></tr>"
+    + (tmsOn ? "<tr><td class=\"lbl\">TMS Check In</td><td class=\"sep\">:</td><td class=\"val\">"+tmsPillHtml+"</td></tr>" : "");
+
+  function getQty(id){ var el = document.getElementById(id); return (el && el.value) ? String(el.value).padStart(2,"0") : "01"; }
+  var tbody = ""; var sn = 1;
+  tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Dialyzer FX8</td><td class=\"c-qt\">"+getQty("dia-qty-fx8")+"</td></tr>";
+  tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Tubing Set</td><td class=\"c-qt\">"+getQty("dia-qty-tubing")+"</td></tr>";
+  tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Bi-Carb HD Solution</td><td class=\"c-qt\">"+getQty("dia-qty-bicarb")+"</td></tr>";
+  if(fres) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Bi-Bag Powder (Fresenius)</td><td class=\"c-qt\">"+getQty("dia-qty-bag")+"</td></tr>";
+  if(nepro) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Bi-Bag Powder (Nepro)</td><td class=\"c-qt\">"+getQty("dia-qty-bag")+"</td></tr>";
+  if(av) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">AV Fistula Needle</td><td class=\"c-qt\">"+getQty("dia-qty-av")+"</td></tr>";
+  if(hep) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Inj Heparin</td><td class=\"c-qt\">"+getQty("dia-qty-hep")+"</td></tr>";
+  var supTbl = document.getElementById("dia-supply");
+  if(supTbl && supTbl.querySelector("tbody")) {
+    Array.from(supTbl.querySelector("tbody").rows).forEach(function(row){
+      var itemName = (row.cells[1] && row.cells[1].querySelector("input")) ? row.cells[1].querySelector("input").value.trim() : "";
+      var itemQty  = (row.cells[2] && row.cells[2].querySelector("input")) ? row.cells[2].querySelector("input").value.trim() : "01";
+      var qPad = /^\d+$/.test(itemQty) ? String(itemQty).padStart(2,"0") : (itemQty || "01");
+      if(itemName) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">"+escHtml(itemName)+"</td><td class=\"c-qt\">"+escHtml(qPad)+"</td></tr>";
+    });
+  }
+  openOfficialOrderPrint({
+    docTitle: "Dialysis Supply Order",
+    bannerTitle: "DIALYSIS MEDICINE SUPPLY ORDER",
+    ono: ono, fd: fd, issuedTo: "Amrit Pharmacy",
+    name: name, age: age, sex: sex, reg: reg,
+    extraPatRows: extraPatRows, tmsWarn: tmsWarn,
+    tableTitle: "Supply Details", col2Header: "Item Description", col3Header: "Qty.",
+    tbody: tbody, totalLabel: "Total Supply Items :", totalValue: String(sn - 1).padStart(2, "0"),
+    authText: "You are hereby authorized to supply the above medicines to the patient under ABPMJAY scheme.",
+    qrFallback: "Dialysis Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | PMJAY: " + pmjay + " | Cycle: " + cycle + "/6"
+  });
+}
+
 function diaComputeTotals(rows) {
   var t = { orders: 0, fx8: 0, tubing: 0, bicarb: 0, nepro: 0, fres: 0, av: 0, hep: 0 };
   rows.forEach(function(r){
@@ -5480,7 +5169,7 @@ function ctSubmit(){
     return;
   }
   var data=getLS("ct_data");
-  var finalOno=genOrderNo("CT");
+  var finalOno=genOrderNo("CT", date);
   var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,type:type,region:region,study:study,other:other,disp:"no",rdate:"",ddate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("ct_data",data);
   commitOrderNo("CT", finalOno);
@@ -5588,361 +5277,32 @@ function ctFilterRecords(){
 function ctPrint(){
   var reg=document.getElementById("ct-reg").value;
   var name=document.getElementById("ct-name").value;
-  var age=document.getElementById("ct-age").value;
-  var sex=document.getElementById("ct-sex").value;
+  var age=document.getElementById("ct-age").value.trim();
+  var sex=document.getElementById("ct-sex").value.trim();
   var type=document.getElementById("ct-type").value || "-";
   var region=document.getElementById("ct-region").value || "-";
   var study=document.getElementById("ct-study").value || "-";
   var ono=document.getElementById("ct-ono").value;
   var date=document.getElementById("ct-date").value;
-  var other=document.getElementById("ct-other").value;
+  var other=document.getElementById("ct-other").value.trim();
   if(!reg||!name||!sex||type==="-"||region==="-"||study==="-"){alert("[Warning] Please fill all required fields before printing.");return;}
   var p=date.split("-");
   var fd=p.length===3?p[2]+"-"+p[1]+"-"+p[0]:date;
-  var tmsWarn = "";
-  var extraPatientRows = "";
-
   var tbody = ""; var sn = 1;
-  tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>CT Type</td><td style='padding:5px 8px'>"+type+"</td></tr>";
-  tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Region</td><td style='padding:5px 8px'>"+region+"</td></tr>";
-  tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Study</td><td style='padding:5px 8px'>"+study+"</td></tr>";
-  if(other && other.trim()!=="") tbody += "<tr><td style='padding:5px 8px'>"+(sn++)+"</td><td style='padding:5px 8px'>Other / Specify</td><td style='padding:5px 8px'>"+other+"</td></tr>";
-
-  var qrData = getVerifyQrData(ono, "CT Scan Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | " + type + " - " + region + " - " + study);
-  var w = window.open("","_blank");
-  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
-  w.document.write(`<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>CT Scan Order</title>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer>\x3C/script>
-
-<style>
-@page { size: A5; margin: 0; }
-
-* {
-    font-family: Tahoma, Arial, sans-serif !important;
-    font-weight: bold !important;
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-size: 11px;
-    color: #000;
-}
-
-/* PAGE */
-.page {
-    width: 138mm;
-    border: 3px solid #1e3a5f;
-    padding: 6px;
-    margin: 4mm auto 2mm auto;
-    display: flex;
-    flex-direction: column;
-}
-
-/* HEADER */
-.header {
-    border: 3px dashed black;
-    border-radius: 12px;
-    text-align: center;
-    padding: 6px 75px;
-    position: relative;
-    margin-bottom: 4px;
-    overflow: hidden;
-}
-
-.header img {
-    width: 75px;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.left-logo { left: 5px; }
-.right-logo { right: 5px; }
-
-.title1, .title2 {
-    font-family: "Eras Bold ITC", "Arial Black", Arial, sans-serif !important;
-    font-style: italic;
-    font-size: 17px;
-    font-weight: 900 !important;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    text-transform: uppercase;
-    display: inline-block;
-    transform: scaleX(1.05);
-}
-
-.title3 {
-    display: inline-block;
-    background: black;
-    color: white;
-    padding: 3px 18px;
-    margin-top: 6px;
-    font-size: 14px;
-    font-family: "Arial Black", "Impact", Arial, sans-serif !important;
-    letter-spacing: 0.5px;
-    border-radius: 20px;
-    text-transform: uppercase;
-    transform: scaleX(1.05);
-}
-
-/* SECTION */
-.flex {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 6px;
-}
-
-.box {
-    border: 2px solid #1e3a5f;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.box-header {
-    background: #d9e2ec;
-    padding: 4px;
-    border-bottom: 2px solid #1e3a5f;
-    text-align: center;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-.box-body {
-    padding: 4px 6px;
-    line-height: 1.5;
-    font-size: 10.5px;
-    overflow-wrap: anywhere;
-}
-
-/* QR */
-.qr {
-    width: 100%;
-    border: 2px solid #1e3a5f;
-    border-radius: 8px;
-    text-align: center;
-    overflow: hidden;
-    margin-top: 6px;
-}
-
-#qrcode {
-    margin: 4px auto;
-    display: inline-block;
-    background: #fff;
-    padding: 6px;
-}
-#qrcode img, #qrcode canvas {
-    display: block;
-    image-rendering: pixelated;
-}
-
-/* TABLE */
-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    margin-top: 6px;
-    border: 2px solid #1e3a5f;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-th, td {
-    border-right: 1px solid #1e3a5f;
-    border-bottom: 1px solid #1e3a5f;
-    padding: 2px 4px;
-    text-align: center;
-    font-size: 11px;
-}
-
-td:nth-child(2) { text-align: left; padding-left: 10px; }
-
-th:last-child, td:last-child { border-right: none; }
-tr:last-child td { border-bottom: none; }
-
-th {
-    background: #d9e2ec;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-/* AUTH */
-.auth {
-    border: 2px solid #1e3a5f;
-    border-radius: 6px;
-    padding: 4px 6px;
-    margin-top: 6px;
-    font-size: 9px;
-    text-align: left;
-}
-
-/* SIGN */
-.sign {
-    margin-top: 40px;
-    text-align: center;
-    font-size: 11px;
-}
-
-.sign-line {
-    width: 50%;
-    margin: 20px auto 4px;
-    border-top: 1px solid black;
-}
-
-.green { color: green; }
-.red { color: red; }
-</style>
-</head>
-
-<body>
-
-<div class="page">
-
-<!-- HEADER -->
-<div style="text-align: right; font-size: 9px; color: #555; margin-bottom: 2px; padding-right: 5px;">
-Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true })}
-</div>
-<div class="header">
-<img src="${LOGO_AYUSHMAN}" class="left-logo">
-<img src="${LOGO_HOSPITAL}" class="right-logo">
-
-<div class="title1">GOVERNMENT MEDICAL COLLEGE &</div>
-<div class="title2">ASSOCIATED HOSPITAL RAJOURI</div>
-<div class="title3">AYUSHMAN BHARAT-PMJAY UNIT</div>
-</div>
-
-<div style="text-align: center; margin: 4px 0;">
-<span style="display: inline-block; border: 2px solid #1e3a5f; padding: 3px 15px; font-size: 12px; font-weight: bold; background: #d9e2ec; border-radius: 6px;">CT SCAN AUTHORIZATION ORDER : AB-PMJAY</span>
-</div>
-
-<!-- FLEX -->
-<div class="flex">
-
-<div class="box" style="width: 42%;">
-<div class="box-header" style="text-align:left; padding-left:8px;"><svg viewBox="0 0 384 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M192 0c-41.8 0-77.4 26.7-90.5 64H64C28.7 64 0 92.7 0 128V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V128c0-35.3-28.7-64-64-64H282.5C269.4 26.7 233.8 0 192 0zm0 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64zM72 192H264c4.4 0 8 3.6 8 8s-3.6 8-8 8H72c-4.4 0-8-3.6-8-8s3.6-8 8-8zm0 96H264c4.4 0 8 3.6 8 8s-3.6 8-8 8H72c-4.4 0-8-3.6-8-8s3.6-8 8-8zm0 96H192c4.4 0 8 3.6 8 8s-3.6 8-8 8H72c-4.4 0-8-3.6-8-8s3.6-8 8-8z"/></svg>ORDER DETAILS</div>
-<div class="box-body">
-<div style="display: grid; grid-template-columns: 60px 10px 1fr; row-gap: 4px;">
-<div>Order No</div><div>:</div><div>${ono}</div>
-<div>Date</div><div>:</div><div>${fd}</div>
-
-</div>
-</div>
-<div class="qr">
-<div class="box-header">SCAN TO VERIFY</div>
-<div id="qrcode"></div>
-<div style="font-size:8px; padding: 0 4px 4px; word-break: break-all;">${escHtml(qrData.displayText)}</div>
-</div>
-</div>
-
-<div class="box" style="width: 56%;">
-<div class="box-header" style="text-align:left; padding-left:8px;"><svg viewBox="0 0 448 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3z"/></svg>PATIENT DETAILS</div>
-<div class="box-body">
-<div style="display: grid; grid-template-columns: 80px 10px 1fr; row-gap: 4px;">
-<div>Patient Name</div><div>:</div><div>${name}</div>
-<div>Age/Sex</div><div>:</div><div>${(age || sex) ? (escHtml(age || "—") + " / " + escHtml(sex || "—")) : "Not Provided"}</div>
-<div>Reg ID</div><div>:</div><div>${reg}</div>
-${extraPatientRows}
-</div>
-</div>
-</div>
-
-</div>
-${tmsWarn}
-
-<!-- TABLE -->
-<table>
-<tr><th colspan="3" style="font-size: 12px; padding: 4px; text-align:left; padding-left:8px;"><svg viewBox="0 0 512 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M0 64C0 46.3 14.3 32 32 32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 96 0 81.7 0 64zM32 416H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32zM64 128H448v256H64V128zm168 16c-4.4 0-8 3.6-8 8v32H160c-4.4 0-8 3.6-8 8s3.6 8 8 8h64v32H120c-4.4 0-8 3.6-8 8s3.6 8 8 8H224v32H184c-22.1 0-40 17.9-40 40c0 4.4 3.6 8 8 8s8-3.6 8-8c0-13.3 10.7-24 24-24h40v40c0 4.4 3.6 8 8 8s8-3.6 8-8V312h40c13.3 0 24 10.7 24 24c0 4.4 3.6 8 8 8s8-3.6 8-8c0-22.1-17.9-40-40-40H240V264H344c4.4 0 8-3.6 8-8s-3.6-8-8-8H240V216h64c4.4 0 8-3.6 8-8s-3.6-8-8-8H240V152c0-4.4-3.6-8-8-8z"/></svg>CT SCAN DETAILS</th></tr>
-<tr><th style="width:15%;">S.No</th><th>Particulars</th><th style="width:40%;">Details</th></tr>
-${tbody}
-</table>
-
-<!-- AUTH -->
-<div class="auth">
-<svg viewBox="0 0 384 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M192 0c-41.8 0-77.4 26.7-90.5 64H64C28.7 64 0 92.7 0 128V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V128c0-35.3-28.7-64-64-64H282.5C269.4 26.7 233.8 0 192 0zm0 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg><b>AUTHORIZATION:</b> You are hereby authorized to perform the above CT Scan for the patient under AB-PMJAY scheme.
-</div>
-
-<!-- SIGN -->
-<div class="sign">
-<div class="sign-line"></div>
-I/C ABPMJAY GMC & AH RAJOURI
-</div>
-
-<div style="margin-top: auto;">
-
-<!-- FOOTER -->
-<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 15px; margin-top: 8px; font-size: 9.5px; border: 2px solid #1e3a5f; padding: 4px 10px; border-radius: 6px; max-width: 100%; box-sizing: border-box;">
-<div class="green">✔ This is a cashless service under ABPMJAY.</div>
-<div class="red">✖ No payment should be collected from the patient.</div>
-</div>
-
-<div style="text-align: center; font-size: 9px; color: #444; margin-top: 4px; border-top: 1.5px dotted black; padding-top: 6px;">
-COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
-</div>
-</div>
-
-</div>
-
-<script>
-(function(){
-  var closed = false;
-  var printCalled = false;
-  var qrDone = false;
-  function renderQR(){
-    if(qrDone) return;
-    try{
-      if(typeof QRCode !== "undefined"){
-        var el = document.getElementById("qrcode");
-        if(el){
-          el.innerHTML = "";
-          new QRCode(el, {
-              text: ${JSON.stringify(qrData.qrText)},
-              width: 96,
-              height: 96,
-              correctLevel: QRCode.CorrectLevel.M
-          });
-        }
-        qrDone = true;
-      }
-    }catch(e){}
-  }
-  function triggerPrint(){
-    if(printCalled) return;
-    renderQR();
-    printCalled = true;
-    setTimeout(function(){ try{ window.print(); }catch(e){} }, 120);
-  }
-  function returnAndClose(){
-    if(closed) return; closed = true;
-    if(window.opener && !window.opener.closed){
-      try{ window.opener.focus(); }catch(e){}
-    }
-    setTimeout(function(){ try{ window.close(); }catch(e){} }, 100);
-  }
-  window.addEventListener("afterprint", returnAndClose);
-  window.addEventListener("focus", function(){
-    if(!printCalled) return;
-    setTimeout(returnAndClose, 300);
+  tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">CT Type</td><td class=\"c-qt\">"+escHtml(type)+"</td></tr>";
+  tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Region</td><td class=\"c-qt\">"+escHtml(region)+"</td></tr>";
+  tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Study</td><td class=\"c-qt\">"+escHtml(study)+"</td></tr>";
+  if(other) tbody += "<tr><td class=\"c-sn\">"+(sn++)+"</td><td class=\"c-nm\">Other / Specify</td><td class=\"c-qt\">"+escHtml(other)+"</td></tr>";
+  openOfficialOrderPrint({
+    docTitle: "CT Scan Order",
+    bannerTitle: "CT SCAN AUTHORIZATION ORDER",
+    ono: ono, fd: fd, issuedTo: "CT Scan Unit",
+    name: name, age: age, sex: sex, reg: reg,
+    tableTitle: "Investigation Details", col2Header: "Parameter", col3Header: "Details", col3Wide: true,
+    tbody: tbody, totalLabel: "Total Entries :", totalValue: String(sn - 1).padStart(2, "0"),
+    authText: "You are hereby authorized to perform the above CT Scan investigation for the patient under ABPMJAY scheme.",
+    qrFallback: "CT Scan Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | " + type + " - " + region + " - " + study
   });
-  window.addEventListener("load", function(){
-    renderQR();
-    setTimeout(triggerPrint, 250);
-  });
-  document.addEventListener("DOMContentLoaded", renderQR);
-  setTimeout(triggerPrint, 1800);
-})();
-\x3C/script>
-
-
-
-
-</body>
-</html>`);
-  w.document.close();
 }
 
 function ctPrintRecords(){
@@ -6054,7 +5414,7 @@ function outSubmit(){
   var date=document.getElementById("out-date").value;
   if(!reg||!name||!sex||!test){err.textContent="[Warning] Please fill all required fields.";return;}
   var data=getLS("out_data");
-  var finalOno=genOrderNo("OUT");
+  var finalOno=genOrderNo("OUT", date);
   var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,test:test,vendor:vendor,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("out_data",data);
   commitOrderNo("OUT", finalOno);
@@ -6125,355 +5485,26 @@ function outFilterRecords(){
 function outPrint(){
   var reg=document.getElementById("out-reg").value;
   var name=document.getElementById("out-name").value;
-  var age=document.getElementById("out-age").value;
-  var sex=document.getElementById("out-sex").value;
+  var age=document.getElementById("out-age").value.trim();
+  var sex=document.getElementById("out-sex").value.trim();
   var test=document.getElementById("out-test").value;
-  var vendor=document.getElementById("out-vendor").value;
+  var vendor=document.getElementById("out-vendor").value || "Hillmax Lab Rajouri";
   var ono=document.getElementById("out-ono").value;
   var date=document.getElementById("out-date").value;
   if(!reg||!name||!sex||!test){alert("[Warning] Please fill all required fields before printing.");return;}
   var p=date.split("-");
   var fd=p.length===3?p[2]+"-"+p[1]+"-"+p[0]:date;
-  var tmsWarn = "";
-  var extraPatientRows = "";
-
-  var tbody = "<tr><td style='padding:5px 8px'>1</td><td style='padding:5px 8px'>"+test+"</td><td style='padding:5px 8px'>01</td></tr>";
-
-  var qrData = getVerifyQrData(ono, "Outsource Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | Test: " + test + " | Lab: " + vendor);
-  var w = window.open("","_blank");
-  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
-  w.document.write(`<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Outsource Order</title>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer>\x3C/script>
-
-<style>
-@page { size: A5; margin: 0; }
-
-* {
-    font-family: Tahoma, Arial, sans-serif !important;
-    font-weight: bold !important;
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-size: 11px;
-    color: #000;
-}
-
-/* PAGE */
-.page {
-    width: 138mm;
-    border: 3px solid #1e3a5f;
-    padding: 6px;
-    margin: 4mm auto 2mm auto;
-    display: flex;
-    flex-direction: column;
-}
-
-/* HEADER */
-.header {
-    border: 3px dashed black;
-    border-radius: 12px;
-    text-align: center;
-    padding: 6px 75px;
-    position: relative;
-    margin-bottom: 4px;
-    overflow: hidden;
-}
-
-.header img {
-    width: 75px;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.left-logo { left: 5px; }
-.right-logo { right: 5px; }
-
-.title1, .title2 {
-    font-family: "Eras Bold ITC", "Arial Black", Arial, sans-serif !important;
-    font-style: italic;
-    font-size: 17px;
-    font-weight: 900 !important;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    text-transform: uppercase;
-    display: inline-block;
-    transform: scaleX(1.05);
-}
-
-.title3 {
-    display: inline-block;
-    background: black;
-    color: white;
-    padding: 3px 18px;
-    margin-top: 6px;
-    font-size: 14px;
-    font-family: "Arial Black", "Impact", Arial, sans-serif !important;
-    letter-spacing: 0.5px;
-    border-radius: 20px;
-    text-transform: uppercase;
-    transform: scaleX(1.05);
-}
-
-/* SECTION */
-.flex {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 6px;
-}
-
-.box {
-    border: 2px solid #1e3a5f;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.box-header {
-    background: #d9e2ec;
-    padding: 4px;
-    border-bottom: 2px solid #1e3a5f;
-    text-align: center;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-.box-body {
-    padding: 4px 6px;
-    line-height: 1.5;
-    font-size: 10.5px;
-    overflow-wrap: anywhere;
-}
-
-/* QR */
-.qr {
-    width: 100%;
-    border: 2px solid #1e3a5f;
-    border-radius: 8px;
-    text-align: center;
-    overflow: hidden;
-    margin-top: 6px;
-}
-
-#qrcode {
-    margin: 4px auto;
-    display: inline-block;
-    background: #fff;
-    padding: 6px;
-}
-#qrcode img, #qrcode canvas {
-    display: block;
-    image-rendering: pixelated;
-}
-
-/* TABLE */
-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    margin-top: 6px;
-    border: 2px solid #1e3a5f;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-th, td {
-    border-right: 1px solid #1e3a5f;
-    border-bottom: 1px solid #1e3a5f;
-    padding: 2px 4px;
-    text-align: center;
-    font-size: 11px;
-}
-
-td:nth-child(2) { text-align: left; padding-left: 10px; }
-
-th:last-child, td:last-child { border-right: none; }
-tr:last-child td { border-bottom: none; }
-
-th {
-    background: #d9e2ec;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-/* AUTH */
-.auth {
-    border: 2px solid #1e3a5f;
-    border-radius: 6px;
-    padding: 4px 6px;
-    margin-top: 6px;
-    font-size: 9px;
-    text-align: left;
-}
-
-/* SIGN */
-.sign {
-    margin-top: 40px;
-    text-align: center;
-    font-size: 11px;
-}
-
-.sign-line {
-    width: 50%;
-    margin: 20px auto 4px;
-    border-top: 1px solid black;
-}
-
-.green { color: green; }
-.red { color: red; }
-</style>
-</head>
-
-<body>
-
-<div class="page">
-
-<!-- HEADER -->
-<div style="text-align: right; font-size: 9px; color: #555; margin-bottom: 2px; padding-right: 5px;">
-Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true })}
-</div>
-<div class="header">
-<img src="${LOGO_AYUSHMAN}" class="left-logo">
-<img src="${LOGO_HOSPITAL}" class="right-logo">
-
-<div class="title1">GOVERNMENT MEDICAL COLLEGE &</div>
-<div class="title2">ASSOCIATED HOSPITAL RAJOURI</div>
-<div class="title3">AYUSHMAN BHARAT-PMJAY UNIT</div>
-</div>
-
-<div style="text-align: center; margin: 4px 0;">
-<span style="display: inline-block; border: 2px solid #1e3a5f; padding: 3px 15px; font-size: 12px; font-weight: bold; background: #d9e2ec; border-radius: 6px;">OUTSOURCE INVESTIGATION AUTHORIZATION ORDER : AB-PMJAY</span>
-</div>
-
-<!-- FLEX -->
-<div class="flex">
-
-<div class="box" style="width: 42%;">
-<div class="box-header" style="text-align:left; padding-left:8px;"><svg viewBox="0 0 384 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M192 0c-41.8 0-77.4 26.7-90.5 64H64C28.7 64 0 92.7 0 128V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V128c0-35.3-28.7-64-64-64H282.5C269.4 26.7 233.8 0 192 0zm0 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64zM72 192H264c4.4 0 8 3.6 8 8s-3.6 8-8 8H72c-4.4 0-8-3.6-8-8s3.6-8 8-8zm0 96H264c4.4 0 8 3.6 8 8s-3.6 8-8 8H72c-4.4 0-8-3.6-8-8s3.6-8 8-8zm0 96H192c4.4 0 8 3.6 8 8s-3.6 8-8 8H72c-4.4 0-8-3.6-8-8s3.6-8 8-8z"/></svg>ORDER DETAILS</div>
-<div class="box-body">
-<div style="display: grid; grid-template-columns: 60px 10px 1fr; row-gap: 4px;">
-<div>Order No</div><div>:</div><div>${ono}</div>
-<div>Date</div><div>:</div><div>${fd}</div>
-<div>Order To</div><div>:</div><div>${vendor}</div>
-</div>
-</div>
-<div class="qr">
-<div class="box-header">SCAN TO VERIFY</div>
-<div id="qrcode"></div>
-<div style="font-size:8px; padding: 0 4px 4px; word-break: break-all;">${escHtml(qrData.displayText)}</div>
-</div>
-</div>
-
-<div class="box" style="width: 56%;">
-<div class="box-header" style="text-align:left; padding-left:8px;"><svg viewBox="0 0 448 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3z"/></svg>PATIENT DETAILS</div>
-<div class="box-body">
-<div style="display: grid; grid-template-columns: 80px 10px 1fr; row-gap: 4px;">
-<div>Patient Name</div><div>:</div><div>${name}</div>
-<div>Age/Sex</div><div>:</div><div>${(age || sex) ? (escHtml(age || "—") + " / " + escHtml(sex || "—")) : "Not Provided"}</div>
-<div>Reg ID</div><div>:</div><div>${reg}</div>
-${extraPatientRows}
-</div>
-</div>
-</div>
-
-</div>
-${tmsWarn}
-
-<!-- TABLE -->
-<table>
-<tr><th colspan="3" style="font-size: 12px; padding: 4px; text-align:left; padding-left:8px;"><svg viewBox="0 0 448 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M288 0H160 128C110.3 0 96 14.3 96 32s14.3 32 32 32V196.8c0 11.8-3.3 23.5-9.5 33.5L10.3 406.2C3.6 417.2 0 429.7 0 442.6C0 480.9 31.1 512 69.4 512H378.6c38.3 0 69.4-31.1 69.4-69.4c0-12.8-3.6-25.4-10.3-36.4L329.5 230.4c-6.2-10.1-9.5-21.7-9.5-33.5V64c17.7 0 32-14.3 32-32s-14.3-32-32-32H288zM192 196.8V64h64V196.8c0 17.7 4.9 35 14.1 50.1l5.2 8.5L210.6 304 162.1 245.4l5.2-8.5C176.6 222.2 192 204.5 192 196.8z"/></svg>TEST DETAILS</th></tr>
-<tr><th style="width:15%;">S.No</th><th>Item</th><th style="width:25%;">Qty</th></tr>
-${tbody}
-</table>
-
-<!-- AUTH -->
-<div class="auth">
-<svg viewBox="0 0 384 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M192 0c-41.8 0-77.4 26.7-90.5 64H64C28.7 64 0 92.7 0 128V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V128c0-35.3-28.7-64-64-64H282.5C269.4 26.7 233.8 0 192 0zm0 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg><b>AUTHORIZATION:</b> You are hereby authorized to perform the above investigation for the patient under AB-PMJAY scheme.
-</div>
-
-<!-- SIGN -->
-<div class="sign">
-<div class="sign-line"></div>
-I/C ABPMJAY GMC & AH RAJOURI
-</div>
-
-<div style="margin-top: auto;">
-
-<!-- FOOTER -->
-<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 15px; margin-top: 8px; font-size: 9.5px; border: 2px solid #1e3a5f; padding: 4px 10px; border-radius: 6px; max-width: 100%; box-sizing: border-box;">
-<div class="green">✔ This is a cashless service under ABPMJAY.</div>
-<div class="red">✖ No payment should be collected from the patient.</div>
-</div>
-
-<div style="text-align: center; font-size: 9px; color: #444; margin-top: 4px; border-top: 1.5px dotted black; padding-top: 6px;">
-COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
-</div>
-</div>
-
-</div>
-
-<script>
-(function(){
-  var closed = false;
-  var printCalled = false;
-  var qrDone = false;
-  function renderQR(){
-    if(qrDone) return;
-    try{
-      if(typeof QRCode !== "undefined"){
-        var el = document.getElementById("qrcode");
-        if(el){
-          el.innerHTML = "";
-          new QRCode(el, {
-              text: ${JSON.stringify(qrData.qrText)},
-              width: 96,
-              height: 96,
-              correctLevel: QRCode.CorrectLevel.M
-          });
-        }
-        qrDone = true;
-      }
-    }catch(e){}
-  }
-  function triggerPrint(){
-    if(printCalled) return;
-    renderQR();
-    printCalled = true;
-    setTimeout(function(){ try{ window.print(); }catch(e){} }, 120);
-  }
-  function returnAndClose(){
-    if(closed) return; closed = true;
-    if(window.opener && !window.opener.closed){
-      try{ window.opener.focus(); }catch(e){}
-    }
-    setTimeout(function(){ try{ window.close(); }catch(e){} }, 100);
-  }
-  window.addEventListener("afterprint", returnAndClose);
-  window.addEventListener("focus", function(){
-    if(!printCalled) return;
-    setTimeout(returnAndClose, 300);
+  var tbody = "<tr><td class=\"c-sn\">1</td><td class=\"c-nm\">"+escHtml(test)+"</td><td class=\"c-qt\">01</td></tr>";
+  openOfficialOrderPrint({
+    docTitle: "Outsource Investigation Order",
+    bannerTitle: "OUTSOURCE INVESTIGATION ORDER",
+    ono: ono, fd: fd, issuedTo: vendor,
+    name: name, age: age, sex: sex, reg: reg,
+    tableTitle: "Investigation Details", col2Header: "Investigation Name", col3Header: "Qty.",
+    tbody: tbody, totalLabel: "Total Investigations :", totalValue: "01",
+    authText: "You are hereby authorized to perform the above outsourced investigation for the patient under ABPMJAY scheme.",
+    qrFallback: "Outsource Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | Test: " + test + " | Lab: " + vendor
   });
-  window.addEventListener("load", function(){
-    renderQR();
-    setTimeout(triggerPrint, 250);
-  });
-  document.addEventListener("DOMContentLoaded", renderQR);
-  setTimeout(triggerPrint, 1800);
-})();
-\x3C/script>
-
-
-
-
-</body>
-</html>`);
-  w.document.close();
 }
 
 function outPrintRecords(){
@@ -6579,7 +5610,7 @@ function inSubmit(){
   var date=document.getElementById("in-date").value;
   if(!reg||!name||!sex||!test||!dept){err.textContent="[Warning] Please fill all required fields.";return;}
   var data=getLS("in_data");
-  var finalOno=genOrderNo("IN");
+  var finalOno=genOrderNo("IN", date);
   var rec={ono:finalOno,date:date,reg:reg,name:name,age:age,sex:sex,test:test,dept:dept,rep:"no",rdate:"",createdBy:getCurrentUserLabel(),ts:ts()};
   data.push(rec);setLS("in_data",data);
   commitOrderNo("IN", finalOno);
@@ -6651,8 +5682,8 @@ function inFilterRecords(){
 function inPrint(){
   var reg=document.getElementById("in-reg").value;
   var name=document.getElementById("in-name").value;
-  var age=document.getElementById("in-age").value;
-  var sex=document.getElementById("in-sex").value;
+  var age=document.getElementById("in-age").value.trim();
+  var sex=document.getElementById("in-sex").value.trim();
   var test=document.getElementById("in-test").value;
   var dept=document.getElementById("in-dept").value;
   var ono=document.getElementById("in-ono").value;
@@ -6660,346 +5691,17 @@ function inPrint(){
   if(!reg||!name||!sex||!test||!dept){alert("[Warning] Please fill all required fields before printing.");return;}
   var p=date.split("-");
   var fd=p.length===3?p[2]+"-"+p[1]+"-"+p[0]:date;
-  var tmsWarn = "";
-  var extraPatientRows = "";
-
-  var tbody = "<tr><td style='padding:5px 8px'>1</td><td style='padding:5px 8px'>"+test+"</td><td style='padding:5px 8px'>01</td></tr>";
-
-  var qrData = getVerifyQrData(ono, "In-House Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | Test: " + test + " | Dept: " + dept);
-  var w = window.open("","_blank");
-  if(!w){alert("[Warning] Popup blocked. Please allow popups for this site to print.");return;}
-  w.document.write(`<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>In-House Order</title>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer>\x3C/script>
-
-<style>
-@page { size: A5; margin: 0; }
-
-* {
-    font-family: Tahoma, Arial, sans-serif !important;
-    font-weight: bold !important;
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-size: 11px;
-    color: #000;
-}
-
-/* PAGE */
-.page {
-    width: 138mm;
-    border: 3px solid #1e3a5f;
-    padding: 6px;
-    margin: 4mm auto 2mm auto;
-    display: flex;
-    flex-direction: column;
-}
-
-/* HEADER */
-.header {
-    border: 3px dashed black;
-    border-radius: 12px;
-    text-align: center;
-    padding: 6px 75px;
-    position: relative;
-    margin-bottom: 4px;
-    overflow: hidden;
-}
-
-.header img {
-    width: 75px;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.left-logo { left: 5px; }
-.right-logo { right: 5px; }
-
-.title1, .title2 {
-    font-family: "Eras Bold ITC", "Arial Black", Arial, sans-serif !important;
-    font-style: italic;
-    font-size: 17px;
-    font-weight: 900 !important;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    text-transform: uppercase;
-    display: inline-block;
-    transform: scaleX(1.05);
-}
-
-.title3 {
-    display: inline-block;
-    background: black;
-    color: white;
-    padding: 3px 18px;
-    margin-top: 6px;
-    font-size: 14px;
-    font-family: "Arial Black", "Impact", Arial, sans-serif !important;
-    letter-spacing: 0.5px;
-    border-radius: 20px;
-    text-transform: uppercase;
-    transform: scaleX(1.05);
-}
-
-/* SECTION */
-.flex {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 6px;
-}
-
-.box {
-    border: 2px solid #1e3a5f;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.box-header {
-    background: #d9e2ec;
-    padding: 4px;
-    border-bottom: 2px solid #1e3a5f;
-    text-align: center;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-.box-body {
-    padding: 4px 6px;
-    line-height: 1.5;
-    font-size: 10.5px;
-    overflow-wrap: anywhere;
-}
-
-/* QR */
-.qr {
-    width: 100%;
-    border: 2px solid #1e3a5f;
-    border-radius: 8px;
-    text-align: center;
-    overflow: hidden;
-    margin-top: 6px;
-}
-
-#qrcode {
-    margin: 4px auto;
-    display: inline-block;
-    background: #fff;
-    padding: 6px;
-}
-#qrcode img, #qrcode canvas {
-    display: block;
-    image-rendering: pixelated;
-}
-
-/* TABLE */
-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    margin-top: 6px;
-    border: 2px solid #1e3a5f;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-th, td {
-    border-right: 1px solid #1e3a5f;
-    border-bottom: 1px solid #1e3a5f;
-    padding: 2px 4px;
-    text-align: center;
-    font-size: 11px;
-}
-
-td:nth-child(2) { text-align: left; padding-left: 10px; }
-
-th:last-child, td:last-child { border-right: none; }
-tr:last-child td { border-bottom: none; }
-
-th {
-    background: #d9e2ec;
-    font-size: 11px;
-    font-weight: bold;
-}
-
-/* AUTH */
-.auth {
-    border: 2px solid #1e3a5f;
-    border-radius: 6px;
-    padding: 4px 6px;
-    margin-top: 6px;
-    font-size: 9px;
-    text-align: left;
-}
-
-/* SIGN */
-.sign {
-    margin-top: 40px;
-    text-align: center;
-    font-size: 11px;
-}
-
-.sign-line {
-    width: 50%;
-    margin: 20px auto 4px;
-    border-top: 1px solid black;
-}
-
-.green { color: green; }
-.red { color: red; }
-</style>
-</head>
-
-<body>
-
-<div class="page">
-
-<!-- HEADER -->
-<div style="text-align: right; font-size: 9px; color: #555; margin-bottom: 2px; padding-right: 5px;">
-Printed on: ${new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true })}
-</div>
-<div class="header">
-<img src="${LOGO_AYUSHMAN}" class="left-logo">
-<img src="${LOGO_HOSPITAL}" class="right-logo">
-
-<div class="title1">GOVERNMENT MEDICAL COLLEGE &</div>
-<div class="title2">ASSOCIATED HOSPITAL RAJOURI</div>
-<div class="title3">AYUSHMAN BHARAT-PMJAY UNIT</div>
-</div>
-
-<div style="text-align: center; margin: 4px 0;">
-<span style="display: inline-block; border: 2px solid #1e3a5f; padding: 3px 15px; font-size: 12px; font-weight: bold; background: #d9e2ec; border-radius: 6px;">IN-HOUSE INVESTIGATION AUTHORIZATION ORDER : AB-PMJAY</span>
-</div>
-
-<!-- FLEX -->
-<div class="flex">
-
-<div class="box" style="width: 42%;">
-<div class="box-header" style="text-align:left; padding-left:8px;"><svg viewBox="0 0 384 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M192 0c-41.8 0-77.4 26.7-90.5 64H64C28.7 64 0 92.7 0 128V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V128c0-35.3-28.7-64-64-64H282.5C269.4 26.7 233.8 0 192 0zm0 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64zM72 192H264c4.4 0 8 3.6 8 8s-3.6 8-8 8H72c-4.4 0-8-3.6-8-8s3.6-8 8-8zm0 96H264c4.4 0 8 3.6 8 8s-3.6 8-8 8H72c-4.4 0-8-3.6-8-8s3.6-8 8-8zm0 96H192c4.4 0 8 3.6 8 8s-3.6 8-8 8H72c-4.4 0-8-3.6-8-8s3.6-8 8-8z"/></svg>ORDER DETAILS</div>
-<div class="box-body">
-<div style="display: grid; grid-template-columns: 60px 10px 1fr; row-gap: 4px;">
-<div>Order No</div><div>:</div><div>${ono}</div>
-<div>Date</div><div>:</div><div>${fd}</div>
-<div>Department</div><div>:</div><div>${dept}</div>
-</div>
-</div>
-<div class="qr">
-<div class="box-header">SCAN TO VERIFY</div>
-<div id="qrcode"></div>
-<div style="font-size:8px; padding: 0 4px 4px; word-break: break-all;">${escHtml(qrData.displayText)}</div>
-</div>
-</div>
-
-<div class="box" style="width: 56%;">
-<div class="box-header" style="text-align:left; padding-left:8px;"><svg viewBox="0 0 448 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3z"/></svg>PATIENT DETAILS</div>
-<div class="box-body">
-<div style="display: grid; grid-template-columns: 80px 10px 1fr; row-gap: 4px;">
-<div>Patient Name</div><div>:</div><div>${name}</div>
-<div>Age/Sex</div><div>:</div><div>${(age || sex) ? (escHtml(age || "—") + " / " + escHtml(sex || "—")) : "Not Provided"}</div>
-<div>Reg ID</div><div>:</div><div>${reg}</div>
-${extraPatientRows}
-</div>
-</div>
-</div>
-
-</div>
-${tmsWarn}
-
-<!-- TABLE -->
-<table>
-<tr><th colspan="3" style="font-size: 12px; padding: 4px; text-align:left; padding-left:8px;"><svg viewBox="0 0 512 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M160 32c0-17.7 14.3-32 32-32c53 0 96 43 96 96V384c0 17.7-14.3 32-32 32H192c-17.7 0-32-14.3-32-32s14.3-32 32-32V64c-17.7 0-32-14.3-32-32zm0 384H352c53 0 96 43 96 96c0 17.7-14.3 32-32 32H64c-17.7 0-32-14.3-32-32c0-53 43-96 96-96h32zM136 192H88c-22.1 0-40 17.9-40 40s17.9 40 40 40h48 16V160 144c0-26.5 21.5-48 48-48h48c0 53-43 96-96 96h-16z"/></svg>TEST DETAILS</th></tr>
-<tr><th style="width:15%;">S.No</th><th>Item</th><th style="width:25%;">Qty</th></tr>
-${tbody}
-</table>
-
-<!-- AUTH -->
-<div class="auth">
-<svg viewBox="0 0 384 512" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px;fill:#1e3a5f;"><path d="M192 0c-41.8 0-77.4 26.7-90.5 64H64C28.7 64 0 92.7 0 128V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V128c0-35.3-28.7-64-64-64H282.5C269.4 26.7 233.8 0 192 0zm0 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg><b>AUTHORIZATION:</b> You are hereby authorized to perform the above investigation for the patient under AB-PMJAY scheme.
-</div>
-
-<!-- SIGN -->
-<div class="sign">
-<div class="sign-line"></div>
-I/C ABPMJAY GMC & AH RAJOURI
-</div>
-
-<div style="margin-top: auto;">
-
-<!-- FOOTER -->
-<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 15px; margin-top: 8px; font-size: 9.5px; border: 2px solid #1e3a5f; padding: 4px 10px; border-radius: 6px; max-width: 100%; box-sizing: border-box;">
-<div class="green">✔ This is a cashless service under ABPMJAY.</div>
-<div class="red">✖ No payment should be collected from the patient.</div>
-</div>
-
-<div style="text-align: center; font-size: 9px; color: #444; margin-top: 4px; border-top: 1.5px dotted black; padding-top: 6px;">
-COMPUTER GENERATED ORDER | PATIENT SERVICE PORTAL | MIS @ ABPMJAY | GMCR
-</div>
-</div>
-
-</div>
-
-<script>
-(function(){
-  var closed = false;
-  var printCalled = false;
-  var qrDone = false;
-  function renderQR(){
-    if(qrDone) return;
-    try{
-      if(typeof QRCode !== "undefined"){
-        var el = document.getElementById("qrcode");
-        if(el){
-          el.innerHTML = "";
-          new QRCode(el, {
-              text: ${JSON.stringify(qrData.qrText)},
-              width: 96,
-              height: 96,
-              correctLevel: QRCode.CorrectLevel.M
-          });
-        }
-        qrDone = true;
-      }
-    }catch(e){}
-  }
-  function triggerPrint(){
-    if(printCalled) return;
-    renderQR();
-    printCalled = true;
-    setTimeout(function(){ try{ window.print(); }catch(e){} }, 120);
-  }
-  function returnAndClose(){
-    if(closed) return; closed = true;
-    if(window.opener && !window.opener.closed){
-      try{ window.opener.focus(); }catch(e){}
-    }
-    setTimeout(function(){ try{ window.close(); }catch(e){} }, 100);
-  }
-  window.addEventListener("afterprint", returnAndClose);
-  window.addEventListener("focus", function(){
-    if(!printCalled) return;
-    setTimeout(returnAndClose, 300);
+  var tbody = "<tr><td class=\"c-sn\">1</td><td class=\"c-nm\">"+escHtml(test)+"</td><td class=\"c-qt\">01</td></tr>";
+  openOfficialOrderPrint({
+    docTitle: "In-House Investigation Order",
+    bannerTitle: "IN-HOUSE INVESTIGATION ORDER",
+    ono: ono, fd: fd, issuedTo: dept,
+    name: name, age: age, sex: sex, reg: reg,
+    tableTitle: "Investigation Details", col2Header: "Investigation Name", col3Header: "Qty.",
+    tbody: tbody, totalLabel: "Total Investigations :", totalValue: "01",
+    authText: "You are hereby authorized to perform the above in-house investigation for the patient under ABPMJAY scheme.",
+    qrFallback: "In-House Order: " + ono + " | Patient: " + name + " | Reg: " + reg + " | Test: " + test + " | Dept: " + dept
   });
-  window.addEventListener("load", function(){
-    renderQR();
-    setTimeout(triggerPrint, 250);
-  });
-  document.addEventListener("DOMContentLoaded", renderQR);
-  setTimeout(triggerPrint, 1800);
-})();
-\x3C/script>
-
-
-
-
-</body>
-</html>`);
-  w.document.close();
 }
 
 function inPrintRecords(){
