@@ -3192,9 +3192,20 @@ function commitOrderNo(prefix, ono){
 
 function getCurrentUserLabel(){
   try{
-    var u = JSON.parse(sessionStorage.getItem("pmjay_user") || localStorage.getItem("pmjay_user") || "{}");
-    return u.email || u.name || "user";
-  }catch(e){ return "user"; }
+    var raw = sessionStorage.getItem("pmjay_user")
+           || localStorage.getItem("pmjay_user")
+           || localStorage.getItem("pmam_user")
+           || sessionStorage.getItem("currentUser")
+           || "{}";
+    var u = JSON.parse(raw);
+    if(u && (u.email || u.name)) return String(u.email || u.name).trim();
+  }catch(e){}
+  try{
+    if(typeof firebase !== "undefined" && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.email){
+      return String(firebase.auth().currentUser.email).trim();
+    }
+  }catch(e){}
+  return "Portal User";
 }
 
 function isDiaActive(o){
@@ -4549,6 +4560,7 @@ function openOfficialOrderPrint(cfg){
   var genNow = new Date();
   var genDateStr = String(genNow.getDate()).padStart(2,"0")+"-"+String(genNow.getMonth()+1).padStart(2,"0")+"-"+genNow.getFullYear();
   var genTimeStr = genNow.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:true });
+  var issuerEmail = getCurrentUserLabel();
   var ageSexTxt = (cfg.age || cfg.sex) ? (escHtml(cfg.age || "—") + " / " + escHtml(cfg.sex || "—")) : "—";
   var patRowsHtml = ""
     + "<tr><td class=\"lbl\">Patient Name</td><td class=\"sep\">:</td><td class=\"val val-hi\">"+escHtml(cfg.name||"—")+"</td></tr>"
@@ -4601,36 +4613,36 @@ html, body { margin: 0; padding: 0; width: 100%; background: #fff; color: #0F172
 .hdr-logo-wrap.right img { border-radius: 50%; }
 .hdr-mid { text-align: center; line-height: 1.18; }
 .hdr-title { font-size: 9.6pt; font-weight: 700; color: #0B2259; letter-spacing: 0.05pt; text-transform: uppercase; }
-.hdr-sub { display: inline-block; margin-top: 1.1mm; padding: 0.7mm 3.2mm; border-radius: 1.4mm; background: #E8E4F8; color: #0B2259; font-size: 6.5pt; font-weight: 700; letter-spacing: 0.25pt; text-transform: uppercase; }
+.hdr-sub { display: inline-block; margin-top: 1.1mm; padding: 0.7mm 3.2mm; border-radius: 1.4mm; background: #E8E4F8; color: #0B2259; font-size: 6.9pt; font-weight: 700; letter-spacing: 0.25pt; text-transform: uppercase; }
 .title-bar { background: #0D2561; color: #fff; border-radius: 1.8mm; padding: 1.8mm 3.2mm; display: flex; align-items: center; justify-content: space-between; gap: 3mm; }
-.title-bar-left { font-size: 9.4pt; font-weight: 700; letter-spacing: 0.25pt; text-transform: uppercase; line-height: 1.1; }
-.title-bar-pill { background: #FFFFFF; color: #0D2561; border-radius: 1.4mm; padding: 0.7mm 2.8mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.25pt; white-space: nowrap; flex-shrink: 0; }
-.meta-strip { border: 0.3mm solid #BFCBE0; border-radius: 1.8mm; padding: 1.3mm 2mm; display: grid; grid-template-columns: 1.16fr 0.94fr 1.1fr; align-items: center; background: #FAFBFD; font-size: 6.9pt; }
+.title-bar-left { font-size: 9.6pt; font-weight: 700; letter-spacing: 0.25pt; text-transform: uppercase; line-height: 1.1; }
+.title-bar-pill { background: #FFFFFF; color: #0D2561; border-radius: 1.4mm; padding: 0.7mm 2.8mm; font-size: 7.2pt; font-weight: 700; letter-spacing: 0.25pt; white-space: nowrap; flex-shrink: 0; }
+.meta-strip { border: 0.3mm solid #BFCBE0; border-radius: 1.8mm; padding: 1.4mm 2mm; display: grid; grid-template-columns: 1.24fr 0.92fr 1.06fr; align-items: center; background: #FAFBFD; font-size: 7.1pt; }
 .meta-cell { display: flex; align-items: center; justify-content: center; gap: 1.1mm; padding: 0 1.4mm; line-height: 1.2; text-align: center; color: #334155; font-weight: 400; }
 .meta-cell svg { width: 3mm; height: 3mm; flex-shrink: 0; display: block; }
 .meta-cell + .meta-cell { border-left: 0.3mm solid #CBD5E1; }
-.meta-cell b { color: #1E1B4B; font-weight: 700; }
-.meta-cell b.ono-big { font-size: 8.6pt; color: #0D2561; letter-spacing: 0.15pt; }
+.meta-cell b { color: #1E1B4B; font-weight: 700; font-size: 7.4pt; }
+.meta-cell b.ono-big { font-size: 9.4pt; color: #0D2561; letter-spacing: 0.15pt; }
 .mid-grid { display: grid; grid-template-columns: 1.64fr 0.96fr; gap: 2.2mm; align-items: stretch; }
 .card { border: 0.35mm solid #94A3B8; border-radius: 2mm; display: flex; flex-direction: column; background: #fff; }
 .card-h { background: #0D2561; color: #fff; padding: 1.35mm 2.8mm; border-radius: 1.7mm 1.7mm 0 0; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.25pt; display: flex; align-items: center; gap: 1.6mm; text-transform: uppercase; line-height: 1.1; }
 .card-h svg { width: 3mm; height: 3mm; flex-shrink: 0; display: block; }
-.pat-tbl { width: 100%; border-collapse: collapse; font-size: 7.4pt; table-layout: fixed; }
+.pat-tbl { width: 100%; border-collapse: collapse; font-size: 7.6pt; table-layout: fixed; }
 .pat-tbl tr + tr td { border-top: 0.25mm solid #E2E8F0; }
 .pat-tbl tr:last-child td.lbl { border-radius: 0 0 0 1.7mm; }
 .pat-tbl td { padding: 1.15mm 2.1mm; vertical-align: middle; line-height: 1.18; }
 .pat-tbl td.lbl { width: 38%; color: #334155; font-weight: 400; background: #F4F7FC; white-space: nowrap; }
 .pat-tbl td.sep { width: 4%; text-align: center; color: #475569; font-weight: 700; padding-left: 0.4mm; padding-right: 0.4mm; }
 .pat-tbl td.val { width: 58%; color: #0F172A; font-weight: 700; word-break: break-word; }
-.pat-tbl td.val-hi { color: #2E1065; font-weight: 700; font-size: 8pt; }
+.pat-tbl td.val-hi { color: #2E1065; font-weight: 700; font-size: 8.6pt; }
 .pill-yes { display: inline-block; background: #166534; color: #fff; padding: 0.4mm 2.8mm; border-radius: 999px; font-size: 6.6pt; font-weight: 700; line-height: 1.15; }
 .pill-no { display: inline-block; background: #DC2626; color: #fff; padding: 0.4mm 2.8mm; border-radius: 999px; font-size: 6.6pt; font-weight: 700; line-height: 1.15; }
 .qr-card { border: 0.35mm solid #94A3B8; border-radius: 2mm; padding: 1.8mm; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4mm; background: #fff; }
 #qrcode { background: #fff; padding: 0.8mm; display: inline-block; }
 #qrcode img, #qrcode canvas { display: block; width: 24mm !important; height: 24mm !important; image-rendering: pixelated; }
 .qr-tag { background: #E8E4F8; color: #0D2561; font-size: 6.8pt; font-weight: 700; letter-spacing: 0.3pt; padding: 0.85mm 2mm; border-radius: 1.4mm; text-transform: uppercase; width: 100%; text-align: center; line-height: 1.15; }
-.qr-ono { font-size: 7.1pt; color: #334155; font-weight: 400; text-align: center; line-height: 1.2; word-break: break-all; }
-.qr-ono b { color: #0D2561; font-weight: 700; font-size: 7.8pt; }
+.qr-ono { font-size: 7.2pt; color: #334155; font-weight: 400; text-align: center; line-height: 1.2; word-break: break-all; }
+.qr-ono b { color: #0D2561; font-weight: 700; font-size: 8.2pt; }
 .tms-warn { background: #FEF2F2; border: 0.3mm solid #FCA5A5; color: #B91C1C; font-size: 6.6pt; font-weight: 700; text-align: center; padding: 1mm 2mm; border-radius: 1.4mm; }
 .sup-tbl { width: 100%; border-collapse: collapse; font-size: 7.5pt; table-layout: fixed; }
 .sup-tbl th { background: #ECEEF7; color: #0F172A; font-weight: 700; padding: 1.05mm 2.2mm; border-bottom: 0.3mm solid #CBD5E1; font-size: 7.1pt; line-height: 1.12; }
@@ -4641,20 +4653,20 @@ html, body { margin: 0; padding: 0; width: 100%; background: #fff; color: #0F172
 .sup-tbl td.c-nm { text-align: left; font-weight: 700; padding-left: 2.6mm; word-break: break-word; }
 .sup-tbl td.c-qt { text-align: center; font-weight: 700; word-break: break-word; }
 .sup-tbl tfoot tr.sup-total-row td { background: #ECE7FA; border-top: 0.35mm solid #C4B5FD; border-bottom: none; padding: 1.1mm 2.2mm; font-weight: 700; color: #2E1065; }
-.sup-tbl tfoot td.sup-total-lbl { text-align: left; padding-left: 3mm; font-size: 8.1pt; border-radius: 0 0 0 1.7mm; }
-.sup-tbl tfoot td.sup-total-val { text-align: center; font-size: 9pt; border-left: 0.3mm solid #C4B5FD; border-radius: 0 0 1.7mm 0; }
+.sup-tbl tfoot td.sup-total-lbl { text-align: left; padding-left: 3mm; font-size: 8.2pt; border-radius: 0 0 0 1.7mm; }
+.sup-tbl tfoot td.sup-total-val { text-align: center; font-size: 9.8pt; border-left: 0.3mm solid #C4B5FD; border-radius: 0 0 1.7mm 0; }
 .auth-box { border: 0.35mm solid #64748B; border-radius: 1.8mm; padding: 1.4mm 2.4mm; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6mm; text-align: center; color: #0F172A; line-height: 1.2; }
-.auth-box-hdr { display: inline-flex; align-items: center; justify-content: center; gap: 1.3mm; font-size: 7.4pt; font-weight: 700; color: #2E1065; letter-spacing: 0.35pt; text-transform: uppercase; }
+.auth-box-hdr { display: inline-flex; align-items: center; justify-content: center; gap: 1.3mm; font-size: 7.6pt; font-weight: 700; color: #2E1065; letter-spacing: 0.35pt; text-transform: uppercase; }
 .auth-box-hdr svg { width: 3.3mm; height: 3.3mm; flex-shrink: 0; display: block; }
-.auth-box-txt { font-size: 6.35pt; font-weight: 400; color: #0F172A; white-space: nowrap; }
-.sig-wrap { margin-top: auto; padding-top: 18mm; padding-bottom: 1.5mm; text-align: center; }
-.sig-line { width: 54mm; margin: 0 auto 1.2mm; border-top: 0.4mm solid #0F172A; }
-.sig-label { font-size: 7.5pt; font-weight: 700; color: #0F172A; letter-spacing: 0.2pt; }
-.cashless-box { border: 0.4mm solid #16A34A; border-radius: 1.8mm; background: #F4FBF6; padding: 1.4mm 2.2mm; display: grid; grid-template-columns: 1.04fr 1fr; align-items: center; gap: 2mm; font-size: 6.7pt; }
+.auth-box-txt { font-size: 6.7pt; font-weight: 400; color: #0F172A; white-space: nowrap; }
+.sig-wrap { margin-top: auto; padding-top: 22mm; padding-bottom: 1.5mm; text-align: center; }
+.sig-line { width: 56mm; margin: 0 auto 1.4mm; border-top: 0.4mm solid #0F172A; }
+.sig-label { font-size: 8pt; font-weight: 700; color: #0F172A; letter-spacing: 0.2pt; }
+.cashless-box { border: 0.4mm solid #16A34A; border-radius: 1.8mm; background: #F4FBF6; padding: 1.6mm 2.2mm; display: grid; grid-template-columns: 1.04fr 1fr; align-items: center; gap: 2mm; font-size: 7.1pt; }
 .cash-left { display: flex; align-items: center; justify-content: center; gap: 1.6mm; color: #166534; font-weight: 700; letter-spacing: 0.1pt; border-right: 0.35mm solid #BBF7D0; padding-right: 2mm; text-align: center; line-height: 1.2; }
 .cash-right { display: flex; align-items: center; justify-content: center; gap: 1.6mm; color: #DC2626; font-weight: 700; line-height: 1.2; text-align: left; }
 .cash-left svg, .cash-right svg { width: 3.8mm; height: 3.8mm; flex-shrink: 0; display: block; }
-.ftr { border: 0.3mm solid #CBD5E1; border-radius: 1.4mm; padding: 1.1mm 2.2mm; display: flex; align-items: center; justify-content: space-between; gap: 2mm; font-size: 5.7pt; font-weight: 700; color: #1E293B; background: #FAFBFD; white-space: nowrap; }
+.ftr { border: 0.3mm solid #CBD5E1; border-radius: 1.4mm; padding: 1.2mm 2.2mm; display: flex; align-items: center; justify-content: space-between; gap: 2mm; font-size: 5.5pt; font-weight: 700; color: #1E293B; background: #FAFBFD; white-space: nowrap; }
 .ftr-left, .ftr-right { display: inline-flex; align-items: center; gap: 1.1mm; }
 .ftr svg { width: 2.6mm; height: 2.6mm; flex-shrink: 0; display: block; }
 @media print {
@@ -4742,7 +4754,7 @@ html, body { margin: 0; padding: 0; width: 100%; background: #fff; color: #0F172
   <div class="ftr">
     <div class="ftr-left">
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 20h8M12 17v3"/></svg>
-      <span>Computer Generated Order | Patient Service Portal | MIS @ ABPMJAY | GMC&amp;AH Rajouri</span>
+      <span>Issuer: ${escHtml(issuerEmail)} | Patient Service Portal | MIS @ ABPMJAY | GMC&amp;AH Rajouri</span>
     </div>
     <div class="ftr-right">
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
