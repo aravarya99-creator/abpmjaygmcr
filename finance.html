@@ -576,20 +576,28 @@
           <div class="section-title" style="margin:0;">💸 EXPENDITURE LIST</div>
           <div style="display:flex; gap:8px;">
             <button class="btn" onclick="printExpenditure()" style="background:#475569;">🖨 Print / PDF</button>
-            <button class="btn" onclick="exportActiveTable('excel')" style="background:#16a34a;">📊 Excel</button>
-            <button class="btn" onclick="exportActiveTable('word')" style="background:#2563eb;">📝 Word</button>
+            <button class="btn" onclick="exportExpenditure('excel')" style="background:#16a34a;">📊 Excel</button>
+            <button class="btn" onclick="exportExpenditure('word')" style="background:#2563eb;">📝 Word</button>
           </div>
         </div>
         <div class="filter-bar" style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
           <select id="filterFyExp" style="min-width:110px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-weight:600;background:#fff;color:#0f172a;"><option value="">All FY</option></select>
           <select id="filterMonthExp" style="min-width:120px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-weight:600;background:#fff;color:#0f172a;"><option value="">All Months</option></select>
+          <div style="display:inline-flex;align-items:center;gap:4px;">
+            <label for="filterFromDateExp" style="margin:0;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;white-space:nowrap;">From:</label>
+            <input id="filterFromDateExp" type="date" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:600;background:#fff;color:#0f172a;">
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:4px;">
+            <label for="filterToDateExp" style="margin:0;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;white-space:nowrap;">To:</label>
+            <input id="filterToDateExp" type="date" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:600;background:#fff;color:#0f172a;">
+          </div>
           <select id="filterCategoryExp" style="min-width:160px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-weight:600;background:#fff;color:#0f172a;"><option value="">All Categories</option></select>
           <input id="filterSubExp" type="text" placeholder="Sub Category..." style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;min-width:130px;background:#fff;">
           <input id="filterFirmExp" type="text" placeholder="Firm/Agency..." style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;min-width:130px;background:#fff;">
           <button class="btn" id="applyExpFilters">Apply</button>
           <button class="btn" onclick="clearExpFilters()" style="background:#64748b;padding:8px 12px;">✖ Clear</button>
         </div>
-        <div id="expPaginationTop" style="font-size:12px;color:#64748b;margin-bottom:6px;"></div>
+        <div id="expPaginationTop" style="font-size:12px;color:#64748b;margin-bottom:6px;font-weight:600;"></div>
         <div style="overflow-x:auto;">
           <table id="expTable">
             <thead>
@@ -603,12 +611,12 @@
             <tbody></tbody>
           </table>
         </div>
-        <div id="expPagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;"></div>
+        <div id="expPagination" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;font-weight:600;color:#475569;"></div>
         
         <div style="margin-top:24px;display:flex;gap:12px;justify-content:flex-end;">
           <button class="btn" onclick="printExpenditure()" style="background:#4b5563;">🖨 Print / PDF</button>
-          <button class="btn" onclick="exportActiveTable('excel')" style="background:#16a34a;">📊 Excel</button>
-          <button class="btn" onclick="exportActiveTable('word')" style="background:#2563eb;">📝 Word</button>
+          <button class="btn" onclick="exportExpenditure('excel')" style="background:#16a34a;">📊 Excel</button>
+          <button class="btn" onclick="exportExpenditure('word')" style="background:#2563eb;">📝 Word</button>
         </div>
         </div>
       </section>
@@ -846,16 +854,25 @@
         </div>
 
         <div id="rep-detailed" style="display:none">
-          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
             <select id="detFy"><option value="">All FY</option></select>
             <select id="detMonth"><option value="">All Month</option></select>
+            <div style="display:inline-flex;align-items:center;gap:4px;">
+              <label for="detFromDate" style="margin:0;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;white-space:nowrap;">From:</label>
+              <input id="detFromDate" type="date" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:600;background:#fff;color:#0f172a;">
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:4px;">
+              <label for="detToDate" style="margin:0;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;white-space:nowrap;">To:</label>
+              <input id="detToDate" type="date" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:600;background:#fff;color:#0f172a;">
+            </div>
             <select id="detCategory"><option value="">All Category</option></select>
             <input id="detSub" placeholder="Sub Category">
             <input id="detFirm" placeholder="Firm/Agency">
             <button class="btn" id="detApply">Apply</button>
+            <button class="btn" onclick="clearDetFilters()" style="background:#64748b;padding:8px 12px;">✖ Clear</button>
             <button class="btn" onclick="printDetailed()" style="background:#4b5563;">🖨 Print/PDF</button>
-            <button class="btn" onclick="exportLedgerTable('repDetailedTable','excel')" style="background:#16a34a;">📊 Excel</button>
-            <button class="btn" onclick="exportLedgerTable('repDetailedTable','word')" style="background:#2563eb;">📝 Word</button>
+            <button class="btn" onclick="exportDetailed('excel')" style="background:#16a34a;">📊 Excel</button>
+            <button class="btn" onclick="exportDetailed('word')" style="background:#2563eb;">📝 Word</button>
           </div>
           <table id="repDetailedTable">
             <thead><tr><th>Date</th><th>FY</th><th>Month</th><th>Category</th><th>Sub Category</th><th>Description</th><th>Firm</th><th>Amount</th></tr></thead>
@@ -1959,7 +1976,7 @@
       fySel.value = prevFy;
       
       const prevMonth = $('filterMonthExp').value;
-      const monthSel = $('filterMonthExp'); monthSel.innerHTML = '<option value="">All Month</option>';
+      const monthSel = $('filterMonthExp'); monthSel.innerHTML = '<option value="">All Months</option>';
       if (fySel.value) {
         monthsForFy(fySel.value).forEach(m => monthSel.insertAdjacentHTML('beforeend', `<option value="${m.key}">${m.label}</option>`));
       } else {
@@ -1974,38 +1991,89 @@
       // Normalise + deduplicate categories
       const catSet = new Set(expenses.map(e=> normCat(e.category)));
       const cats = [...catSet].sort();
-      const catSel = $('filterCategoryExp'); catSel.innerHTML = '<option value="">All Category</option>'; cats.forEach(c=> catSel.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`));
+      const catSel = $('filterCategoryExp'); catSel.innerHTML = '<option value="">All Categories</option>'; cats.forEach(c=> catSel.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`));
       catSel.value = cats.includes(prevCat) ? prevCat : '';
     }
 
-    var _expPage = 1, _expPageSize = 15;
-    function renderExpenditure(){
-      populateExpFilters();
-      const tbody = document.querySelector('#expTable tbody'); tbody.innerHTML = '';
+    function getFilteredExpenditure(){
       const expenses = load(LS.EXPENSE, []);
-      const fyFilter = $('filterFyExp').value;
-      const monthFilter = $('filterMonthExp').value;
-      const catFilter = $('filterCategoryExp').value;
+      const fyFilter = $('filterFyExp') ? $('filterFyExp').value : '';
+      const monthFilter = $('filterMonthExp') ? $('filterMonthExp').value : '';
+      const fromDateFilter = ($('filterFromDateExp') ? $('filterFromDateExp').value : '').trim();
+      const toDateFilter = ($('filterToDateExp') ? $('filterToDateExp').value : '').trim();
+      const catFilter = $('filterCategoryExp') ? $('filterCategoryExp').value : '';
       const subFilter = ($('filterSubExp') ? $('filterSubExp').value : '').trim().toLowerCase();
       const firmFilter = ($('filterFirmExp') ? $('filterFirmExp').value : '').trim().toLowerCase();
-      if(expenses.length===0){ tbody.innerHTML = '<tr><td colspan="10" class="small" style="text-align:center;padding:20px;">No expense entries yet</td></tr>'; renderDashboard(); return; }
+      if (fromDateFilter && toDateFilter && fromDateFilter > toDateFilter) return [];
       const filtered = expenses.filter(e=>{
         if(fyFilter && e.fy !== fyFilter) return false;
         if(monthFilter && e.monthKey !== monthFilter) return false;
+        if(fromDateFilter || toDateFilter) {
+          const expDate = (e.date || (e.monthKey ? e.monthKey + '-01' : '')).slice(0, 10);
+          if(fromDateFilter && (!expDate || expDate < fromDateFilter)) return false;
+          if(toDateFilter && (!expDate || expDate > toDateFilter)) return false;
+        }
         if(catFilter && normCat(e.category) !== catFilter) return false;
         if(subFilter && !(e.sub||'').toLowerCase().includes(subFilter)) return false;
         if(firmFilter && !(e.firm||'').toLowerCase().includes(firmFilter)) return false;
         return true;
       });
-      filtered.sort((a,b)=> new Date(b.date) - new Date(a.date));
-      if(filtered.length===0){ tbody.innerHTML = '<tr><td colspan="10" class="small" style="text-align:center;padding:20px;color:#888;">No records match filter</td></tr>'; renderDashboard(); return; }
-      const totalPages = Math.ceil(filtered.length / _expPageSize);
-      if(_expPage > totalPages) _expPage = 1;
-      const start = (_expPage-1)*_expPageSize;
-      const pageData = filtered.slice(start, start+_expPageSize);
-      pageData.forEach(e=>{
+      filtered.sort((a,b)=> new Date(b.date||0) - new Date(a.date||0));
+      return filtered;
+    }
+
+    function getExpPeriodLabel(){
+      const fy = $('filterFyExp') ? $('filterFyExp').value : '';
+      const mo = $('filterMonthExp') ? $('filterMonthExp').value : '';
+      const fromDate = ($('filterFromDateExp') ? $('filterFromDateExp').value : '').trim();
+      const toDate = ($('filterToDateExp') ? $('filterToDateExp').value : '').trim();
+      const cat = $('filterCategoryExp') ? $('filterCategoryExp').value : '';
+      const sub = ($('filterSubExp') ? $('filterSubExp').value : '').trim();
+      const firm = ($('filterFirmExp') ? $('filterFirmExp').value : '').trim();
+      const parts = [];
+      if(fromDate || toDate) {
+        parts.push('Period: ' + (fromDate || 'Start') + ' to ' + (toDate || 'Latest'));
+      } else {
+        parts.push(_periodStr(fy, mo));
+      }
+      if(cat) parts.push('Category: ' + cat);
+      if(sub) parts.push('Sub: ' + sub);
+      if(firm) parts.push('Firm: ' + firm);
+      return parts.join(' | ');
+    }
+
+    function renderExpenditure(){
+      populateExpFilters();
+      const tbody = document.querySelector('#expTable tbody'); tbody.innerHTML = '';
+      const pg = $('expPagination'), pgTop = $('expPaginationTop');
+      const expenses = load(LS.EXPENSE, []);
+      if(expenses.length===0){
+        tbody.innerHTML = '<tr><td colspan="10" class="small" style="text-align:center;padding:20px;">No expense entries yet</td></tr>';
+        if(pgTop) pgTop.textContent = '0 records found';
+        if(pg) pg.innerHTML = '';
+        renderDashboard(); return;
+      }
+      const fromDateFilter = ($('filterFromDateExp') ? $('filterFromDateExp').value : '').trim();
+      const toDateFilter = ($('filterToDateExp') ? $('filterToDateExp').value : '').trim();
+      if(fromDateFilter && toDateFilter && fromDateFilter > toDateFilter) {
+        tbody.innerHTML = '<tr><td colspan="10" class="small" style="text-align:center;padding:20px;color:#dc2626;font-weight:600;">From Date cannot be after To Date</td></tr>';
+        if(pgTop) pgTop.textContent = 'Invalid date range';
+        if(pg) pg.innerHTML = '';
+        renderDashboard(); return;
+      }
+      const filtered = getFilteredExpenditure();
+      if(filtered.length===0){
+        tbody.innerHTML = '<tr><td colspan="10" class="small" style="text-align:center;padding:20px;color:#888;">No records match filter</td></tr>';
+        if(pgTop) pgTop.textContent = '0 records found';
+        if(pg) pg.innerHTML = '';
+        renderDashboard(); return;
+      }
+      let totalAmount = 0;
+      filtered.forEach(e=>{
+        totalAmount += Number(e.amount||0);
         const tr = document.createElement('tr');
         tr.style.borderBottom = '1px solid #ede9fe';
+        if(e.date) tr.title = 'Date: ' + e.date;
         const fyLocked = isExpFyLocked(e.fy) || isLocked(e.monthKey);
         const actionsCell = fyLocked
           ? '<span style="font-size:11px;color:#dc2626;font-weight:700;">🔒</span>'
@@ -2019,20 +2087,9 @@
           +`<td style="white-space:nowrap;text-align:center;">${actionsCell}</td>`;
         tbody.appendChild(tr);
       });
-      // Pagination
-      const pg = $('expPagination'), pgTop = $('expPaginationTop');
-      const showing = `<span style="color:#666;">Showing ${start+1} to ${Math.min(start+_expPageSize,filtered.length)} of ${filtered.length} entries</span>`;
-      let buttons = '';
-      if(totalPages > 1){
-        buttons += `<button style="padding:5px 12px;border:1px solid #d8b4fe;background:#faf5ff;border-radius:8px;cursor:pointer;color:#7c3aed;font-weight:700;margin-right:4px;" onclick="_expPage=Math.max(1,_expPage-1);renderExpenditure();">&lsaquo;</button>`;
-        for(let p=1;p<=Math.min(totalPages,7);p++){
-          buttons += `<button style="padding:5px 10px;border:1px solid ${p===_expPage?'#8b5cf6':'#d8b4fe'};background:${p===_expPage?'#8b5cf6':'#faf5ff'};border-radius:8px;cursor:pointer;color:${p===_expPage?'#fff':'#7c3aed'};font-weight:700;margin-right:4px;" onclick="_expPage=${p};renderExpenditure();">${p}</button>`;
-        }
-        if(totalPages>7) buttons += `<span style="color:#888;">…</span><button style="padding:5px 10px;border:1px solid #d8b4fe;background:#faf5ff;border-radius:8px;cursor:pointer;color:#7c3aed;font-weight:700;margin-left:4px;" onclick="_expPage=${totalPages};renderExpenditure();">${totalPages}</button>`;
-        buttons += `<button style="padding:5px 12px;border:1px solid #d8b4fe;background:#faf5ff;border-radius:8px;cursor:pointer;color:#7c3aed;font-weight:700;margin-left:4px;" onclick="_expPage=Math.min(${totalPages},_expPage+1);renderExpenditure();">&rsaquo;</button>`;
-      }
-      if(pg) pg.innerHTML = `<div>${showing}</div><div>${buttons}</div>`;
-      if(pgTop) pgTop.textContent = `${filtered.length} records found`;
+      tbody.insertAdjacentHTML('beforeend', `<tr style="font-weight:bold;background:#e2e8f0;color:#000;"><td colspan="6" style="text-align:right;padding-right:16px;">TOTAL (${filtered.length} entries)</td><td style="text-align:right;color:#0F2B8C;">${fmt(totalAmount)}</td><td colspan="3"></td></tr>`);
+      if(pgTop) pgTop.textContent = `Showing all ${filtered.length} records`;
+      if(pg) pg.innerHTML = `<div>Showing all <b>${filtered.length}</b> entries</div><div style="color:#0F2B8C;">Total Expenditure: <b>${fmt(totalAmount)}</b></div>`;
       renderDashboard();
     }
     
@@ -2069,10 +2126,36 @@
     }
     
     $('applyExpFilters').addEventListener('click', renderExpenditure);
-    $('filterFyExp').addEventListener('change', populateExpFilters);
+    $('filterFyExp').addEventListener('change', function() {
+      if($('filterFromDateExp')) $('filterFromDateExp').value = '';
+      if($('filterToDateExp')) $('filterToDateExp').value = '';
+      populateExpFilters();
+      renderExpenditure();
+    });
+    $('filterMonthExp').addEventListener('change', function() {
+      if($('filterFromDateExp')) $('filterFromDateExp').value = '';
+      if($('filterToDateExp')) $('filterToDateExp').value = '';
+      renderExpenditure();
+    });
+    $('filterFromDateExp')?.addEventListener('change', function() {
+      if(this.value) {
+        if($('filterFyExp')) $('filterFyExp').value = '';
+        if($('filterMonthExp')) $('filterMonthExp').value = '';
+      }
+      renderExpenditure();
+    });
+    $('filterToDateExp')?.addEventListener('change', function() {
+      if(this.value) {
+        if($('filterFyExp')) $('filterFyExp').value = '';
+        if($('filterMonthExp')) $('filterMonthExp').value = '';
+      }
+      renderExpenditure();
+    });
     function clearExpFilters() {
       $('filterFyExp').value = '';
-      $('filterMonthExp').innerHTML = '<option value="">All Month</option>';
+      $('filterMonthExp').innerHTML = '<option value="">All Months</option>';
+      if($('filterFromDateExp')) $('filterFromDateExp').value = '';
+      if($('filterToDateExp')) $('filterToDateExp').value = '';
       $('filterCategoryExp').value = '';
       if($('filterSubExp')) $('filterSubExp').value = '';
       if($('filterFirmExp')) $('filterFirmExp').value = '';
@@ -2289,34 +2372,101 @@
       const fys = load(LS.FYS, []); if(detFy){ detFy.innerHTML = '<option value="">All FY</option>'; fys.forEach(f=> detFy.insertAdjacentHTML('beforeend', `<option value="${f.name}">${f.name}</option>`)); detFy.value = prevFy; }
     }
     $('detApply').addEventListener('click', renderDetailedReport);
-    $('detFy').addEventListener('change', populateDetFilters);
+    $('detFy').addEventListener('change', function(){
+      if($('detFromDate')) $('detFromDate').value = '';
+      if($('detToDate')) $('detToDate').value = '';
+      populateDetFilters();
+      renderDetailedReport();
+    });
+    $('detMonth')?.addEventListener('change', function(){
+      if($('detFromDate')) $('detFromDate').value = '';
+      if($('detToDate')) $('detToDate').value = '';
+      renderDetailedReport();
+    });
+    $('detFromDate')?.addEventListener('change', function(){
+      if(this.value) {
+        if($('detFy')) $('detFy').value = '';
+        if($('detMonth')) $('detMonth').value = '';
+      }
+      renderDetailedReport();
+    });
+    $('detToDate')?.addEventListener('change', function(){
+      if(this.value) {
+        if($('detFy')) $('detFy').value = '';
+        if($('detMonth')) $('detMonth').value = '';
+      }
+      renderDetailedReport();
+    });
+
+    function clearDetFilters(){
+      if($('detFy')) $('detFy').value = '';
+      if($('detMonth')) $('detMonth').value = '';
+      if($('detFromDate')) $('detFromDate').value = '';
+      if($('detToDate')) $('detToDate').value = '';
+      if($('detCategory')) $('detCategory').value = '';
+      if($('detSub')) $('detSub').value = '';
+      if($('detFirm')) $('detFirm').value = '';
+      populateDetFilters();
+      renderDetailedReport();
+    }
+
+    function getDetPeriodLabel(){
+      const fy = $('detFy') ? $('detFy').value : '';
+      const mo = $('detMonth') ? $('detMonth').value : '';
+      const fromDate = ($('detFromDate') ? $('detFromDate').value : '').trim();
+      const toDate = ($('detToDate') ? $('detToDate').value : '').trim();
+      const cat = $('detCategory') ? $('detCategory').value : '';
+      const sub = ($('detSub') ? $('detSub').value : '').trim();
+      const firm = ($('detFirm') ? $('detFirm').value : '').trim();
+      const parts = [];
+      if(fromDate || toDate) {
+        parts.push('Period: ' + (fromDate || 'Start') + ' to ' + (toDate || 'Latest'));
+      } else {
+        parts.push(_periodStr(fy, mo));
+      }
+      if(cat) parts.push('Category: ' + cat);
+      if(sub) parts.push('Sub: ' + sub);
+      if(firm) parts.push('Firm: ' + firm);
+      return parts.join(' | ');
+    }
 
     function renderDetailedReport(){
       const fy = $('detFy').value;
       const month = $('detMonth').value;
+      const fromDate = ($('detFromDate') ? $('detFromDate').value : '').trim();
+      const toDate = ($('detToDate') ? $('detToDate').value : '').trim();
       const cat = $('detCategory').value;
       const sub = $('detSub').value.trim().toLowerCase();
       const firm = $('detFirm').value.trim().toLowerCase();
       const tbody = document.querySelector('#repDetailedTable tbody'); tbody.innerHTML = '';
+      if(fromDate && toDate && fromDate > toDate){
+        tbody.innerHTML = '<tr><td colspan="8" class="small" style="color:#dc2626;font-weight:600;text-align:center;">From Date cannot be after To Date</td></tr>';
+        return;
+      }
       const expenses = load(LS.EXPENSE, []);
       const filtered = expenses.filter(e=>{
         if(fy && e.fy !== fy) return false;
         if(month && e.monthKey !== month) return false;
+        if(fromDate || toDate) {
+          const expDate = (e.date || (e.monthKey ? e.monthKey + '-01' : '')).slice(0, 10);
+          if(fromDate && (!expDate || expDate < fromDate)) return false;
+          if(toDate && (!expDate || expDate > toDate)) return false;
+        }
         if(cat && normCat(e.category) !== cat) return false;
         if(sub && !(e.sub||'').toLowerCase().includes(sub)) return false;
         if(firm && !(e.firm||'').toLowerCase().includes(firm)) return false;
         return true;
       });
       if(filtered.length===0){ tbody.innerHTML = '<tr><td colspan="8" class="small">No records</td></tr>'; return; }
-      filtered.sort((a,b)=> new Date(b.date) - new Date(a.date));
+      filtered.sort((a,b)=> new Date(b.date||0) - new Date(a.date||0));
       let tot = 0;
       filtered.forEach(e=>{
         tot += Number(e.amount||0);
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${e.date}</td><td>${e.fy}</td><td>${monthKeyToLabel(e.monthKey)}</td><td>${normCat(e.category)}</td><td>${e.sub||''}</td><td>${e.description||''}</td><td>${e.firm||''}</td><td>${fmt(e.amount)}</td>`;
+        tr.innerHTML = `<td>${e.date||''}</td><td>${e.fy}</td><td>${monthKeyToLabel(e.monthKey)}</td><td>${normCat(e.category)}</td><td>${e.sub||''}</td><td>${e.description||''}</td><td>${e.firm||''}</td><td>${fmt(e.amount)}</td>`;
         tbody.appendChild(tr);
       });
-      tbody.insertAdjacentHTML('beforeend', `<tr style="font-weight:bold;background:#e2e8f0;color:#000;"><td colspan="7" style="text-align:right;padding-right:16px;">TOTAL EXPENDITURE</td><td>${fmt(tot)}</td></tr>`);
+      tbody.insertAdjacentHTML('beforeend', `<tr style="font-weight:bold;background:#e2e8f0;color:#000;"><td colspan="7" style="text-align:right;padding-right:16px;">TOTAL EXPENDITURE (${filtered.length} entries)</td><td>${fmt(tot)}</td></tr>`);
     }
 
     function renderFySummaryReport() {
@@ -3361,13 +3511,68 @@
       var prd=(fyFilter?'FY: '+fyFilter:'All FY') + (monthFilter?' | Month: '+monthKeyToLabel(monthFilter):'');
       printReport({title:'CLAIM RECEIVED REPORT',periodInfo:prd,generatedInfo:'Generated: '+_fmtNow(),bodyHTML:bodyHTML,pageOrientation:'landscape'});
     }
+    // Expenditure print & export helpers (all filtered records, without Actions column)
+    function buildExpenditureExportHTML(filtered) {
+      var totalAmount = 0;
+      var rows = '';
+      filtered.forEach(function(e){
+        totalAmount += Number(e.amount || 0);
+        rows += '<tr>'
+          + '<td>' + (e.fy || '') + '</td>'
+          + '<td>' + monthKeyToLabel(e.monthKey) + '</td>'
+          + '<td>' + normCat(e.category) + '</td>'
+          + '<td>' + (e.sub || '') + '</td>'
+          + '<td>' + (e.description || '') + '</td>'
+          + '<td>' + (e.firm || '') + '</td>'
+          + '<td style="text-align:right;">' + fmt(e.amount) + '</td>'
+          + '<td>' + (e.invoice || '') + '</td>'
+          + '<td>' + (e.remarks || '') + '</td>'
+          + '</tr>';
+      });
+      if(filtered.length > 0) {
+        rows += '<tr style="font-weight:bold;background:#e2e8f0;color:#000;">'
+          + '<td colspan="6" style="text-align:right;padding-right:12px;">TOTAL (' + filtered.length + ' entries)</td>'
+          + '<td style="text-align:right;">' + fmt(totalAmount) + '</td>'
+          + '<td colspan="2"></td>'
+          + '</tr>';
+      } else {
+        rows = '<tr><td colspan="9" style="text-align:center;">No records match filter</td></tr>';
+      }
+      return '<table><thead><tr>'
+        + '<th>FY</th><th>Month</th><th>Category</th><th>Sub Category</th>'
+        + '<th>Description</th><th>Firm / Agency</th>'
+        + '<th style="text-align:right;">Amount (₹)</th>'
+        + '<th>Invoice No</th><th>Remarks</th>'
+        + '</tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+    function exportExpenditure(format) {
+      var fromDate = ($('filterFromDateExp') ? $('filterFromDateExp').value : '').trim();
+      var toDate = ($('filterToDateExp') ? $('filterToDateExp').value : '').trim();
+      if(fromDate && toDate && fromDate > toDate) {
+        alert('From Date cannot be after To Date.'); return;
+      }
+      var filtered = getFilteredExpenditure();
+      if(!filtered.length) { alert('No expenditure entries to export for selected filters.'); return; }
+      var opts = {
+        title: 'EXPENDITURE REPORT',
+        periodInfo: getExpPeriodLabel(),
+        bodyHTML: buildExpenditureExportHTML(filtered),
+        filename: 'expenditure_report'
+      };
+      if(format === 'excel') exportToExcel(opts);
+      else if(format === 'word') exportToWord(opts);
+    }
     // Expenditure print
     function printExpenditure() {
-      var fy=$('filterFyExp').value, mo=$('filterMonthExp').value, cat=$('filterCategoryExp').value;
-      var sub=$('filterSubExp')?$('filterSubExp').value:'', firm=$('filterFirmExp')?$('filterFirmExp').value:'';
-      var prd=_periodStr(fy,mo)+(cat?' | Category: '+cat:'')+(sub?' | Sub: '+sub:'')+(firm?' | Firm: '+firm:'');
-      printReport({title:'EXPENDITURE REPORT',periodInfo:prd,generatedInfo:'Generated: '+_fmtNow(),
-        bodyHTML:_tableHTML('expTable'),pageOrientation:'landscape'});
+      var fromDate = ($('filterFromDateExp') ? $('filterFromDateExp').value : '').trim();
+      var toDate = ($('filterToDateExp') ? $('filterToDateExp').value : '').trim();
+      if(fromDate && toDate && fromDate > toDate) {
+        alert('From Date cannot be after To Date.'); return;
+      }
+      var filtered = getFilteredExpenditure();
+      if(!filtered.length) { alert('No expenditure entries to print for selected filters.'); return; }
+      printReport({title:'EXPENDITURE REPORT',periodInfo:getExpPeriodLabel(),generatedInfo:'Generated: '+_fmtNow(),
+        bodyHTML:buildExpenditureExportHTML(filtered),pageOrientation:'landscape'});
     }
     // SHA report print
     function printShaReport(askTitle) {
@@ -3417,11 +3622,32 @@
         periodInfo:'All Periods',generatedInfo:'Generated: '+_fmtNow(),
         bodyHTML:_tableHTML('repCumTable')});
     }
-    // Detailed expenditure print
+    // Detailed expenditure print & export
+    function exportDetailed(format) {
+      var fromDate = ($('detFromDate') ? $('detFromDate').value : '').trim();
+      var toDate = ($('detToDate') ? $('detToDate').value : '').trim();
+      if(fromDate && toDate && fromDate > toDate) {
+        alert('From Date cannot be after To Date.'); return;
+      }
+      renderDetailedReport();
+      var table = document.getElementById('repDetailedTable'); if(!table) return;
+      var opts = {
+        title: 'DETAILED EXPENDITURE REPORT',
+        periodInfo: getDetPeriodLabel(),
+        bodyHTML: '<table>' + table.innerHTML + '</table>',
+        filename: 'detailed_expenditure_report'
+      };
+      if(format === 'excel') exportToExcel(opts);
+      else if(format === 'word') exportToWord(opts);
+    }
     function printDetailed() {
-      var fy=$('detFy').value, mo=$('detMonth').value, cat=$('detCategory').value;
-      var prd=_periodStr(fy,mo)+(cat?' | Category: '+cat:'');
-      printReport({title:'DETAILED EXPENDITURE REPORT',periodInfo:prd,generatedInfo:'Generated: '+_fmtNow(),
+      var fromDate = ($('detFromDate') ? $('detFromDate').value : '').trim();
+      var toDate = ($('detToDate') ? $('detToDate').value : '').trim();
+      if(fromDate && toDate && fromDate > toDate) {
+        alert('From Date cannot be after To Date.'); return;
+      }
+      renderDetailedReport();
+      printReport({title:'DETAILED EXPENDITURE REPORT',periodInfo:getDetPeriodLabel(),generatedInfo:'Generated: '+_fmtNow(),
         bodyHTML:_tableHTML('repDetailedTable'),pageOrientation:'landscape'});
     }
     // FY Summary print
@@ -4946,5 +5172,3 @@ window.addEventListener('DOMContentLoaded', function() {
 <script src="shared/portal_header.js?v=20260725_16"></script>
 </body>
 </html>
-
-
